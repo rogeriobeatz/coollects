@@ -156,7 +156,7 @@ test('Salvar e continuar navegando não interrompe a outra tela ao concluir',asy
  const state=await mockAcervo(page,{emptyItems:true})
  let finish:()=>void=()=>{}
  const done=new Promise<void>(resolve=>{finish=resolve})
- await page.route(backendUrl+'/rest/v1/rpc/create_item_with_details',async route=>{await done;await route.fallback()})
+ await page.route(backendUrl+'/rest/v1/rpc/create_item_idempotent',async route=>{await done;await route.fallback()})
  await page.goto('/cadastrar')
  await page.getByLabel('Nome do item *',{exact:true}).fill('Item salvo em segundo plano')
  await page.getByRole('button',{name:'Salvar no meu acervo',exact:true}).click()
