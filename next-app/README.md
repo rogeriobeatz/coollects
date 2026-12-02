@@ -54,6 +54,10 @@ Leia `../docs/RELEASE_QA.md` e `../docs/DEPLOY_VERCEL.md` antes da abertura púb
 ## Estado do hardening de dados
 O banco real Coollects possui migrações `20261014_release_integrity.sql`, `20261014_username_entropy.sql` e `20261014_item_transactions.sql`, com testes SQL em transações revertidas. **Não execute novamente migrações já aplicadas.** A Edge Function `delete-account` está ativa no Supabase e requer JWT. Consulte `../docs/RELEASE_INTEGRITY_AUDIT.md` para os cenários bloqueantes antes de disponibilizar ao público.
 
+## Hardening dos RPCs privilegiados — 02/12/2026
+
+A migration `supabase/migrations/20261202030000_move_privileged_rpcs_private.sql` move as implementações `SECURITY DEFINER` de quota e retry para o schema não exposto `private`, mantendo wrappers públicos `SECURITY INVOKER` e validação de propriedade. Consulte `../docs/SECURITY_PRIVILEGED_FUNCTIONS.md` e execute `supabase/tests/privileged_rpc_security.sql` em staging. A migration ainda não foi aplicada em produção.
+
 ## Build reproduzível
 O arquivo `package-lock.json` foi obtido de uma execução aprovada do GitHub Actions. Use `npm ci` para instalar as versões testadas; não atualize dependências sem executar auditoria npm, testes unitários, smoke HTTP, TypeScript, build e Playwright.
 
