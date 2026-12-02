@@ -1,0 +1,44 @@
+name: Temporary Next.js security patch updater
+
+on:
+  push:
+    branches:
+      - security/next-16.4.6
+
+permissions:
+  contents: write
+
+jobs:
+  update-next:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: next-app/package-lock.json
+
+      - name: Update Next.js and lockfile
+        working-directory: next-app
+        run: |
+          npm install next@16.4.6
+          npm ls next --depth=0
+
+      - name: Commit dependency files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add next-app/package.json next-app/package-lock.json
+          if git diff --cached --quiet; then
+            echo "No dependency changes detected."
+            exit 0
+          fi
+          git commit -m "chore: update Next.js to 16.4.6"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
