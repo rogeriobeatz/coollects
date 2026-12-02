@@ -30,10 +30,6 @@ Os cards de item compartilham a mesma identidade na Home, no acervo, nas coleç�
 
 Dados do veículo são opcionais e editáveis no cadastro/edição, separados do ano da cartela. São gravados no JSON de detalhes pelos RPCs existentes; nenhuma migração é necessária. Motor, potência, torque e demais especificações não são inferidos pelo reconhecimento da miniatura. Veja o mapa de componentes e os critérios de interação em [Experiência dos cards de item](docs/ITEM_CARDS.md).
 
-## Dependências de runtime
-
-Next.js é atualizado para a linha estável 16.4.6; mantenha `package.json` e `package-lock.json` sincronizados e execute o pipeline completo após atualizações de framework.
-
 ## Implantação Vercel
 
 - Repositório `rogeriobeatz/coollects`, branch `main`
@@ -79,3 +75,9 @@ A instalação é opcional. No iOS, o usuário deve abrir o PWA pela Tela de In�
 Configure as três variáveis na Vercel (Preview e Production): `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `SUPABASE_SERVICE_ROLE_KEY`. A chave privada VAPID e a service role nunca devem usar prefixo `NEXT_PUBLIC_` nem ser commitadas.
 
 A migração `supabase/migrations/20261022093000_web_push_subscriptions.sql` cria as inscrições por dispositivo e os registros de deduplicação de notificações. Ative as notificações em `/notificacoes` e teste com duas contas distintas: seguir um perfil e curtir um item público. A entrega exige nova compilação depois de adicionar variáveis de ambiente.
+
+## Dependências de runtime
+
+Next.js é atualizado para a linha estável 16.4.6; mantenha `package.json` e `package-lock.json` sincronizados e execute o pipeline completo após atualizações de framework.
+
+
