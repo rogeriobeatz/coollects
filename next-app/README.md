@@ -51,12 +51,12 @@ Leia `../docs/RELEASE_QA.md` e `../docs/DEPLOY_VERCEL.md` antes da abertura púb
 - O CI sobe um servidor Next.js e valida todas as rotas públicas e o 404, sem bloqueio de manutenção.
 - Isso **não substitui testes reais** de contas e dados privados com o Supabase, upload, IA, privacidade, nem testes de UI nos navegadores iOS/Android.
 
-## Estado do hardening de dados
-O banco real Coollects possui migrações `20261014_release_integrity.sql`, `20261014_username_entropy.sql` e `20261014_item_transactions.sql`, com testes SQL em transações revertidas. **Não execute novamente migrações já aplicadas.** A Edge Function `delete-account` está ativa no Supabase e requer JWT. Consulte `../docs/RELEASE_INTEGRITY_AUDIT.md` para os cenários bloqueantes antes de disponibilizar ao público.
-
 ## Auditoria técnica — 02/12/2026
 
 Consulte `../docs/TECHNICAL_AUDIT_2026-12.md` para os achados técnicos e a sequência de evolução. A migration `supabase/migrations/20261202010000_remove_obsolete_recognition_cron.sql` remove somente o agendamento legado do worker individual de reconhecimento; ela preserva a tabela e os registros históricos de `recognition_jobs`. Aplique essa migration no Supabase somente após revisar o ambiente e confirmar a ordem das migrations. O teste read-only correspondente está em `supabase/tests/obsolete_recognition_cron.sql`.
+
+## Estado do hardening de dados
+O banco real Coollects possui migrações `20261014_release_integrity.sql`, `20261014_username_entropy.sql` e `20261014_item_transactions.sql`, com testes SQL em transações revertidas. **Não execute novamente migrações já aplicadas.** A Edge Function `delete-account` está ativa no Supabase e requer JWT. Consulte `../docs/RELEASE_INTEGRITY_AUDIT.md` para os cenários bloqueantes antes de disponibilizar ao público.
 
 ## Build reproduzível
 O arquivo `package-lock.json` foi obtido de uma execução aprovada do GitHub Actions. Use `npm ci` para instalar as versões testadas; não atualize dependências sem executar auditoria npm, testes unitários, smoke HTTP, TypeScript, build e Playwright.
