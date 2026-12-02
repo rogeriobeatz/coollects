@@ -39,7 +39,8 @@ on conflict (item_id) do nothing;
 
 alter table public.item_inventory enable row level security;
 revoke all on public.item_inventory from public, anon;
-grant select, insert, update, delete on public.item_inventory to authenticated;\ngrant select, insert, update, delete on public.item_inventory to service_role;
+grant select, insert, update, delete on public.item_inventory to authenticated;
+grant select, insert, update, delete on public.item_inventory to service_role;
 
 drop policy if exists "item inventory owner read" on public.item_inventory;
 create policy "item inventory owner read"
