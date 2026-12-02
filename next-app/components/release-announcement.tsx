@@ -22,11 +22,16 @@ export function ReleaseAnnouncement({userId}:{userId:string}){
  async function close(){
   if(busy)return
   const db=getBrowserClient()
-  if(!db)return
+  if(!db){setShow(false);return}
   setBusy(true)
-  const {error}=await db.from('user_announcements_seen').insert({user_id:userId,announcement_key:RELEASE})
-  if(!error||error.code==='23505')setShow(false)
-  setBusy(false)
+  try{
+   await db.from('user_announcements_seen').insert({user_id:userId,announcement_key:RELEASE})
+  }catch{
+   // Dismissing the announcement must never block access to the app.
+  }finally{
+   setShow(false)
+   setBusy(false)
+  }
  }
  if(!show)return null
  return <div className="release-backdrop" role="presentation">
