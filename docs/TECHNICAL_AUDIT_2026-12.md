@@ -6,7 +6,7 @@ Branch de trabalho: `feat/collection-management-foundation`
 
 Auditoria estática do repositório público `rogeriobeatz/coollects`, branch `main`, commit-base `fab936f35a6e213bf30785524f387dc3c92ce755`. Foram inspecionados as diretrizes `AGENTS.md`, README, estrutura Next.js, migrations SQL, componentes de acervo/captura, biblioteca de catálogo e testes existentes.
 
-Não houve acesso ao ambiente local com `node_modules`, ao projeto Supabase de produção, aos logs da Vercel, às variáveis secretas nem a sessões reais de usuários. Portanto, este documento não afirma que migrations estejam aplicadas ou que os testes tenham sido executados neste ambiente.
+A auditoria foi complementada com leitura do schema, histórico de migrations, cron jobs e Database Advisors do projeto Supabase `Coollects` (PostgreSQL 17.11.003). Não houve acesso ao ambiente local com `node_modules`, aos logs da Vercel, às variáveis secretas nem a sessões reais de usuários. Nenhuma alteração foi aplicada ao banco de produção.
 
 ## Arquitetura confirmada
 
@@ -58,7 +58,7 @@ O editor de coleção em `collection-workspace.tsx` conduz categoria, nome, iden
 
 **Direção:** oferecer criação rápida em uma tela com nome e categoria, deixando personalização avançada opcional. Preservar o modo completo para edição e a prévia compartilhada.
 
-## Pontos fortes que devem ser preservados
+## Supabase — avisos atuais dos Database Advisors\n\nA consulta aos Advisors retornou verificações completas e os seguintes achados:\n\n- **Segurança:** proteção contra senhas vazadas desativada no Auth. Recomenda-se habilitar no painel de Auth e testar o fluxo de cadastro/alteração de senha.\n- **Funções privilegiadas:** `public.consume_scan_quota()` e `public.retry_bulk_import_item(uuid)` são `SECURITY DEFINER` executáveis por `authenticated`. Revisar necessidade de exposição, `search_path`, checagem de `auth.uid()` e possibilidade de mover a lógica privilegiada para schema não exposto. Não alterar sem testes de regressão das quotas e retry.\n- **Extensão:** `pg_net` está instalada no schema `public`; avaliar migração de schema somente após verificar dependências do cron e de `net.http_get`.\n- **RLS sem policies:** `push_delivery_claims` e `scan_quotas` têm RLS habilitado sem policies. Isso bloqueia acesso direto via API e pode ser intencional para tabelas acessadas somente por funções privilegiadas; confirmar grants e chamadas antes de mexer.\n- **Performance:** cinco FKs sem índice: `bulk_import_items.owner_id`, `bulk_import_jobs.owner_id`, `collections.cover_item_id`, `push_delivery_claims.actor_id` e `push_delivery_claims.recipient_id`. Criar índices após confirmar que não existem índices equivalentes.\n- **Índices sem uso observado:** nove índices foram classificados como não utilizados. Não remover com base apenas nessa leitura; o projeto tem baixo volume atual e a janela de estatísticas pode não representar o uso esperado.\n\nA tabela atual tem volume pequeno (14 itens reportados pelo inventário do projeto), então não se deve inferir performance sob acervo de milhares de peças sem carga sintética e medição.
 
 - RPCs transacionais para criar/editar item e vínculos com coleções.
 - Criação idempotente de item por request ID.
@@ -70,7 +70,7 @@ O editor de coleção em `collection-workspace.tsx` conduz categoria, nome, iden
 
 ## Sequência recomendada
 
-1. Remover o cron órfão (migration aditiva; sem apagar dados).
+1. Manter a migration de proteção do cron em ambientes novos; definir retenção para o registro de reconhecimento pendente sem apagar dados automaticamente.
 2. Criar baseline executável de testes, typecheck, build e Playwright em ambiente controlado.
 3. Paginar o acervo de ponta a ponta.
 4. Especificar e implementar metadados privados por unidade: aquisição, condição da miniatura, condição da embalagem e localização.
