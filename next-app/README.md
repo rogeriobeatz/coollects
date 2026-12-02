@@ -70,6 +70,10 @@ O arquivo `package-lock.json` foi obtido de uma execução aprovada do GitHub Ac
 
 Cadastro cria coleções privadas sem sair da ficha e permite continuar manualmente durante a análise. Falhas de vínculo e galeria podem ser retomadas sem duplicação ou descarte das fotos selecionadas. O Explorar consulta nomes, descrições, categorias e autores no servidor e pagina as coleções públicas; a área pessoal lê metadados em páginas e apresenta cards/fotos progressivamente. Nenhuma migração nova é necessária. Ajuda e privacidade: contato@coollects.com.br. Consulte ../docs/RELEASE_QA.md para validação e limites.
 
+## Hardening dos RPCs privilegiados — 02/12/2026
+
+A migration `supabase/migrations/20261202030000_move_privileged_rpcs_private.sql` move as implementações `SECURITY DEFINER` de quota e retry para o schema não exposto `private`, mantendo wrappers públicos `SECURITY INVOKER` e validação de propriedade. Consulte `../docs/SECURITY_PRIVILEGED_FUNCTIONS.md` e execute `supabase/tests/privileged_rpc_security.sql` em staging. A migration ainda não foi aplicada em produção.
+
 ## Reconhecimento enquanto você navega
 
 O cadastro mantém um rascunho por conta na sessão aberta do app. Após escolher a foto, é possível navegar entre as páginas: o indicador flutuante mostra a análise em andamento (progresso estimado), a conclusão para revisão ou uma falha recuperável. Retomar não envia a mesma foto outra vez; campos editados manualmente continuam protegidos. Fotos, ficha e coleções permanecem no provider do layout até salvar, descartar ou sair da conta. O app não salva o item automaticamente.
