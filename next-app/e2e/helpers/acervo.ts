@@ -140,5 +140,11 @@ export async function mockAcervo(page:Page,options:{emptyCollections?:boolean;em
   const response=result.map(row=>table==='collections'&&url.searchParams.get('select')?.includes('author:')?{...row,author:{id:ownerId,display_name:'Rogério Silva',username:'colecionador_test'}}:row)
   return route.fulfill({json:single?response[0]:response,headers:{'Content-Range':total?'0-'+(Math.max(0,result.length-1))+'/'+total:'*/0'}})
  })
+ // Keep the release announcement out of unrelated authenticated-flow tests.
+ // Its own release test can exercise the announcement explicitly when needed.
+ await page.route(backendUrl+'/rest/v1/user_announcements_seen*',route=>{
+  const seen={user_id:viewerId,announcement_key:'comments-and-profile-photo-20261027'}
+  return route.fulfill({json:route.request().headers()['accept']?.includes('vnd.pgrst.object')?seen:[seen]})
+ })
  return state
 }
