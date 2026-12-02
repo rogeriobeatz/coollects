@@ -12,13 +12,13 @@ declare
 begin
   select array_agg(name)
   into missing
-  from unnest(expected) as name
+  from unnest(expected) as expected_index(index_name)
   where not exists (
     select 1
     from pg_index i
     join pg_class c on c.oid=i.indexrelid
     join pg_namespace n on n.oid=c.relnamespace
-    where n.nspname='public' and c.relname=name and i.indisvalid and i.indisready
+    where n.nspname='public' and c.relname=index_name and i.indisvalid and i.indisready
   );
 
   if missing is not null then
