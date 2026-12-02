@@ -1,0 +1,39 @@
+name: Temporary Zod security update
+on:
+  push:
+    branches: [security/next-16.4.6]
+    paths: ['.github/workflows/temp-zod-upgrade.yml']
+permissions:
+  contents: write
+jobs:
+  update-zod:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: next-app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Upgrade Zod to patched v4
+        run: npm install 'zod@^4.6.7' --save
+      - name: Verify dependency audit
+        run: npm audit --audit-level=high
+      - name: Unit tests
+        run: npm test
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Production build
+        run: npm run build
+      - name: Commit manifest and lockfile; remove temporary workflow
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add next-app/package.json next-app/package-lock.json
+          git rm .github/workflows/temp-zod-upgrade.yml
+          git commit -m "security: update Zod to patched 4.6.7"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
