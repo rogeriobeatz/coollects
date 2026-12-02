@@ -78,6 +78,6 @@ A migração `supabase/migrations/20261022093000_web_push_subscriptions.sql` cri
 
 ## Dependências de runtime
 
-Next.js é atualizado para a linha estável 16.4.6; mantenha `package.json` e `package-lock.json` sincronizados e execute o pipeline completo após atualizações de framework.
+Next.js é atualizado para 16.4.6 e Zod para 4.6.7, versões corrigidas para os advisories encontrados. Mantenha `package.json` e `package-lock.json` sincronizados e execute auditoria, testes unitários, typecheck e build após atualizações.
 
 
