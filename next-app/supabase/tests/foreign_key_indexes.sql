@@ -10,7 +10,7 @@ declare
   ];
   missing text[];
 begin
-  select array_agg(name)
+  select array_agg(index_name)
   into missing
   from unnest(expected) as expected_index(index_name)
   where not exists (
