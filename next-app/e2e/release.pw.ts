@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import {mockAcervo,backendUrl} from './helpers/acervo'
 
 const leaked=/Configure o Supabase|Conecte o Supabase|Supabase ainda n[aã]o configurado|Documento inicial de desenvolvimento|Antes do lan[cç]amento p[uú]blico|Erro de migra[cç][aã]o/i
 for(const viewport of [{width:320,height:780},{width:390,height:844}]){
@@ -73,4 +74,21 @@ test('PWA do iPhone prepara status bar translúcida e viewport edge-to-edge',asy
  expect(top).not.toBeNull()
  expect(top!.y).toBe(0)
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+})
+
+
+test('Aviso de novidades não bloqueia a navegação quando não consegue salvar a dispensa',async({page})=>{
+ await mockAcervo(page)
+ await page.route(backendUrl+'/rest/v1/user_announcements_seen*',route=>{
+  if(route.request().method()==='GET')return route.fulfill({status:200,json:[]})
+  if(route.request().method()==='POST')return route.fulfill({status:500,json:{message:'Temporary test failure'}})
+  return route.fallback()
+ })
+ await page.goto('/')
+ const dialog=page.getByRole('dialog',{name:'Sua coleção ficou mais social!'})
+ await expect(dialog).toBeVisible()
+ await dialog.getByRole('button',{name:'Entendi, vamos colecionar!'}).click()
+ await expect(dialog).toHaveCount(0)
+ await page.getByRole('navigation',{name:'Navegação principal'}).getByRole('link',{name:'Coleções'}).click()
+ await expect(page).toHaveURL(/\\/colecoes$/)
 })
