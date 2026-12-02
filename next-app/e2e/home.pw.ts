@@ -24,9 +24,9 @@ for (const width of [320, 390]) {
    await expect(page.getByRole('link', { name: 'Catalogar com IA', exact: true })).toHaveAttribute('href', '/cadastrar')
    await expect(page.getByRole('link', { name: 'Notificações', exact: true })).toHaveAttribute('href', '/notificacoes')
    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-   await page.getByRole('link', { name: 'Nova coleção', exact: true }).click()
-   await expect(page).toHaveURL(/\/colecoes\?criar=1$/)
-   await expect(page.getByRole('heading', { name: 'O que vamos colecionar?' })).toBeVisible()
+   await page.getByRole('link', { name: 'Cadastrar meu primeiro item', exact: true }).click()
+   await expect(page).toHaveURL(/\/cadastrar$/)
+   await expect(page.getByLabel('Nome do item *', { exact: true })).toBeVisible()
   })
   test('Conta com acervo público vê as próprias postagens no feed', async ({ page }) => {
    await account(page, true)
