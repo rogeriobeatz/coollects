@@ -90,5 +90,5 @@ test('Aviso de novidades não bloqueia a navegação quando não consegue salvar
  await dialog.getByRole('button',{name:'Entendi, vamos colecionar!'}).click()
  await expect(dialog).toHaveCount(0)
  await page.getByRole('navigation',{name:'Navegação principal'}).getByRole('link',{name:'Coleções'}).click()
- await expect(page).toHaveURL(/\\/colecoes$/)
+  await expect(page).toHaveURL(/\/colecoes$/)
 })
