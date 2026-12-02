@@ -562,6 +562,9 @@ input,textarea,select{font-size:max(16px,1em)}button,a,input,select,textarea{tou
 .diecast-more,.notes-disclosure{margin:4px 0 12px;border-top:1px solid #e5dbf5;padding-top:6px}
 .diecast-more summary,.notes-disclosure summary{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;font-weight:900;color:var(--purple);cursor:pointer}
 .diecast-more summary span,.notes-disclosure summary span{font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;background:#efe6ff}
+.item-inventory-editor .form-help{margin:8px 0;color:#756982;font-size:12px;line-height:1.5}
+.item-inventory-editor[open]{padding-bottom:8px}
+.item-inventory-editor .field-label{margin-top:9px}
 .notes-disclosure .field-label{margin-top:4px}
 .collection-chips{display:flex;flex-wrap:wrap;gap:7px}
 .collection-chips label{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border-radius:99px;border:1px solid #e0d6ef;background:#fff;font-size:13px;overflow-wrap:anywhere}
