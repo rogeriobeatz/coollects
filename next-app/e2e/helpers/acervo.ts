@@ -81,7 +81,7 @@ export async function mockAcervo(page:Page,options:{emptyCollections?:boolean;em
     item_likers:()=>[],my_social_activity:()=>[]
    }
    if(table&&social[table])return route.fulfill({json:social[table]()})
-   const creating=table==='create_item_with_details'||table==='create_item_with_gallery'
+   const creating=table==='create_item_idempotent'||table==='create_item_with_details'||table==='create_item_with_gallery'
    const id=creating?itemId:body.p_item_id
    const values={name:body.p_name,brand:body.p_brand,category:body.p_category,notes:body.p_notes,photo_path:body.p_photo_path,details:body.p_details}
    if(creating)state.items.push({...item,...values,gallery_paths:body.p_gallery_paths||[],id})
