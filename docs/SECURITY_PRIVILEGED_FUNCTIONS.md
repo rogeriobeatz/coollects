@@ -31,3 +31,9 @@ O schema `private` já existe no projeto e o papel `authenticated` já possui US
 - o proprietário consegue retomar seu item e o job pai volta para queued.
 
 Executar sempre em transação revertida/staging antes do deploy.
+
+## Validação SQL
+
+Em 02/12/2026, a migration e o teste completo foram executados juntos dentro de uma transação explícita `BEGIN/ROLLBACK` no projeto Supabase Coollects. Todos os asserts passaram, incluindo quota 10/11, retry do proprietário, bloqueio de outro usuário, grants e propriedades `SECURITY INVOKER/DEFINER`. Consulta posterior confirmou que o rollback preservou as duas funções públicas originais e não deixou as implementações privadas criadas. Nenhuma alteração foi persistida em produção.
+
+A aplicação definitiva ainda exige staging, revisão do diff de permissões e execução do Database Advisor após a migration.
