@@ -18,3 +18,7 @@ Não foram removidos índices existentes. Os nove índices classificados como se
 ## Validação
 
 O teste SQL verifica a existência e validade dos cinco índices. Rodar em staging e repetir Database Advisors após aplicar.
+
+## Validação SQL
+
+Em 02/12/2026, a migration e o teste de existência/validade foram executados juntos dentro de uma transação explícita `BEGIN/ROLLBACK` contra o schema atual do Supabase Coollects. Todos os asserts passaram. Consulta posterior confirmou que os cinco índices não foram persistidos após o rollback. Nenhuma alteração foi aplicada em produção.
