@@ -54,10 +54,6 @@ Leia `../docs/RELEASE_QA.md` e `../docs/DEPLOY_VERCEL.md` antes da abertura púb
 ## Estado do hardening de dados
 O banco real Coollects possui migrações `20261014_release_integrity.sql`, `20261014_username_entropy.sql` e `20261014_item_transactions.sql`, com testes SQL em transações revertidas. **Não execute novamente migrações já aplicadas.** A Edge Function `delete-account` está ativa no Supabase e requer JWT. Consulte `../docs/RELEASE_INTEGRITY_AUDIT.md` para os cenários bloqueantes antes de disponibilizar ao público.
 
-## Índices de chaves estrangeiras — 02/12/2026
-
-A migration `supabase/migrations/20261202040000_index_foreign_keys.sql` adiciona índices nas cinco FKs apontadas pelos Supabase Database Advisors. Consulte `../docs/FOREIGN_KEY_INDEXES.md` e execute `supabase/tests/foreign_key_indexes.sql` em staging. Os índices classificados como sem uso não foram removidos. A migration ainda não foi aplicada em produção.
-
 ## Build reproduzível
 O arquivo `package-lock.json` foi obtido de uma execução aprovada do GitHub Actions. Use `npm ci` para instalar as versões testadas; não atualize dependências sem executar auditoria npm, testes unitários, smoke HTTP, TypeScript, build e Playwright.
 
@@ -71,6 +67,10 @@ O cadastro mantém um rascunho por conta na sessão aberta do app. Após escolhe
 
 Essa continuidade vale para navegação interna na mesma aba. Atualizar, fechar a aba ou o navegador suspender o processo pode interromper a sessão; o aviso de saída da aba ajuda a evitar descarte involuntário. Não há fila durável no backend nem migração nova.
 
+
+## Índices de chaves estrangeiras — 02/12/2026
+
+A migration `supabase/migrations/20261202040000_index_foreign_keys.sql` adiciona índices nas cinco FKs apontadas pelos Supabase Database Advisors. Consulte `../docs/FOREIGN_KEY_INDEXES.md` e execute `supabase/tests/foreign_key_indexes.sql` em staging. Os índices classificados como sem uso não foram removidos. A migration ainda não foi aplicada em produção.
 
 ## Push notifications (PWA)
 
