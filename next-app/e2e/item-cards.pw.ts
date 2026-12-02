@@ -235,3 +235,27 @@ test('Dados técnicos podem ser cadastrados e editados sem alterar o ano da cart
  await page.getByRole('button',{name:'Salvar no meu acervo',exact:true}).click()
  await expect.poll(()=>state.items.at(-1)?.details?.engine).toBe('V8 5.0 L')
 })
+
+test('Inventário particular salva condição, aquisição e armazenamento sem expor no card público',async({page})=>{
+ const state=await setup(page,1)
+ state.inventory.push({
+  item_id:itemId,status:'for_trade',miniature_condition:'sealed',packaging_condition:'mint',
+  purchase_price:45,purchase_currency:'BRL',purchased_on:'2026-11-20',
+  purchase_source:'Feira de colecionadores',purchase_location:'Curitiba',
+  purchase_reference:'REC-001',estimated_value:60,valuation_source:'Pesquisa de mercado',
+  valued_on:'2026-12-01',storage_location:'Estante A',private_notes:'Presente de aniversário'
+ })
+ await page.goto('/itens?editar='+itemId)
+ const edit=page.getByRole('dialog',{name:'Editar item',exact:true})
+ const inventory=edit.locator('details.item-inventory-editor')
+ await inventory.locator('summary').click()
+ await expect(inventory.getByLabel('Situação')).toHaveValue('for_trade')
+ await expect(inventory.getByLabel('Preço de aquisição')).toHaveValue('45')
+ await inventory.getByLabel('Local de armazenamento').fill('Vitrine fechada')
+ await inventory.getByLabel('Notas privadas').fill('Peça sem marcas de uso')
+ await inventory.getByRole('button',{name:'Salvar inventário',exact:true}).click()
+ await expect(inventory).toContainText('Inventário atualizado.')
+ expect(state.inventory[0].storage_location).toBe('Vitrine fechada')
+ expect(state.inventory[0].private_notes).toBe('Peça sem marcas de uso')
+ await expect(page.locator('.cc-item-card')).not.toContainText('Vitrine fechada')
+})

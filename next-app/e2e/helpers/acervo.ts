@@ -24,6 +24,7 @@ export async function mockAcervo(page:Page,options:{emptyCollections?:boolean;em
  const state={
   collections:options.emptyCollections?[]:[{...collection}],
   items:options.emptyItems?[]:[{...item}],
+  inventory:[] as Record<string,unknown>[],
   links:options.emptyCollections||options.emptyItems?[]:[{collection_id:collectionId,item_id:itemId}],
   zeroDelete:false,
   likes:[] as {user_id:string;item_id:string}[],
@@ -110,8 +111,15 @@ export async function mockAcervo(page:Page,options:{emptyCollections?:boolean;em
    const links=paged(state.links.filter(row=>matches(row)))
    return route.fulfill({json:url.searchParams.get('select')?.includes('items(')?links.map(link=>({...link,items:state.items.find(item=>item.id===link.item_id)||null})):links})
   }
-  const rows=table==='collections'?state.collections:table==='items'?state.items:[]
+  const rows=table==='collections'?state.collections:table==='items'?state.items:table==='item_inventory'?state.inventory:[]
   let result=rows.filter(row=>matches(row))
+  if(method==='POST'&&table==='item_inventory'){
+   const record=request.postDataJSON() as Record<string,unknown>
+   const existing=state.inventory.find(row=>row.item_id===record.item_id)
+   if(existing)Object.assign(existing,record)
+   else state.inventory.push(record)
+   result=[existing||record]
+  }
   if(method==='GET'&&table==='collections'&&url.searchParams.get('or')?.includes('name.ilike.')){
    const match=url.searchParams.get('or')!.match(/name\.ilike\.("(?:\\.|[^"\\])*")/)
    if(match){const term=(JSON.parse(match[1]) as string).slice(1,-1).replace(/\\(.)/g,'$1').toLocaleLowerCase('pt-BR');result=result.filter(row=>[row.name,row.category,'description' in row?row.description:'','Rogério Silva','colecionador_test'].join(' ').toLocaleLowerCase('pt-BR').includes(term))}

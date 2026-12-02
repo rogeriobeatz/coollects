@@ -11,6 +11,7 @@ import { signedImages,uploadImage } from '@/lib/images'
 import { preparePhoto } from '@/lib/photo-preparation'
 import { CATEGORIES } from '@/lib/local-catalog'
 import {ItemCollectionPicker} from './item-collection-picker'
+import {ItemInventoryEditor} from './item-inventory-editor'
 import {CollectibleCard} from './collectible-card'
 import {CollectionView} from './collection-view'
 import {VehicleFields} from './vehicle-fields'
@@ -230,6 +231,7 @@ function Library({userId}:{userId:string}){
    <details className="diecast-more"><summary>Mais detalhes da cartela</summary><div className="diecast-field-grid">{EDIT_EXTRA.map(([key,label])=><label className="field-label" key={key}>{label}<input value={String(form.details[key]??'')} onChange={e=>setForm(v=>({...v,details:{...v.details,[key]:e.target.value}}))}/></label>)}</div></details>
    <VehicleFields values={form.details} onChange={(key,value)=>setForm(v=>({...v,details:{...v.details,[key]:value}}))}/>
   </section>}
+  <ItemInventoryEditor itemId={editing}/>
   <fieldset className="edit-photos"><legend>Fotos</legend>
    <label className="field-label">Trocar foto principal<input type="file" accept="image/jpeg,image/png,image/webp,.heic,.heif" onChange={e=>{setEditPhoto(e.target.files?.[0]||null);setRemovePhoto(false)}}/></label>
    <label className="remove-photo-choice"><input type="checkbox" checked={removePhoto} onChange={e=>{setRemovePhoto(e.target.checked);if(e.target.checked)setEditPhoto(null)}}/> Remover foto principal</label>
