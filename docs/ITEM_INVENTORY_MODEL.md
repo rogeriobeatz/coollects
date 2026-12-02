@@ -49,3 +49,9 @@ A migration faz backfill dos itens existentes e cria um registro privado automat
 3. Adicionar tipos TypeScript e leitura/escrita do inventário na edição/cadastro.
 4. Expor os campos em uma seção avançada, sem aumentar o formulário rápido.
 5. Validar com duas contas e visitante anônimo antes do deploy.
+
+## Validação SQL
+
+Em 02/12/2026, a migration completa e o teste `item_inventory_rls.sql` foram executados juntos dentro de uma transação explícita `BEGIN/ROLLBACK` no projeto Supabase Coollects. O bloco terminou sem erro, cobrindo criação/backfill, trigger, constraints, RLS, isolamento entre duas contas, bloqueio de acesso anônimo e cascade delete. Uma consulta posterior confirmou que `public.item_inventory` não existe após o rollback. Portanto, nenhum objeto, dado ou registro de migration foi persistido em produção.
+
+Isso valida a compatibilidade sintática e os cenários SQL contra o schema atual, mas não substitui aplicar a migration em staging e testar a integração real via Data API.
