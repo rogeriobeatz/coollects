@@ -75,3 +75,9 @@ A instalação é opcional. No iOS, o usuário deve abrir o PWA pela Tela de In�
 Configure as três variáveis na Vercel (Preview e Production): `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `SUPABASE_SERVICE_ROLE_KEY`. A chave privada VAPID e a service role nunca devem usar prefixo `NEXT_PUBLIC_` nem ser commitadas.
 
 A migração `supabase/migrations/20261022093000_web_push_subscriptions.sql` cria as inscrições por dispositivo e os registros de deduplicação de notificações. Ative as notificações em `/notificacoes` e teste com duas contas distintas: seguir um perfil e curtir um item público. A entrega exige nova compilação depois de adicionar variáveis de ambiente.
+
+## Dependências de runtime
+
+Next.js é atualizado para 16.4.6 e Zod para 4.6.7, versões corrigidas para os advisories encontrados. Mantenha `package.json` e `package-lock.json` sincronizados e execute auditoria, testes unitários, typecheck e build após atualizações.
+
+

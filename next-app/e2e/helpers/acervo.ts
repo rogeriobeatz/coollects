@@ -81,7 +81,7 @@ export async function mockAcervo(page:Page,options:{emptyCollections?:boolean;em
     item_likers:()=>[],my_social_activity:()=>[]
    }
    if(table&&social[table])return route.fulfill({json:social[table]()})
-   const creating=table==='create_item_with_details'||table==='create_item_with_gallery'
+   const creating=table==='create_item_idempotent'||table==='create_item_with_details'||table==='create_item_with_gallery'
    const id=creating?itemId:body.p_item_id
    const values={name:body.p_name,brand:body.p_brand,category:body.p_category,notes:body.p_notes,photo_path:body.p_photo_path,details:body.p_details}
    if(creating)state.items.push({...item,...values,gallery_paths:body.p_gallery_paths||[],id})
@@ -139,6 +139,12 @@ export async function mockAcervo(page:Page,options:{emptyCollections?:boolean;em
   const single=request.headers()['accept']?.includes('vnd.pgrst.object')
   const response=result.map(row=>table==='collections'&&url.searchParams.get('select')?.includes('author:')?{...row,author:{id:ownerId,display_name:'Rogério Silva',username:'colecionador_test'}}:row)
   return route.fulfill({json:single?response[0]:response,headers:{'Content-Range':total?'0-'+(Math.max(0,result.length-1))+'/'+total:'*/0'}})
+ })
+ // Keep the release announcement out of unrelated authenticated-flow tests.
+ // Its own release test can exercise the announcement explicitly when needed.
+ await page.route(backendUrl+'/rest/v1/user_announcements_seen*',route=>{
+  const seen={user_id:viewerId,announcement_key:'comments-and-profile-photo-20261027'}
+  return route.fulfill({json:route.request().headers()['accept']?.includes('vnd.pgrst.object')?seen:[seen]})
  })
  return state
 }
