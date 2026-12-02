@@ -30,6 +30,11 @@ Os cards de item compartilham a mesma identidade na Home, no acervo, nas coleç�
 
 Dados do veículo são opcionais e editáveis no cadastro/edição, separados do ano da cartela. São gravados no JSON de detalhes pelos RPCs existentes; nenhuma migração é necessária. Motor, potência, torque e demais especificações não são inferidos pelo reconhecimento da miniatura. Veja o mapa de componentes e os critérios de interação em [Experiência dos cards de item](docs/ITEM_CARDS.md).
 
+## Inventário privado por unidade — 02/12/2026
+
+A migration `supabase/migrations/20261202020000_item_inventory_metadata.sql` adiciona metadados privados 1:1 para cada item existente: status de troca/venda, condição da miniatura e embalagem, aquisição, estimativa declarada e localização física. Ela preserva o valor legado de `items.details.condition` em `legacy_condition`, sem tentar classificá-lo automaticamente. A tabela não alimenta páginas públicas e usa RLS baseada na propriedade do item. Consulte `../docs/ITEM_INVENTORY_MODEL.md` e execute `supabase/tests/item_inventory_rls.sql` em staging. Esta migration ainda não deve ser aplicada em produção sem validação e confirmação da ordem das migrations.
+
+
 ## Implantação Vercel
 
 - Repositório `rogeriobeatz/coollects`, branch `main`
@@ -53,10 +58,6 @@ Leia `../docs/RELEASE_QA.md` e `../docs/DEPLOY_VERCEL.md` antes da abertura púb
 
 ## Estado do hardening de dados
 O banco real Coollects possui migrações `20261014_release_integrity.sql`, `20261014_username_entropy.sql` e `20261014_item_transactions.sql`, com testes SQL em transações revertidas. **Não execute novamente migrações já aplicadas.** A Edge Function `delete-account` está ativa no Supabase e requer JWT. Consulte `../docs/RELEASE_INTEGRITY_AUDIT.md` para os cenários bloqueantes antes de disponibilizar ao público.
-
-## Inventário privado por unidade — 02/12/2026
-
-A migration `supabase/migrations/20261202020000_item_inventory_metadata.sql` adiciona metadados privados 1:1 para cada item existente: status de troca/venda, condição da miniatura e embalagem, aquisição, estimativa declarada e localização física. Ela preserva o valor legado de `items.details.condition` em `legacy_condition`, sem tentar classificá-lo automaticamente. A tabela não alimenta páginas públicas e usa RLS baseada na propriedade do item. Consulte `../docs/ITEM_INVENTORY_MODEL.md` e execute `supabase/tests/item_inventory_rls.sql` em staging. Esta migration ainda não deve ser aplicada em produção sem validação e confirmação da ordem das migrations.
 
 ## Build reproduzível
 O arquivo `package-lock.json` foi obtido de uma execução aprovada do GitHub Actions. Use `npm ci` para instalar as versões testadas; não atualize dependências sem executar auditoria npm, testes unitários, smoke HTTP, TypeScript, build e Playwright.
