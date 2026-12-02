@@ -81,6 +81,10 @@ O cadastro mantém um rascunho por conta na sessão aberta do app. Após escolhe
 Essa continuidade vale para navegação interna na mesma aba. Atualizar, fechar a aba ou o navegador suspender o processo pode interromper a sessão; o aviso de saída da aba ajuda a evitar descarte involuntário. Não há fila durável no backend nem migração nova.
 
 
+## Índices de chaves estrangeiras — 02/12/2026
+
+A migration `supabase/migrations/20261202040000_index_foreign_keys.sql` adiciona índices nas cinco FKs apontadas pelos Supabase Database Advisors. Consulte `../docs/FOREIGN_KEY_INDEXES.md` e execute `supabase/tests/foreign_key_indexes.sql` em staging. Os índices classificados como sem uso não foram removidos. A migration ainda não foi aplicada em produção.
+
 ## Push notifications (PWA)
 
 A instalação é opcional. No iOS, o usuário deve abrir o PWA pela Tela de Início antes de permitir push. No Android, o botão de instalação utiliza `beforeinstallprompt` quando disponível.
