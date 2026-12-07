@@ -8,13 +8,18 @@ export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
-const CHAT_URL = 'https://api.kie.ai/gemini-3-8-flash-openai/v1/chat/completions'
-const MODEL = 'gemini-3-8-flash'
+const MODEL = 'gemini-3.8-flash'
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`
 
-type ChatPayload = {
-  code?: number
-  msg?: string
-  choices?: { message?: { content?: string | { text?: string }[] } }[]
+type GeminiPayload = {
+  error?: { message?: string; status?: string }
+  candidates?: { content?: { parts?: { text?: string }[] } }[]
+  usageMetadata?: {
+    promptTokenCount?: number
+    candidatesTokenCount?: number
+    thoughtsTokenCount?: number
+    totalTokenCount?: number
+  }
 }
 type CacheRow = {
   status: string
@@ -30,9 +35,8 @@ function mimeHeader(data: Uint8Array): string | null {
   return null
 }
 
-function extractContent(payload: ChatPayload) {
-  const raw = payload.choices?.[0]?.message?.content
-  return typeof raw === 'string' ? raw : Array.isArray(raw) ? raw.map(part => part.text || '').join('') : ''
+function extractContent(payload: GeminiPayload) {
+  return payload.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('') ?? ''
 }
 
 function response(suggestion: unknown, trace: string, cached = false) {
@@ -55,13 +59,13 @@ export async function POST(request: Request) {
   const trace = crypto.randomUUID().slice(0, 8)
   const started = Date.now()
   const log = (stage: string, extra: Record<string, unknown> = {}) =>
-    console.info('[KIE_VISION]', JSON.stringify({ trace, stage, ms: Date.now() - started, ...extra }))
+    console.info('[GEMINI_VISION]', JSON.stringify({ trace, stage, ms: Date.now() - started, ...extra }))
   const fail = (stage: string, message: string, status: number) => {
-    console.error('[KIE_VISION]', JSON.stringify({ trace, stage, status, ms: Date.now() - started }))
+    console.error('[GEMINI_VISION]', JSON.stringify({ trace, stage, status, ms: Date.now() - started }))
     return NextResponse.json({ error: message, trace }, { status, headers: { 'Cache-Control': 'no-store' } })
   }
 
-  const key = process.env.KIE_API_KEY
+  const key = process.env.GEMINI_API_KEY
   if (!key) return fail('CONFIG', 'Reconhecimento inteligente não configurado.', 503)
 
   const db = await createSupabaseServerClient()
@@ -117,12 +121,12 @@ export async function POST(request: Request) {
       }
       return fail('ALREADY_PROCESSING', 'Esta foto já está sendo analisada. Aguarde a resposta.', 409)
     }
-    if (cached?.status === 'response_received' || cached?.status === 'response_received') {
+    if (cached?.status === 'response_received') {
       return fail('OUTCOME_UNKNOWN', 'Não foi possível confirmar o resultado anterior. A foto não será reenviada automaticamente para evitar uma possível cobrança duplicada.', 409)
     }
 
     // Atomic reservation: only the request that inserts (or conditionally resets
-    // a definitive provider rejection) is allowed to contact KIE.
+    // a definitive provider rejection) is allowed to contact Gemini.
     let reserved = false
     if (!cached) {
       const { data, error } = await db.from('recognition_cache').upsert({
@@ -152,51 +156,60 @@ export async function POST(request: Request) {
     requestStarted = true
     let providerResponse: Response
     try {
-      providerResponse = await fetch(CHAT_URL, {
+      providerResponse = await fetch(GEMINI_URL, {
         method: 'POST',
-        headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+        headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          stream: false,
-          messages: [{ role: 'user', content: [
-            { type: 'text', text: prompt },
-            { type: 'image_url', image_url: { url: 'data:' + mime + ';base64,' + Buffer.from(bytes).toString('base64') } }
-          ] }]
+          contents: [{
+            role: 'user',
+            parts: [
+              { text: prompt },
+              {
+                inlineData: { mimeType: mime, data: Buffer.from(bytes).toString('base64') },
+                mediaResolution: 'MEDIA_RESOLUTION_MEDIUM'
+              }
+            ]
+          }],
+          generationConfig: {
+            maxOutputTokens: 256,
+            thinkingConfig: { thinkingLevel: 'LOW' }
+          }
         }),
         signal: AbortSignal.timeout(50_000),
         cache: 'no-store'
       })
     } catch (error) {
       const timeout = error instanceof Error && error.name === 'TimeoutError'
-      await releaseReservation(db, user.id, imageHash, 'response_received', timeout ? 'KIE_TIMEOUT' : 'KIE_NETWORK_ERROR')
-      return fail(timeout ? 'KIE_TIMEOUT' : 'KIE_NETWORK_ERROR',
-        'A conexão com a IA foi interrompida. Não é possível confirmar se o provedor processou a foto; ela não será reenviada automaticamente.', 504)
+      await releaseReservation(db, user.id, imageHash, 'response_received', timeout ? 'GEMINI_TIMEOUT' : 'GEMINI_NETWORK_ERROR')
+      return fail(timeout ? 'GEMINI_TIMEOUT' : 'GEMINI_NETWORK_ERROR',
+        'A conexão com a IA foi interrompida. Não é possível confirmar se o Google processou a foto; ela não será reenviada automaticamente.', 504)
     }
 
     if (!providerResponse.ok) {
+      const providerError = await providerResponse.json().catch(() => null) as GeminiPayload | null
       const definitiveRejection = providerResponse.status >= 400 && providerResponse.status < 500 && providerResponse.status !== 408
       const status = definitiveRejection ? 'provider_error' : 'response_received'
-      await releaseReservation(db, user.id, imageHash, status, 'KIE_HTTP_' + providerResponse.status)
-      return fail('KIE_HTTP_' + providerResponse.status,
+      const providerCode = 'GEMINI_HTTP_' + providerResponse.status
+      await releaseReservation(db, user.id, imageHash, status, providerCode)
+      log('provider_error', { httpStatus: providerResponse.status, providerStatus: providerError?.error?.status })
+      return fail(providerCode,
         definitiveRejection
-          ? 'O serviço de IA recusou a solicitação. Você pode tentar novamente.'
-          : 'O serviço de IA apresentou uma resposta incerta. Para evitar cobrança duplicada, não enviaremos a mesma foto novamente automaticamente.',
+          ? 'O Google recusou a solicitação. Verifique a configuração da API e tente novamente.'
+          : 'O Google apresentou uma falha temporária. Para evitar cobrança duplicada, não enviaremos a mesma foto novamente automaticamente.',
         providerResponse.status >= 500 ? 502 : 422)
     }
 
-    const payload = await providerResponse.json().catch(() => null) as ChatPayload | null
+    const payload = await providerResponse.json().catch(() => null) as GeminiPayload | null
     if (!payload) {
-      await releaseReservation(db, user.id, imageHash, 'response_received', 'KIE_INVALID_JSON')
-      return fail('KIE_INVALID_JSON', 'A IA respondeu em um formato inesperado. A foto não será reenviada automaticamente.', 502)
-    }
-    if (payload.code !== undefined && payload.code !== 200) {
-      await releaseReservation(db, user.id, imageHash, 'provider_error', 'KIE_CODE_' + payload.code)
-      return fail('KIE_CODE_' + payload.code, payload.msg || 'O serviço de IA recusou a solicitação. Você pode tentar novamente.', 422)
+      await releaseReservation(db, user.id, imageHash, 'response_received', 'GEMINI_INVALID_JSON')
+      return fail('GEMINI_INVALID_JSON', 'A IA respondeu em um formato inesperado. A foto não será reenviada automaticamente.', 502)
     }
 
     const rawResponse = extractContent(payload)
     if (!rawResponse) {
-      await releaseReservation(db, user.id, imageHash, 'response_received', 'KIE_EMPTY_RESPONSE')
-      return fail('KIE_EMPTY_RESPONSE', 'A IA respondeu sem conteúdo. Não vamos reenviar a mesma foto automaticamente.', 502)
+      await releaseReservation(db, user.id, imageHash, 'response_received', 'GEMINI_EMPTY_RESPONSE')
+      log('empty_response', { promptFeedback: Boolean((payload as GeminiPayload & { promptFeedback?: unknown }).promptFeedback) })
+      return fail('GEMINI_EMPTY_RESPONSE', 'A IA respondeu sem conteúdo. Não vamos reenviar a mesma foto automaticamente.', 502)
     }
 
     const { error: persistError } = await db.from('recognition_cache').update({
@@ -226,7 +239,7 @@ export async function POST(request: Request) {
     }).eq('owner_id', user.id).eq('image_sha256', imageHash)
     if (completeError) return fail('CACHE_COMPLETE', 'A resposta foi preservada. Tente recuperar a análise sem reenviar a foto.', 503)
 
-    log('completed', { model: MODEL })
+    log('completed', { model: MODEL, usage: payload.usageMetadata ?? null })
     return response(suggestion, trace)
   } catch (error) {
     if (imageHash && requestStarted) {
