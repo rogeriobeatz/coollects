@@ -99,7 +99,11 @@ export async function POST(request: Request) {
         }).eq('owner_id', user.id).eq('image_sha256', imageHash)
         if (error) return fail('CACHE_RECOVERY_SAVE', 'A resposta foi recuperada, mas não conseguimos salvar a ficha. Tente novamente.', 503)
         return response(suggestion, trace, true)
-      } catch {
+      } catch (error) {
+        const issues = error && typeof error === 'object' && 'issues' in error && Array.isArray((error as {issues?: unknown}).issues)
+          ? (error as {issues: {code?: string; path?: (string | number)[]; message?: string}[]}).issues.map(issue => ({ code: issue.code, path: issue.path, message: issue.message }))
+          : [{ name: error instanceof Error ? error.name : 'UnknownError', message: error instanceof Error ? error.message : 'Unknown parse error' }]
+        console.error('[GEMINI_VISION_PARSE]', JSON.stringify({ trace, source: 'cache_recovery', issues }))
         await db.from('recognition_cache').update({
           status: 'parse_error', error_stage: 'parse_json',
           error_message: 'A resposta original foi preservada, mas não pôde ser interpretada.',
@@ -223,7 +227,11 @@ export async function POST(request: Request) {
     let suggestion: unknown
     try {
       suggestion = parseKieSuggestion(rawResponse)
-    } catch {
+    } catch (error) {
+      const issues = error && typeof error === 'object' && 'issues' in error && Array.isArray((error as {issues?: unknown}).issues)
+        ? (error as {issues: {code?: string; path?: (string | number)[]; message?: string}[]}).issues.map(issue => ({ code: issue.code, path: issue.path, message: issue.message }))
+        : [{ name: error instanceof Error ? error.name : 'UnknownError', message: error instanceof Error ? error.message : 'Unknown parse error' }]
+      console.error('[GEMINI_VISION_PARSE]', JSON.stringify({ trace, source: 'provider_response', issues }))
       await db.from('recognition_cache').update({
         status: 'parse_error', error_stage: 'parse_json',
         error_message: 'A resposta foi recebida, mas não pôde ser interpretada.',
