@@ -13,6 +13,7 @@ import {useCapture,type DetailKey} from './capture-provider'
 
 const PRIMARY_DETAILS:[DetailKey,string,string][]=[['manufacturer','Montadora','Ex.: Honda'],['series','Série','Ex.: Compact Kings'],['seriesNumber','Número na série','Ex.: 4/10'],['collectionNumber','Numeração geral','Ex.: 105/250']]
 const EXTRA_DETAILS:[DetailKey,string,string][]=[['year','Ano da cartela','Somente se impresso'],['scale','Escala','Ex.: 1:64'],['color','Cor','Ex.: Vermelho'],['condition','Condição','Ex.: Lacrado']]
+function formatRecognitionSeconds(elapsedMs:number){return (elapsedMs/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}
 export function ScanWorkspace({aiEnabled=false}:{aiEnabled?:boolean}){return <AuthGate>{userId=><Editor userId={userId} aiEnabled={aiEnabled}/>}</AuthGate>}
 
 function Editor({userId,aiEnabled}:{userId:string;aiEnabled:boolean}){
@@ -77,7 +78,12 @@ function Editor({userId,aiEnabled}:{userId:string;aiEnabled:boolean}){
   </div>}
   {analysis.status==='done'&&<p role="status" className={'ai-result-summary'+(analysis.confidence==='low'||!analysis.filled?' is-uncertain':'')}>
    <Sparkles size={16} aria-hidden="true"/>
-   {!analysis.filled?'Não encontramos textos legíveis na foto. Preencha os campos abaixo.':analysis.confidence==='low'?'A IA preencheu '+analysis.filled+' campo(s), mas a identificação ficou incerta. Confira com atenção.':'A IA preencheu '+analysis.filled+' campo(s), destacados abaixo. Confira antes de salvar.'}
+   <span className="ai-result-summary-copy">
+    <span>{!analysis.filled?'Não encontramos textos legíveis na foto. Preencha os campos abaixo.':analysis.confidence==='low'?'A IA preencheu '+analysis.filled+' campo(s), mas a identificação ficou incerta. Confira com atenção.':'A IA preencheu '+analysis.filled+' campo(s), destacados abaixo. Confira antes de salvar.'}</span>
+    {analysis.elapsedMs!==null&&<strong className="ai-result-time">
+     {analysis.cached?'Ficha recuperada':!analysis.filled||analysis.confidence==='low'?'Leitura concluída':category==='Miniaturas'?'Miniatura identificada pelo Coollects':'Item identificado pelo Coollects'} em {formatRecognitionSeconds(analysis.elapsedMs)} s
+    </strong>}
+   </span>
   </p>}
   {!aiEnabled&&<p className="scan-notice">O reconhecimento inteligente está temporariamente indisponível. Preencha os campos manualmente.</p>}
 
