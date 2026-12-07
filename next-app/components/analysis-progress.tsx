@@ -2,15 +2,15 @@
 import {useEffect,useState,type ReactNode} from 'react'
 import {Check,Sparkles} from 'lucide-react'
 
-/** Typical KIE/Gemini answer time. The bar is paced to this and never stalls at 100%. */
-export const ANALYSIS_EXPECTED_MS=20_000
+/** Initial UI pacing based on early Flash-Lite measurements; this is not an SLA. */
+export const ANALYSIS_EXPECTED_MS=6_000
 
 const STEPS=[
  {at:0,label:'Enviando a foto com segurança'},
- {at:3_000,label:'Lendo os textos da embalagem'},
- {at:8_000,label:'Reconhecendo modelo e fabricante'},
- {at:13_000,label:'Conferindo série e numeração'},
- {at:17_000,label:'Montando a ficha do item'}
+ {at:800,label:'Lendo os textos da embalagem'},
+ {at:1_700,label:'Reconhecendo modelo e fabricante'},
+ {at:2_900,label:'Conferindo série e numeração'},
+ {at:4_400,label:'Montando a ficha do item'}
 ]
 
 const TIPS=[
