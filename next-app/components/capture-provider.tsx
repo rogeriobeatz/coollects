@@ -16,10 +16,10 @@ type Photo={id:string;file:File;url:string}
 type Details={manufacturer:string;series:string;seriesNumber:string;collectionNumber:string;year:string;scale:string;color:string;condition:string}
 export type DetailKey=keyof Details
 type Suggestion={name:string;brand:string;category:string;notes:string;visibleText:string;confidence:'low'|'medium'|'high';details?:Record<string,unknown>}
-type Analysis={status:'idle'|'running'|'finishing'|'done'|'error';startedAt:number;error:string;filled:number;confidence:Suggestion['confidence']|null}
+type Analysis={status:'idle'|'running'|'finishing'|'done'|'error';startedAt:number;elapsedMs:number|null;cached:boolean;error:string;filled:number;confidence:Suggestion['confidence']|null}
 
 const EMPTY_DETAILS:Details={manufacturer:'',series:'',seriesNumber:'',collectionNumber:'',year:'',scale:'',color:'',condition:''}
-const IDLE:Analysis={status:'idle',startedAt:0,error:'',filled:0,confidence:null}
+const IDLE:Analysis={status:'idle',startedAt:0,elapsedMs:null,cached:false,error:'',filled:0,confidence:null}
 const FINISH_HOLD_MS=700
 
 function useCaptureSession(){
@@ -104,15 +104,18 @@ function useCaptureSession(){
   abortRef.current?.abort()
   const controller=new AbortController();abortRef.current=controller
   const id=++requestId.current
-  setAnalysis({...IDLE,status:'running',startedAt:Date.now()})
+  const startedAt=Date.now()
+  const timerStartedAt=performance.now()
+  setAnalysis({...IDLE,status:'running',startedAt})
   try{
    const form=new FormData();form.append('image',photo.file)
    const response=await fetch('/api/recognize',{method:'POST',body:form,signal:controller.signal})
-   const data=await response.json().catch(()=>({})) as {error?:string;suggestion?:Suggestion}
+   const data=await response.json().catch(()=>({})) as {error?:string;suggestion?:Suggestion;cached?:boolean}
    if(!response.ok||!data.suggestion)throw new Error(data.error||'A análise não foi concluída.')
    if(id!==requestId.current)return
    const filled=apply(data.suggestion)
-   setAnalysis(v=>({...v,status:'finishing',filled,confidence:data.suggestion!.confidence}))
+   const elapsedMs=Math.max(0,Math.round(performance.now()-timerStartedAt))
+   setAnalysis(v=>({...v,status:'finishing',filled,confidence:data.suggestion!.confidence,elapsedMs,cached:data.cached===true}))
    window.setTimeout(()=>{if(id===requestId.current)setAnalysis(v=>({...v,status:'done'}))},FINISH_HOLD_MS)
   }catch(error){
    if(controller.signal.aborted||id!==requestId.current)return
