@@ -165,14 +165,13 @@ export async function POST(request: Request) {
             parts: [
               { text: prompt },
               {
-                inlineData: { mimeType: mime, data: Buffer.from(bytes).toString('base64') },
-                mediaResolution: { level: 'MEDIA_RESOLUTION_MEDIUM' }
+                inlineData: { mimeType: mime, data: Buffer.from(bytes).toString('base64') }
               }
             ]
           }],
           generationConfig: {
-            maxOutputTokens: 256,
-            thinkingConfig: { thinkingLevel: 'LOW' }
+            responseMimeType: 'application/json',
+            maxOutputTokens: 512
           }
         }),
         signal: AbortSignal.timeout(50_000),
