@@ -166,7 +166,7 @@ export async function POST(request: Request) {
               { text: prompt },
               {
                 inlineData: { mimeType: mime, data: Buffer.from(bytes).toString('base64') },
-                mediaResolution: 'MEDIA_RESOLUTION_MEDIUM'
+                mediaResolution: { level: 'MEDIA_RESOLUTION_MEDIUM' }
               }
             ]
           }],
@@ -191,7 +191,7 @@ export async function POST(request: Request) {
       const status = definitiveRejection ? 'provider_error' : 'response_received'
       const providerCode = 'GEMINI_HTTP_' + providerResponse.status
       await releaseReservation(db, user.id, imageHash, status, providerCode)
-      log('provider_error', { httpStatus: providerResponse.status, providerStatus: providerError?.error?.status })
+      log('provider_error', { httpStatus: providerResponse.status, providerStatus: providerError?.error?.status, providerMessage: providerError?.error?.message?.slice(0, 500) })
       return fail(providerCode,
         definitiveRejection
           ? 'O Google recusou a solicitação. Verifique a configuração da API e tente novamente.'
