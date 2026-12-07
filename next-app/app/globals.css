@@ -555,6 +555,8 @@ input,textarea,select{font-size:max(16px,1em)}button,a,input,select,textarea{tou
 .ai-error-actions button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #e4a7b3;background:#fff;color:#6c2533;font-weight:800;font-size:12px}
 .ai-result-summary{display:flex;gap:9px;align-items:flex-start;margin:12px 0;padding:12px 14px;border-radius:14px;background:#efe6ff;color:#4b2390;font-size:12px;line-height:1.5}
 .ai-result-summary svg{flex-shrink:0;margin-top:1px}
+.ai-result-summary-copy{display:block;min-width:0}
+.ai-result-time{display:block;margin-top:5px;font-size:11px;font-weight:900;letter-spacing:.01em;font-variant-numeric:tabular-nums}
 .ai-result-summary.is-uncertain{background:#fff6e0;color:#6b4a00}
 .item-form-title{margin:22px 0 4px;font-size:22px;letter-spacing:-.04em}
 .field-label.is-ai-filled input,.field-label.is-ai-filled textarea{border-color:#a888e6;background:#f5efff;box-shadow:0 0 0 3px #6125bf14}

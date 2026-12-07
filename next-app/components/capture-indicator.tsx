@@ -6,6 +6,8 @@ import {ArrowUpRight,Check,ImageIcon,Sparkles,TriangleAlert} from 'lucide-react'
 import {analysisProgress} from './analysis-progress'
 import type {CaptureSession} from './capture-provider'
 
+function formatRecognitionSeconds(elapsedMs:number){return (elapsedMs/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}
+
 /** One in-memory draft, visible across app routes until saved or discarded. */
 export function CaptureIndicator({draft}:{draft:CaptureSession}){
  const pathname=usePathname()
@@ -25,7 +27,8 @@ export function CaptureIndicator({draft}:{draft:CaptureSession}){
  const done=analysis.status==='done',failed=analysis.status==='error'
  const title=saved?'Item salvo':saving?'Salvando item':preparing?'Preparando foto':draft.busy?'Reconhecendo foto':done?'Pronto para revisar':failed?'Reconhecimento interrompido':'Cadastro em andamento'
  const progress=analysisProgress(Math.max(0,now-analysis.startedAt),analysis.status==='finishing'||done)
- const subtitle=saved?'Toque para ver a ficha':draft.busy?'Estimativa '+progress+'% · toque para voltar':done?'Revise a ficha antes de salvar':failed?'Toque para tentar novamente':'Toque para retomar a ficha'
+ const doneSubtitle=analysis.elapsedMs===null?'Revise a ficha antes de salvar':analysis.cached?'Ficha recuperada em '+formatRecognitionSeconds(analysis.elapsedMs)+' s · toque para revisar':analysis.filled>0&&analysis.confidence!=='low'?'Identificada em '+formatRecognitionSeconds(analysis.elapsedMs)+' s · toque para revisar':'Leitura concluída em '+formatRecognitionSeconds(analysis.elapsedMs)+' s · toque para revisar'
+ const subtitle=saved?'Toque para ver a ficha':draft.busy?'Estimativa '+progress+'% · toque para voltar':done?doneSubtitle:failed?'Toque para tentar novamente':'Toque para retomar a ficha'
  const Icon=saved||done?Check:failed?TriangleAlert:working?Sparkles:ImageIcon
  const href=saved?'/item/'+encodeURIComponent(saved.id):'/cadastrar'+(draft.preferredCollection?'?colecao='+encodeURIComponent(draft.preferredCollection):'')
  return <>
