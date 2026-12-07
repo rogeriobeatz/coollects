@@ -9,7 +9,7 @@ export const collectibleDetailsSchema=z.object({
  color:z.string().max(50).nullish().transform(value=>value??''),
  condition:z.string().max(50).nullish().transform(value=>value??'')
 })
-const schema=z.object({name:z.string().max(90).nullish().transform(value=>value??''),brand:z.string().max(70).nullish().transform(value=>value??''),category:z.string().max(50).optional().default('Miniaturas'),notes:z.string().max(300).nullish().transform(value=>value??''),visibleText:z.string().max(500).nullish().transform(value=>value??''),confidence:z.enum(['low','medium','high']).optional().default('low'),details:collectibleDetailsSchema.nullish().transform(value=>collectibleDetailsSchema.parse(value??{}))}).strip()
+const schema=z.object({name:z.string().max(90).nullish().transform(value=>value??''),brand:z.string().max(70).nullish().transform(value=>value??''),category:z.string().trim().max(50).transform(value=>value||'Miniaturas').optional().default('Miniaturas'),notes:z.string().max(300).nullish().transform(value=>value??''),visibleText:z.string().max(500).nullish().transform(value=>value??''),confidence:z.enum(['low','medium','high']).optional().default('low'),details:z.preprocess(value=>value??{},collectibleDetailsSchema)}).strip()
 // Short prompt with a fixed JSON template: fewer tokens in and out means a
 // faster answer, and the model fills keys instead of inventing a structure.
 export const prompt=[
