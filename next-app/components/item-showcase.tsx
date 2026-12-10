@@ -87,7 +87,8 @@ export function ItemShowcase({id}:{id:string}){
  }
  if(loading)return <section className="item-showcase-state">Preparando a ficha técnica…</section>
  if(!item)return <section className="item-showcase-state"><LockKeyhole size={35}/><h2>Item indisponível</h2><p>{error}</p><button type="button" className="pill-btn" onClick={()=>void refresh()}>Tentar novamente</button><Link href="/explorar">Explorar coleções</Link></section>
- const isOwner=user?.id===item.owner_id
+ const currentItem=item
+ const isOwner=user?.id===currentItem.owner_id
  const ownerName=owner?(owner.display_name||owner.username):''
  const highlights=[
   ['Montadora',itemValue(item.details?.manufacturer)],
@@ -100,9 +101,9 @@ export function ItemShowcase({id}:{id:string}){
   const db=getBrowserClient();if(!db)return
   setDeleting(true);setDeleteError('')
   try{
-   const {data,error:deleteFailure}=await db.from('items').delete().eq('id',item.id).eq('owner_id',user.id).select('id')
+   const {data,error:deleteFailure}=await db.from('items').delete().eq('id',currentItem.id).eq('owner_id',user.id).select('id')
    if(deleteFailure||data?.length!==1)throw new Error('Não foi possível confirmar a exclusão.')
-   const files=[item.photo_path,...(item.gallery_paths||[])].filter((path):path is string=>Boolean(path))
+   const files=[currentItem.photo_path,...(currentItem.gallery_paths||[])].filter((path):path is string=>Boolean(path))
    if(files.length)await db.storage.from(BUCKET).remove(files).catch(()=>({error:true}))
    setConfirmingDelete(false)
    router.replace('/itens')
