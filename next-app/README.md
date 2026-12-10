@@ -42,7 +42,7 @@ A migration `supabase/migrations/20261202020000_item_inventory_metadata.sql` adi
 - Node.js: 22
 - `NEXT_PUBLIC_SUPABASE_URL` = endereço do projeto Coollects
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = chave publicável do projeto
-- `KIE_API_KEY` = opcional; sem ela a interface de IA fica oculta
+- `GEMINI_API_KEY` = opcional; sem ela o reconhecimento por IA fica oculto, mas o cadastro manual continua disponível
 
 `/api/health` verifica a conexão com o banco e retorna 503 quando faltam credenciais ou o banco não responde. Isso não bloqueia a abertura das páginas.
 

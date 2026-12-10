@@ -11,12 +11,12 @@ import { FeedbackNotice,type NoticeKind } from './feedback-notice'
 import { collectionPreviewItems,type CollectionPhoto,type PreviewLink } from '@/lib/collection-previews'
 import { isCollectionEmoji } from '@/lib/collection-emoji'
 import { CATEGORIES } from '@/lib/local-catalog'
+import { COLLECTION_COLORS } from '@/lib/collection-colors'
 import { getBrowserClient } from '@/lib/supabase/client'
 import { CATALOG_CHANGED,CollectionRow,ItemRow,collectionUrlPath } from '@/lib/catalog'
 import { signedImages } from '@/lib/images'
 import {readAll,readChunks} from '@/lib/pagination'
 import {useUnsavedChanges} from './use-unsaved-changes'
-const colors=['#6125BF','#F15700','#FFD94C','#86DAD8','#E998FB','#A4BCFF']
 export function CollectionWorkspace(){return <AuthGate>{userId=><Workspace userId={userId}/>}</AuthGate>}
 function Workspace({userId}:{userId:string}){
  const router=useRouter()
@@ -148,7 +148,7 @@ function Workspace({userId}:{userId:string}){
    <h2>{['O que vamos colecionar?','Dê um nome a esse universo.','Deixe com a sua cara.','Qual é a história?'][step]}</h2>
    {step===0&&<div className="wizard-categories">{CATEGORIES.map(c=><button type="button" className={'wizard-category '+(category===c.name?'picked':'')} onClick={()=>setCategory(c.name)} key={c.name}><span>{c.emoji}</span>{c.name}{category===c.name&&<Check size={14}/>}</button>)}</div>}
    {step===1&&<label className="field-label">Nome da coleção<input autoFocus maxLength={70} value={name} onChange={e=>setName(e.target.value)} placeholder="Ex.: Meus carrinhos favoritos"/></label>}
-   {step===2&&<><div className="swatch-row">{colors.map(s=><button type="button" key={s} className={'swatch '+(color===s?'current':'')} style={{backgroundColor:s}} onClick={()=>setColor(s)} aria-label={'Escolher cor '+s}>{color===s&&<Check size={18}/>}</button>)}</div><label className="field-label custom-color">Ou escolha outra cor<input type="color" value={color} onChange={e=>setColor(e.target.value)}/></label><CollectionEmojiPicker value={emoji} category={category} onChange={setEmoji}/></>}
+   {step===2&&<><div className="swatch-row">{COLLECTION_COLORS.map(s=><button type="button" key={s} className={'swatch '+(color===s?'current':'')} style={{backgroundColor:s}} onClick={()=>setColor(s)} aria-label={'Escolher cor '+s}>{color===s&&<Check size={18}/>}</button>)}</div><label className="field-label custom-color">Ou escolha outra cor<input type="color" value={color} onChange={e=>setColor(e.target.value)}/></label><CollectionEmojiPicker value={emoji} category={category} onChange={setEmoji}/></>}
    {step===3&&<><label className="field-label">Descrição (opcional)<textarea rows={4} maxLength={300} value={description} onChange={e=>setDescription(e.target.value)}/></label><label className="public-switch"><input type="checkbox" checked={isPublic} onChange={e=>setPublic(e.target.checked)}/> {isPublic?'Pública':'Privada'} <small>{isPublic?'Outras pessoas podem encontrar esta coleção e ver seus itens.':'Esta coleção é privada. Itens também vinculados a coleções públicas continuam visíveis.'}</small></label>{editId&&coverOptions.length>0&&<label className="field-label">Capa da coleção<select value={coverItemId||''} onChange={e=>setCoverItemId(e.target.value||null)}><option value="">Automática — primeiro item com foto</option>{coverOptions.map(item=><option value={item.id} key={item.id}>{item.name}</option>)}</select><small>Escolha um item da coleção para aparecer na capa.</small></label>}</>}
    <div className="wizard-preview"><span className="preview-kicker">PRÉVIA DO CARTÃO</span><CollectionCard className="collection-preview" collection={{name:name||'Minha coleção',category,color,emoji}}/></div>
    <div className="wizard-footer"><button className="text-btn" onClick={()=>step===0?((formSnapshot===initialForm.current||confirm('Descartar as alterações que ainda não foram salvas?'))&&reset()):setStep(step-1)}><ChevronLeft size={17}/>{step===0?'Cancelar':'Voltar'}</button><button disabled={saving||(step===1&&!name.trim())||(step===2&&Boolean(emoji.trim())&&!isCollectionEmoji(emoji))} className="pill-btn" onClick={()=>step===3?void save():setStep(step+1)}>{saving?'Salvando...':step===3?'Salvar coleção':'Continuar'} <ArrowRight size={18}/></button></div>
