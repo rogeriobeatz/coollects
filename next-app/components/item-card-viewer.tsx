@@ -7,7 +7,7 @@ import {miniatureSpecs,type ItemFocus} from '@/lib/item-presentation'
 import {ItemCardContent} from './collectible-card'
 import {useItemPresentation} from './item-presentation-provider'
 
-export function ItemCardViewer({item,photoUrl,headingLevel='h3'}:{item:ItemRow;photoUrl:string|null;headingLevel?:'h1'|'h3'}){
+export function ItemCardViewer({item,photoUrl,headingLevel='h3',vehicleEditHref}:{item:ItemRow;photoUrl:string|null;headingLevel?:'h1'|'h3';vehicleEditHref?:string}){
  const {focus}=useItemPresentation()
  const [face,setFace]=useState<ItemFocus>(focus)
  const back=face==='gearhead'
@@ -19,14 +19,14 @@ export function ItemCardViewer({item,photoUrl,headingLevel='h3'}:{item:ItemRow;p
      <ItemCardContent item={item} photoUrl={photoUrl} face="collector" headingLevel={headingLevel}/>
     </article>
     <article className="cc-item-card cc-focus-gearhead item-flip-face item-flip-back" aria-hidden={!back} inert={!back}>
-     <ItemCardContent item={item} photoUrl={null} face="gearhead" headingLevel={headingLevel}/>
+     <ItemCardContent item={item} photoUrl={null} face="gearhead" headingLevel={headingLevel} vehicleEditHref={vehicleEditHref}/>
     </article>
    </div>
   </div>
   <div className="item-face-controls" role="group" aria-label="Lado do card">
    <button type="button" aria-pressed={!back} onClick={()=>setFace('collector')}><Layers3 size={16}/>Colecionador</button>
    <button type="button" aria-pressed={back} onClick={()=>setFace('gearhead')}><Gauge size={16}/>{item.category==='Miniaturas'?'Gearhead':'Ficha'}</button>
-   <button type="button" className="item-flip-button" aria-label="Virar card" title="Virar card" onClick={()=>setFace(back?'collector':'gearhead')}><Rotate3D size={20}/></button>
+   <button type="button" className="item-flip-button" aria-label="Girar card" title="Girar card" onClick={()=>setFace(back?'collector':'gearhead')}><Rotate3D size={17}/><span>Girar</span></button>
   </div>
   {!back&&specs.length>0&&<details className="item-miniature-specs"><summary>Ficha da miniatura <span>{specs.length} detalhes</span></summary><dl>{specs.map(spec=><div key={spec.key}><dt>{spec.label}</dt><dd>{spec.value}</dd></div>)}</dl></details>}
  </div>

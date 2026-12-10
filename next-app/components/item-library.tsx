@@ -2,7 +2,7 @@
 import {Modal} from './modal'
 import { useCallback,useEffect,useRef,useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight,ImageIcon,ImagePlus,Plus,Trash2,Edit3,Check,X,Search,MoreHorizontal,Layers3 } from 'lucide-react'
+import { ArrowRight,ImageIcon,ImagePlus,Trash2,Edit3,Check,X,MoreHorizontal,Layers3 } from 'lucide-react'
 import { MAX_ITEM_PHOTOS } from '@/lib/photo-limits'
 import { AuthGate } from './auth-gate'
 import { getBrowserClient } from '@/lib/supabase/client'
@@ -13,7 +13,7 @@ import { CATEGORIES } from '@/lib/local-catalog'
 import {ItemCollectionPicker} from './item-collection-picker'
 import {ItemInventoryEditor} from './item-inventory-editor'
 import {CollectibleCard} from './collectible-card'
-import {BrandLogoSlot} from './brand-logo-slot'
+import {ItemsToolbar} from './items-toolbar'
 import {CollectionView} from './collection-view'
 import {VehicleFields} from './vehicle-fields'
 import {FeedbackNotice,type NoticeKind} from './feedback-notice'
@@ -61,6 +61,14 @@ function Library({userId}:{userId:string}){
  useUnsavedChanges(editDirty&&!savingEdit)
  function closeEditor(){if(!editDirty||confirm('Descartar as alterações que ainda não foram salvas?'))setEditing(null)}
  const [displayLimit,setDisplayLimit]=useState(48)
+ useEffect(()=>{
+  const screen=document.querySelector('.screen-items')
+  if(!screen)return
+  const update=()=>screen.classList.toggle('is-scrolled',window.scrollY>28)
+  update()
+  window.addEventListener('scroll',update,{passive:true})
+  return()=>{window.removeEventListener('scroll',update);screen.classList.remove('is-scrolled')}
+ },[])
  const refresh=useCallback(async()=>{
   const db=getBrowserClient();if(!db)return
   setLoadError('')
@@ -187,7 +195,7 @@ function Library({userId}:{userId:string}){
   if(item.category!=='Miniaturas')return []
   const value=itemValue(item.details?.manufacturer)
   return value?[[value.toLocaleLowerCase('pt-BR'),value] as const]:[]
- })).values()].sort((a,b)=>a.localeCompare(b,'pt-BR'))
+ })).entries()].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR'))
  const visible=items.filter(item=>{
   if(categoryFilter!=='Todas'&&item.category!==categoryFilter)return false
   if(manufacturerFilter&&itemValue(item.details?.manufacturer).toLocaleLowerCase('pt-BR')!==manufacturerFilter)return false
@@ -205,23 +213,11 @@ function Library({userId}:{userId:string}){
  },[photoKey])
  useEffect(()=>setDisplayLimit(48),[deferredSearch,categoryFilter,collectionFilter,manufacturerFilter,sortBy])
  return <section className="item-library">{returnCollection&&<Link className="text-link" href={"/colecao/"+encodeURIComponent(returnCollection)}>← Voltar à coleção</Link>}
- <div className="items-summary"><div><strong>{loading||loadError?'—':items.length} {items.length===1?'item':'itens'}</strong></div><div className="items-summary-actions"><Link href="/series" className="series-library-entry"><Layers3 size={16}/> Séries</Link><Link href="/cadastrar" className="pill-btn"><Plus size={18}/> Novo item</Link></div></div>
- <label className="collection-search"><Search size={18}/><input aria-label="Buscar no meu acervo" placeholder="Buscar item, marca ou detalhe…" value={search} onChange={e=>setSearch(e.target.value)}/>{search&&<button type="button" aria-label="Limpar busca" onClick={()=>setSearch('')}>Limpar</button>}</label>
- {!loading&&!loadError&&items.length>0&&<div className="items-filters">
-  <div className="chip-rail" role="group" aria-label="Filtrar itens por categoria">{categories.map(category=><button type="button" key={category} className={'chip '+(categoryFilter===category?'chip-active':'')} aria-pressed={categoryFilter===category} onClick={()=>setCategoryFilter(category)}>{category}</button>)}</div>
-  {manufacturers.length>0&&<div className="manufacturer-filter">
-   <span className="manufacturer-filter-label">Montadora</span>
-   <div className="chip-rail manufacturer-chip-rail" role="group" aria-label="Filtrar itens por montadora">
-    <button type="button" className={'chip '+(!manufacturerFilter?'chip-active':'')} aria-pressed={!manufacturerFilter} onClick={()=>setManufacturerFilter('')}>Todas</button>
-    {manufacturers.map(manufacturer=><button type="button" key={manufacturer} className={'chip manufacturer-chip '+(manufacturerFilter===manufacturer.toLocaleLowerCase('pt-BR')?'chip-active':'')} aria-label={'Filtrar por '+manufacturer} aria-pressed={manufacturerFilter===manufacturer.toLocaleLowerCase('pt-BR')} onClick={()=>setManufacturerFilter(manufacturer.toLocaleLowerCase('pt-BR'))}><BrandLogoSlot value={manufacturer} kind="montadoras"/><span>{manufacturer}</span></button>)}
-   </div>
-  </div>}
-  <div className="items-filter-row"><label className="field-label">Coleção<select value={collectionFilter} onChange={event=>setCollectionFilter(event.target.value)}><option value="all">Todas as coleções</option><option value="unassigned">Sem coleção</option>{collections.map(collection=><option value={collection.id} key={collection.id}>{collection.name}</option>)}</select></label><label className="field-label">Ordenar por<select value={sortBy} onChange={event=>setSortBy(event.target.value)}><option value="recent">Mais recentes</option><option value="old">Mais antigos</option><option value="name">Nome A–Z</option></select></label></div>
-  <div className="items-result-count"><p role="status">{visible.length} de {items.length} {items.length===1?'item':'itens'}</p>{(search||categoryFilter!=='Todas'||collectionFilter!=='all'||manufacturerFilter)&&<button type="button" className="text-btn" onClick={clearFilters}>Limpar filtros</button>}</div>
- </div>}
+ <div className="items-heading"><h1>Meus itens <span>· {loading||loadError?'—':items.length}</span></h1><Link href="/series" className="items-series-entry" aria-label="Abrir Séries" title="Séries"><Layers3 size={18}/></Link></div>
+ <div className="items-toolbar-sticky">}
  {message&&!editing&&<FeedbackNotice key={message} message={message} kind={messageKind}/>}
  {loadError&&<div role="alert" className="scan-notice">{loadError} <button type="button" onClick={()=>{setLoading(true);setRetryKey(value=>value+1)}}>Tentar novamente</button></div>}
- {loadError?null:loading?<p>Carregando seu acervo…</p>:items.length===0?<div className="empty-collection-panel"><EmptyIllustration kind="first-item"/><h2>O primeiro item é especial.</h2><p>Cadastre um objeto para começar seu catálogo digital.</p><Link href="/cadastrar" className="pill-btn">Cadastrar item</Link></div>:<div className="item-list-shell">{visible.length===0&&<div role="status" className="empty-collection-panel"><EmptyIllustration kind="search"/><p>Nenhum item corresponde aos filtros.</p><button type="button" className="pill-btn" onClick={clearFilters}>Limpar filtros</button></div>}<CollectionView storageKey="coollects-items-view" items={visible.slice(0,displayLimit)} getItem={item=>({item,photoUrl:item.url,href:"/item/"+encodeURIComponent(item.id)})} renderCard={(item:ViewItem)=><CollectibleCard key={item.id} item={item} photoUrl={item.url} href={"/item/"+encodeURIComponent(item.id)} seriesHref={buildSeriesHref(item.brand,item.details?.year,item.details?.series)||undefined}
+ {loadError?null:loading?<p>Carregando seu acervo…</p>:items.length===0?<div className="empty-collection-panel"><EmptyIllustration kind="first-item"/><h2>O primeiro item é especial.</h2><p>Cadastre um objeto para começar seu catálogo digital.</p><Link href="/cadastrar" className="pill-btn">Cadastrar item</Link></div>:<div className="item-list-shell">{visible.length===0&&<div role="status" className="empty-collection-panel"><EmptyIllustration kind="search"/><p>Nenhum item corresponde aos filtros.</p><button type="button" className="pill-btn" onClick={clearFilters}>Limpar filtros</button></div>}<CollectionView storageKey="coollects-items-view" compactToolbar toolbarStart={<ItemsToolbar search={search} onSearchChange={setSearch} categoryFilter={categoryFilter} onCategoryChange={setCategoryFilter} categories={categories} manufacturerFilter={manufacturerFilter} onManufacturerChange={setManufacturerFilter} manufacturers={manufacturers} collectionFilter={collectionFilter} onCollectionChange={setCollectionFilter} collections={collections} sortBy={sortBy} onSortChange={setSortBy} resultCount={visible.length} totalCount={items.length} onClearFilters={clearFilters}/>} items={visible.slice(0,displayLimit)} getItem={item=>({item,photoUrl:item.url,href:"/item/"+encodeURIComponent(item.id)})} renderCard={(item:ViewItem)=><CollectibleCard key={item.id} item={item} photoUrl={item.url} href={"/item/"+encodeURIComponent(item.id)} seriesHref={buildSeriesHref(item.brand,item.details?.year,item.details?.series)||undefined} showMiniatureBadge={categories.length>1} vehicleEditHref={"/itens?editar="+encodeURIComponent(item.id)}
   actions={<div className="cc-card-actions">
    <button type="button" className="cc-more-trigger" aria-label={"Ações de "+item.name} aria-expanded={menuItem===item.id} onClick={()=>setMenuItem(menuItem===item.id?null:item.id)}><MoreHorizontal size={20}/></button>
    {menuItem===item.id&&<div className="cc-more-menu">
@@ -230,7 +226,7 @@ function Library({userId}:{userId:string}){
     <button type="button" onClick={()=>{setDeleteError('');setDeleteItem(item);setMenuItem(null)}}><Trash2 size={16}/> Excluir</button>
    </div>}
   </div>}
- />}/></div>}
+ />}/></div></div>}
  {!loading&&!loadError&&visible.length>displayLimit&&<button type="button" className="load-more" onClick={()=>setDisplayLimit(n=>n+48)}>Mostrar mais itens</button>}
  {pickerItem&&<ItemCollectionPicker itemId={pickerItem} onClose={()=>setPickerItem(null)} onChanged={()=>void refresh()}/>}
  {deleteItem&&<Modal label="Confirmar exclusão de item" onClose={()=>setDeleteItem(null)} busy={removing} returnFocus={'[data-item-id="'+deleteItem.id+'"] .cc-more-trigger'}><section className="edit-modal"><h2>Excluir item?</h2><p>Excluir “{deleteItem.name}”? Essa ação não pode ser desfeita.</p>{deleteError&&<p role="alert" className="scan-notice">{deleteError}</p>}<div className="item-delete-actions"><button type="button" className="pill-btn secondary" disabled={removing} onClick={()=>setDeleteItem(null)}>Cancelar</button><button type="button" className="account-delete-button" disabled={removing} onClick={()=>void remove(deleteItem)}>{removing?"Excluindo…":"Excluir item"}</button></div></section></Modal>}

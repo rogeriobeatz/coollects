@@ -3,8 +3,8 @@
 import {useEffect,useRef,type ReactNode} from 'react'
 
 /** Native modality keeps keyboard focus inside and makes the background inert. */
-export function Modal({label,onClose,children,busy=false,initialFocus,returnFocus}:{
- label:string;onClose:()=>void;children:ReactNode;busy?:boolean;initialFocus?:string;returnFocus?:string
+export function Modal({label,onClose,children,busy=false,initialFocus,returnFocus,className}:{
+ label:string;onClose:()=>void;children:ReactNode;busy?:boolean;initialFocus?:string;returnFocus?:string;className?:string
 }){
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{
@@ -21,7 +21,7 @@ export function Modal({label,onClose,children,busy=false,initialFocus,returnFocu
    else target?.focus({preventScroll:true})
   }
  },[initialFocus,returnFocus])
- return <dialog ref={ref} className="edit-overlay native-modal" aria-label={label} onKeyDown={event=>{
+ return <dialog ref={ref} className={'edit-overlay native-modal'+(className?' '+className:'')} aria-label={label} onKeyDown={event=>{
   if(event.key!=='Tab')return
   const controls=Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:enabled,input:enabled:not([type="hidden"]),select:enabled,textarea:enabled,a[href],summary,[tabindex="0"]'))
    .filter(el=>el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden'&&!el.closest('[inert]'))

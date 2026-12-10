@@ -1,7 +1,8 @@
 'use client'
 import {useCallback,useEffect,useState} from 'react'
+import {useRouter} from 'next/navigation'
 import Link from 'next/link'
-import {Heart,Share2,LockKeyhole,ExternalLink,Users} from 'lucide-react'
+import {Heart,Share2,LockKeyhole,ExternalLink,Users,MoreHorizontal,Trash2} from 'lucide-react'
 import {useAccount} from '@/hooks/use-account'
 import {getBrowserClient} from '@/lib/supabase/client'
 import {signedImage} from '@/lib/images'
@@ -13,11 +14,14 @@ import {ShareButton} from './share-button'
 import {FollowButton,LikeButton,useFollowing,useItemSocial} from './social-interactions'
 import {CollectorAvatar} from './collector-avatar'
 import {ConnectionsSheet} from './connections-sheet'
-import {ItemRow,CollectionRow,ProfileRow,publicUrlPath} from '@/lib/catalog'
+import {BUCKET,ItemRow,CollectionRow,ProfileRow,publicUrlPath} from '@/lib/catalog'
+import {Modal} from './modal'
+import {itemValue} from '@/lib/item-presentation'
 import {readAll,readChunks} from '@/lib/pagination'
 type ItemInfo=ItemRow&{photoUrl:string|null;galleryUrls:string[]}
 export function ItemShowcase({id}:{id:string}){
  const {user}=useAccount()
+ const router=useRouter()
  const [item,setItem]=useState<ItemInfo|null>(null)
  const [owner,setOwner]=useState<ProfileRow|null>(null)
  const [collections,setCollections]=useState<CollectionRow[]>([])
@@ -27,6 +31,10 @@ export function ItemShowcase({id}:{id:string}){
  const [picker,setPicker]=useState(false)
  const [sharing,setSharing]=useState(false)
  const [likers,setLikers]=useState(false)
+ const [ownerMenuOpen,setOwnerMenuOpen]=useState(false)
+ const [confirmingDelete,setConfirmingDelete]=useState(false)
+ const [deleting,setDeleting]=useState(false)
+ const [deleteError,setDeleteError]=useState('')
  const refresh=useCallback(async(silent=false)=>{
   const db=getBrowserClient()
   if(!db){setError('Serviço indisponível.');if(!silent)setLoading(false);return}
@@ -81,19 +89,38 @@ export function ItemShowcase({id}:{id:string}){
  if(!item)return <section className="item-showcase-state"><LockKeyhole size={35}/><h2>Item indisponível</h2><p>{error}</p><button type="button" className="pill-btn" onClick={()=>void refresh()}>Tentar novamente</button><Link href="/explorar">Explorar coleções</Link></section>
  const isOwner=user?.id===item.owner_id
  const ownerName=owner?(owner.display_name||owner.username):''
+ const highlights=[
+  ['Montadora',itemValue(item.details?.manufacturer)],
+  ['Série',itemValue(item.details?.series)],
+  ['Escala',itemValue(item.details?.scale)],
+  ['Cartela',itemValue(item.details?.year)]
+ ].filter(([,value])=>value).slice(0,3)
+ async function deleteOwnedItem(){
+  if(!isOwner||!user||deleting)return
+  const db=getBrowserClient();if(!db)return
+  setDeleting(true);setDeleteError('')
+  try{
+   const {data,error:deleteFailure}=await db.from('items').delete().eq('id',item.id).eq('owner_id',user.id).select('id')
+   if(deleteFailure||data?.length!==1)throw new Error('Não foi possível confirmar a exclusão.')
+   const files=[item.photo_path,...(item.gallery_paths||[])].filter((path):path is string=>Boolean(path))
+   if(files.length)await db.storage.from(BUCKET).remove(files).catch(()=>({error:true}))
+   setConfirmingDelete(false)
+   router.replace('/itens')
+   router.refresh()
+  }catch{setDeleteError('Não foi possível excluir o item. Tente novamente.')}
+  finally{setDeleting(false)}
+ }
  return <article className="collectible-detail">
-  <div className="collectible-toolbar"><span>{item.category}</span>{isOwner&&<div className="owner-management"><Link href={'/itens?editar='+encodeURIComponent(item.id)}>Editar <ExternalLink size={14}/></Link><Link className="owner-delete" href={'/itens?excluir='+encodeURIComponent(item.id)}>Excluir</Link></div>}</div>
-  <ItemCardViewer item={item} photoUrl={item.photoUrl} headingLevel="h1"/>
-  <ItemGallery name={item.name} urls={item.galleryUrls}/>
-  {visibilityError&&<p className="profile-inline-error" role="alert">Não foi possível confirmar a visibilidade deste item. <button type="button" onClick={()=>void refresh(true)}>Tentar novamente</button></p>}
-  <div className="item-social">
-   <div className="item-owner-row">
-    {owner?<Link className="item-owner" href={publicUrlPath(owner.username)}>
-     <CollectorAvatar name={ownerName} seed={owner.id} size="sm"/>
-     <span><strong>{ownerName}</strong><small>@{owner.username}{collections.length>0?' · '+collections.map(c=>c.name).join(' · '):''}</small></span>
-    </Link>:<strong className="item-owner">Coollects</strong>}
-    {owner&&!isOwner&&<FollowButton profileId={owner.id} name={ownerName} following={ownerFollowed}/>}
+  <div className="collectible-toolbar"><span>{item.category}</span>{isOwner&&<div className="owner-management">
+   <Link href={'/itens?editar='+encodeURIComponent(item.id)}>Editar <ExternalLink size={14}/></Link>
+   <div className="owner-overflow">
+    <button type="button" className="owner-more-trigger" aria-label="Mais ações do item" aria-haspopup="menu" aria-expanded={ownerMenuOpen} onClick={()=>setOwnerMenuOpen(value=>!value)}><MoreHorizontal size={21}/></button>
+    {ownerMenuOpen&&<div className="owner-action-menu" role="menu"><button type="button" role="menuitem" onClick={()=>{setOwnerMenuOpen(false);setDeleteError('');setConfirmingDelete(true)}}><Trash2 size={16}/>Excluir</button></div>}
    </div>
+  </div>}</div>
+  <ItemCardViewer item={item} photoUrl={item.photoUrl} headingLevel="h1" vehicleEditHref={isOwner?'/itens?editar='+encodeURIComponent(item.id):undefined}/>
+  {highlights.length>0&&<dl className="item-detail-highlights">{highlights.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+  <div className="item-social">
    {publicCollection&&socialStatus==='error'&&<p className="profile-inline-error" role="alert">Não foi possível carregar as curtidas. <button type="button" onClick={retryLikes}>Tentar novamente</button></p>}
    <div className="item-social-actions">
     {publicCollection&&(itemSocial?<LikeButton size="detail" itemId={item.id} itemName={item.name} ownerId={item.owner_id} social={itemSocial}/>:socialStatus==='loading'&&<span className="like-button like-detail is-placeholder" aria-hidden="true"><Heart size={22}/></span>)}
@@ -103,6 +130,15 @@ export function ItemShowcase({id}:{id:string}){
      :isOwner&&!visibilityError&&<button type="button" className="item-social-icon is-private" aria-label="Compartilhar" title="Compartilhar" onClick={()=>{setSharing(true);setPicker(true)}}><LockKeyhole size={18} aria-hidden="true"/></button>}
    </div>
   </div>
+  {owner&&!isOwner&&<div className="item-owner-row">
+   <Link className="item-owner" href={publicUrlPath(owner.username)}>
+    <CollectorAvatar name={ownerName} seed={owner.id} size="sm"/>
+    <span><strong>{ownerName}</strong><small>@{owner.username}{collections.length>0?' · '+collections.map(c=>c.name).join(' · '):''}</small></span>
+   </Link>
+   <FollowButton profileId={owner.id} name={ownerName} following={ownerFollowed}/>
+  </div>}
+  <ItemGallery name={item.name} urls={item.galleryUrls}/>
+  {visibilityError&&<p className="profile-inline-error" role="alert">Não foi possível confirmar a visibilidade deste item. <button type="button" onClick={()=>void refresh(true)}>Tentar novamente</button></p>}
   {publicCollection&&<ItemComments itemId={item.id} ownerId={item.owner_id}/>}
   {likers&&<ConnectionsSheet targetId={item.id} kinds={['likers']} initial="likers" label={'Quem curtiu '+item.name} counts={itemSocial?{likers:itemSocial.likes}:{}} onClose={()=>setLikers(false)}/>}
   {isOwner&&!visibilityError&&<div className="item-showcase-hint"><p>{publicCollection?'Este item está público e pode aparecer na comunidade.':'Este item ainda é privado. Vincule a uma coleção pública para compartilhá-lo.'}</p><button type="button" className="pill-btn" onClick={()=>{setSharing(false);setPicker(true)}}>Adicionar a uma coleção</button></div>}
@@ -110,5 +146,10 @@ export function ItemShowcase({id}:{id:string}){
   {item.notes&&<details className="collectible-more"><summary>História e observações</summary><p>{item.notes}</p></details>}
   {collections.length>0&&<details className="collectible-more"><summary>Ver coleções</summary><div className="item-showcase-collections">{collections.map(c=><Link href={'/colecao/'+encodeURIComponent(c.id)} key={c.id}>{c.name} <ExternalLink size={14}/></Link>)}</div></details>}
   {error&&<p role="alert">{error}</p>}
+  {confirmingDelete&&<Modal label="Confirmar exclusão do item" onClose={()=>setConfirmingDelete(false)} busy={deleting} className="item-delete-modal" returnFocus=".owner-more-trigger"><section className="edit-modal">
+   <h2>Excluir item?</h2><p>Excluir “{item.name}” do seu acervo? Essa ação não pode ser desfeita.</p>
+   {deleteError&&<p role="alert" className="scan-notice">{deleteError}</p>}
+   <div className="item-delete-actions"><button type="button" className="pill-btn secondary" disabled={deleting} onClick={()=>setConfirmingDelete(false)}>Cancelar</button><button type="button" className="account-delete-button" disabled={deleting} onClick={()=>void deleteOwnedItem()}>{deleting?'Excluindo…':'Excluir item'}</button></div>
+  </section></Modal>}
  </article>
 }
