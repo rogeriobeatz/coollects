@@ -721,3 +721,9 @@ input,textarea,select{font-size:16px}
 
 .screen-items.is-scrolled .items-heading{margin:3px 0 6px;min-height:28px}
 .screen-items.is-scrolled .items-heading h1{font-size:19px}
+
+/* Keep the title and controls sticky independently; never pin the item grid. */
+.screen-items .items-heading{position:sticky;top:calc(76px + env(safe-area-inset-top,0px));z-index:78;padding:8px 0 6px;margin:0 0 6px;background:#fffefa}
+.screen-items .collection-view-toolbar-compact{position:sticky;top:calc(116px + env(safe-area-inset-top,0px));z-index:76;padding:7px 0 9px;background:#fffefa}
+.screen-items.is-scrolled .items-heading{top:calc(60px + env(safe-area-inset-top,0px))}
+.screen-items.is-scrolled .collection-view-toolbar-compact{top:calc(91px + env(safe-area-inset-top,0px))}

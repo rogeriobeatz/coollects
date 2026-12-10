@@ -14,6 +14,7 @@ for(const width of [320,390]){
   await nav.getByRole('link',{name:'Itens',exact:true}).click()
   await expect(page).toHaveURL(/\/itens$/)
   await expect(page.getByRole('heading',{name:/Meus itens/})).toBeVisible()
+  await expect(page.locator('.topbar .back')).toHaveCount(0)
   await expect(nav.getByRole('link',{name:'Itens',exact:true})).toHaveAttribute('aria-current','page')
   const geometry=await page.locator('.topbar').evaluate(header=>{
    const bounds=header.getBoundingClientRect(),logo=header.querySelector('.official-logo')!.getBoundingClientRect(),profile=header.querySelector('.header-profile-link')!.getBoundingClientRect()

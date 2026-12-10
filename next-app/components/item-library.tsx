@@ -191,6 +191,7 @@ function Library({userId}:{userId:string}){
  }
  function clearFilters(){setSearch('');setDeferredSearch('');setCategoryFilter('Todas');setCollectionFilter('all');setManufacturerFilter('')}
  const categories=['Todas',...new Set(items.map(item=>item.category))]
+ const mixedCategoryList=new Set(items.map(item=>item.category)).size>1
  const manufacturers=[...new Map(items.flatMap(item=>{
   if(item.category!=='Miniaturas')return []
   const value=itemValue(item.details?.manufacturer)
@@ -213,14 +214,14 @@ function Library({userId}:{userId:string}){
  },[photoKey])
  useEffect(()=>setDisplayLimit(48),[deferredSearch,categoryFilter,collectionFilter,manufacturerFilter,sortBy])
  return <section className="item-library">{returnCollection&&<Link className="text-link" href={"/colecao/"+encodeURIComponent(returnCollection)}>← Voltar à coleção</Link>}
-
- {message&&!editing&&<FeedbackNotice key={message} message={message} kind={messageKind}/>}
- {loadError&&<div role="alert" className="scan-notice">{loadError} <button type="button" onClick={()=>{setLoading(true);setRetryKey(value=>value+1)}}>Tentar novamente</button></div>}
- {loadError?null:loading?<p>Carregando seu acervo…</p>:items.length===0?<div className="empty-collection-panel"><EmptyIllustration kind="first-item"/><h2>O primeiro item é especial.</h2><p>Cadastre um objeto para começar seu catálogo digital.</p><Link href="/cadastrar" className="pill-btn">Cadastrar item</Link></div>:<div className="item-list-shell">{visible.length===0&&<div role="status" className="empty-collection-panel"><EmptyIllustration kind="search"/><p>Nenhum item corresponde aos filtros.</p><button type="button" className="pill-btn" onClick={clearFilters}>Limpar filtros</button></div>}<div className="items-toolbar-sticky">
  <div className="items-heading">
   <h1>Meus itens <span>· {loading||loadError?'—':items.length}</span></h1>
   <Link href="/series" className="items-series-entry" aria-label="Abrir Séries" title="Séries"><Layers3 size={18}/></Link>
  </div>
+
+ {message&&!editing&&<FeedbackNotice key={message} message={message} kind={messageKind}/>}
+ {loadError&&<div role="alert" className="scan-notice">{loadError} <button type="button" onClick={()=>{setLoading(true);setRetryKey(value=>value+1)}}>Tentar novamente</button></div>}
+ {loadError?null:loading?<p>Carregando seu acervo…</p>:items.length===0?<div className="empty-collection-panel"><EmptyIllustration kind="first-item"/><h2>O primeiro item é especial.</h2><p>Cadastre um objeto para começar seu catálogo digital.</p><Link href="/cadastrar" className="pill-btn">Cadastrar item</Link></div>:<div className="item-list-shell">{visible.length===0&&<div role="status" className="empty-collection-panel"><EmptyIllustration kind="search"/><p>Nenhum item corresponde aos filtros.</p><button type="button" className="pill-btn" onClick={clearFilters}>Limpar filtros</button></div>}
  <CollectionView
   storageKey="coollects-items-view"
   compactToolbar
@@ -251,7 +252,7 @@ function Library({userId}:{userId:string}){
     photoUrl={item.url}
     href={"/item/"+encodeURIComponent(item.id)}
     seriesHref={buildSeriesHref(item.brand,item.details?.year,item.details?.series)||undefined}
-    showMiniatureBadge={categories.length>1}
+    showMiniatureBadge={mixedCategoryList}
     vehicleEditHref={"/itens?editar="+encodeURIComponent(item.id)}
     actions={
      <div className="cc-card-actions">
@@ -268,7 +269,7 @@ function Library({userId}:{userId:string}){
    />
   )}
  />
-</div></div>}
+</div>}
  {!loading&&!loadError&&visible.length>displayLimit&&<button type="button" className="load-more" onClick={()=>setDisplayLimit(n=>n+48)}>Mostrar mais itens</button>}
  {pickerItem&&<ItemCollectionPicker itemId={pickerItem} onClose={()=>setPickerItem(null)} onChanged={()=>void refresh()}/>}
  {deleteItem&&<Modal label="Confirmar exclusão de item" onClose={()=>setDeleteItem(null)} busy={removing} returnFocus={'[data-item-id="'+deleteItem.id+'"] .cc-more-trigger'}><section className="edit-modal"><h2>Excluir item?</h2><p>Excluir “{deleteItem.name}”? Essa ação não pode ser desfeita.</p>{deleteError&&<p role="alert" className="scan-notice">{deleteError}</p>}<div className="item-delete-actions"><button type="button" className="pill-btn secondary" disabled={removing} onClick={()=>setDeleteItem(null)}>Cancelar</button><button type="button" className="account-delete-button" disabled={removing} onClick={()=>void remove(deleteItem)}>{removing?"Excluindo…":"Excluir item"}</button></div></section></Modal>}
