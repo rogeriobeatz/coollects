@@ -11,20 +11,20 @@ import type {ItemRow} from '@/lib/catalog'
 import {itemCardStyle} from '@/lib/item-card-theme'
 import {itemValue,miniatureSpecs,vehicleSpecs,type ItemFocus} from '@/lib/item-presentation'
 
-type Props={item:ItemRow;photoUrl:string|null;href:string;actions?:ReactNode;footer?:ReactNode;focus?:ItemFocus;staticCard?:boolean}
+type Props={item:ItemRow;photoUrl:string|null;href:string;seriesHref?:string;actions?:ReactNode;footer?:ReactNode;focus?:ItemFocus;staticCard?:boolean}
 
 /** One item artwork across home, library, collections, deck and detail. */
-export function CollectibleCard({item,photoUrl,href,actions,footer,focus,staticCard=false}:Props){
+export function CollectibleCard({item,photoUrl,href,seriesHref,actions,footer,focus,staticCard=false}:Props){
  const preference=useItemPresentation()
  const face=focus??preference.focus
  return <article className={'cc-item-card cc-focus-'+face} style={itemCardStyle(item)} data-item-id={item.id}>
-  <ItemCardContent item={item} photoUrl={photoUrl} face={face} href={staticCard?undefined:href} actions={staticCard?undefined:actions}/>
+  <ItemCardContent item={item} photoUrl={photoUrl} face={face} href={staticCard?undefined:href} seriesHref={staticCard?undefined:seriesHref} actions={staticCard?undefined:actions}/>
   {footer}
  </article>
 }
 
-export function ItemCardContent({item,photoUrl,face,href,actions,headingLevel='h3'}:{
- item:ItemRow;photoUrl:string|null;face:ItemFocus;href?:string;actions?:ReactNode;headingLevel?:'h1'|'h3'
+export function ItemCardContent({item,photoUrl,face,href,seriesHref,actions,headingLevel='h3'}:{
+ item:ItemRow;photoUrl:string|null;face:ItemFocus;href?:string;seriesHref?:string;actions?:ReactNode;headingLevel?:'h1'|'h3'
 }){
  const [failedPhoto,setFailedPhoto]=useState<string|null>(null)
  const [retryUrl,setRetryUrl]=useState<string|null>(null)
@@ -67,7 +67,7 @@ export function ItemCardContent({item,photoUrl,face,href,actions,headingLevel='h
   <div className="cc-item-info">
    <div className="cc-card-eyebrow"><span>{brand||item.category}</span>{actions&&<div className="cc-item-actions">{actions}</div>}</div>
    {title}
-   <div className="cc-card-subline">{manufacturer&&<span className="cc-model-make">{manufacturer}</span>}{series&&<span>{series}</span>}</div>
+   <div className="cc-card-subline">{manufacturer&&<span className="cc-model-make">{manufacturer}</span>}{series&&(seriesHref?<Link className="cc-series-link" href={seriesHref}>{series}</Link>:<span>{series}</span>)}</div>
    <div className="cc-card-footer">
     {chips.length>0&&<div className="cc-mini-chips">{chips.map((chip,index)=><span key={index}>{chip}</span>)}</div>}
     <div className="cc-card-signature"><span>{itemValue(item.details?.year)?'CARTELA '+itemValue(item.details?.year):chips.length?'':'COLECIONÁVEL'}</span>{href?<ArrowUpRight size={14} aria-hidden="true"/>:<strong>coollects</strong>}</div>

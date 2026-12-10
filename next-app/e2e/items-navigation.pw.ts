@@ -78,3 +78,25 @@ test('Falha ao carregar itens oferece nova tentativa sem mostrar acervo vazio',a
  await page.getByRole('button',{name:'Tentar novamente',exact:true}).click()
  await expect(page.getByRole('link',{name:'Carrinho favorito',exact:true})).toBeVisible()
 })
+
+
+test('Filtro por montadora e navegação de série preservam os números ausentes',async({page})=>{
+ await page.setViewportSize({width:320,height:780})
+ const state=await mockAcervo(page)
+ state.items[0]={...item,brand:'Hot Wheels',details:{manufacturer:'Porsche',series:'HW Dirt',seriesNumber:'3/10',year:2025}}
+ state.items.push({...item,id:'00000000-0000-4000-8000-000000000004',name:'Honda Civic',brand:'Hot Wheels',details:{manufacturer:'Honda',series:'HW Dirt',seriesNumber:'5/10',year:2025},created_at:'2026-02-01T00:00:00Z'})
+ await page.goto('/itens')
+ const cards=page.locator('.cc-item-title')
+ const makerFilters=page.getByRole('group',{name:'Filtrar itens por montadora'})
+ await expect(makerFilters.getByRole('button',{name:'Filtrar por Porsche'})).toBeVisible()
+ await makerFilters.getByRole('button',{name:'Filtrar por Porsche'}).click()
+ await expect(cards).toHaveText(['Carrinho favorito'])
+ await makerFilters.getByRole('button',{name:'Todas',exact:true}).click()
+ await page.locator('.cc-series-link').first().click()
+ await expect(page).toHaveURL(/\\/series\\?/)
+ await expect(page.getByRole('heading',{name:'HW Dirt',exact:true})).toBeVisible()
+ await expect(page.locator('.series-slot')).toHaveCount(10)
+ await expect(page.locator('.series-slot.is-filled')).toHaveCount(2)
+ await expect(page.getByText('Falta no acervo',{exact:true})).toHaveCount(8)
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+})

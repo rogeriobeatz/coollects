@@ -8,7 +8,7 @@ Atualizado em 21/10/2026. Consulte RELEASE_QA.md para os critérios atuais e SOC
 - Next.js 16; Node.js 22.x no ambiente publicado.
 - Instalação npm ci; build npm run build.
 - NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY: URL e chave publicável/anon. Nunca colocar service-role em NEXT_PUBLIC_*.
-- KIE_API_KEY: opcional, somente no servidor. Sem ela, cadastro manual permanece funcional.
+- GEMINI_API_KEY: opcional, somente no servidor. Sem ela, cadastro manual permanece funcional.
 - NEXT_PUBLIC_SITE_URL: endereço público canônico para prévias de compartilhamento.
 - Variáveis novas exigem novo build/deploy.
 - As páginas abrem diretamente. COOLLECTS_SITE_MODE deixou de controlar a aplicação.

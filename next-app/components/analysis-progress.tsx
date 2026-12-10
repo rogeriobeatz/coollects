@@ -1,5 +1,5 @@
 'use client'
-import {useEffect,useState,type ReactNode} from 'react'
+import {useEffect,useState,type CSSProperties,type ReactNode} from 'react'
 import {Check,Sparkles} from 'lucide-react'
 
 /** Initial UI pacing based on early Flash-Lite measurements; this is not an SLA. */
@@ -28,6 +28,20 @@ export function analysisProgress(elapsed:number,done:boolean){
  return Math.min(97,Math.round(90+7*(1-Math.exp(-(elapsed-ANALYSIS_EXPECTED_MS)/15_000))))
 }
 
+export function PhotoAnalysisProgress({startedAt,done=false}:{startedAt:number;done?:boolean}) {
+ const [now,setNow]=useState(()=>Date.now())
+ useEffect(()=>{
+  if(done){setNow(Date.now());return}
+  const timer=window.setInterval(()=>setNow(Date.now()),250)
+  return ()=>window.clearInterval(timer)
+ },[done,startedAt])
+ const progress=analysisProgress(Math.max(0,now-startedAt),done)
+ return <div className="photo-analysis-progress" aria-hidden="true" style={{'--scan-progress':progress+'%'} as CSSProperties}>
+  <div className="photo-analysis-grid"/>
+  <span>{progress}%</span>
+ </div>
+}
+
 export function AnalysisProgress({startedAt,done,children}:{startedAt:number;done:boolean;children?:ReactNode}){
  const [now,setNow]=useState(()=>Date.now())
  useEffect(()=>{
@@ -36,7 +50,6 @@ export function AnalysisProgress({startedAt,done,children}:{startedAt:number;don
   return ()=>window.clearInterval(timer)
  },[done])
  const elapsed=Math.max(0,now-startedAt)
- const progress=analysisProgress(elapsed,done)
  const current=done?STEPS.length:STEPS.reduce((index,step,i)=>elapsed>=step.at?i:index,0)
  const remaining=Math.ceil((ANALYSIS_EXPECTED_MS-elapsed)/1000)
  const timeLabel=done?'Pronto!':remaining>0?'cerca de '+remaining+' s':elapsed<35_000?'quase lá…':'esta foto está levando mais tempo que o normal'
@@ -45,9 +58,7 @@ export function AnalysisProgress({startedAt,done,children}:{startedAt:number;don
   <div className="analysis-head">
    <Sparkles size={20} aria-hidden="true"/>
    <div><h2 id="analysis-title">{done?'Ficha pronta':'Identificando seu item'}</h2><span>{timeLabel}</span></div>
-   <strong aria-hidden="true">{progress}%</strong>
   </div>
-  <div className="analysis-track" aria-hidden="true"><span style={{width:progress+'%'}}/></div>
   <ol className="analysis-steps">
    {STEPS.map((step,i)=><li key={step.label} className={i<current?'is-done':i===current?'is-active':''}>
     <i aria-hidden="true">{i<current?<Check size={13}/>:null}</i>{step.label}
