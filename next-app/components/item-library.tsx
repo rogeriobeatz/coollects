@@ -216,17 +216,59 @@ function Library({userId}:{userId:string}){
 
  {message&&!editing&&<FeedbackNotice key={message} message={message} kind={messageKind}/>}
  {loadError&&<div role="alert" className="scan-notice">{loadError} <button type="button" onClick={()=>{setLoading(true);setRetryKey(value=>value+1)}}>Tentar novamente</button></div>}
- {loadError?null:loading?<p>Carregando seu acervo…</p>:items.length===0?<div className="empty-collection-panel"><EmptyIllustration kind="first-item"/><h2>O primeiro item é especial.</h2><p>Cadastre um objeto para começar seu catálogo digital.</p><Link href="/cadastrar" className="pill-btn">Cadastrar item</Link></div>:<div className="item-list-shell">{visible.length===0&&<div role="status" className="empty-collection-panel"><EmptyIllustration kind="search"/><p>Nenhum item corresponde aos filtros.</p><button type="button" className="pill-btn" onClick={clearFilters}>Limpar filtros</button></div>}<div className="items-toolbar-sticky"><div className="items-heading"><h1>Meus itens <span>· {loading||loadError?'—':items.length}</span></h1><Link href="/series" className="items-series-entry" aria-label="Abrir Séries" title="Séries"><Layers3 size={18}/></Link></div>
- <CollectionView storageKey="coollects-items-view" compactToolbar toolbarStart={<ItemsToolbar search={search} onSearchChange={setSearch} categoryFilter={categoryFilter} onCategoryChange={setCategoryFilter} categories={categories} manufacturerFilter={manufacturerFilter} onManufacturerChange={setManufacturerFilter} manufacturers={manufacturers} collectionFilter={collectionFilter} onCollectionChange={setCollectionFilter} collections={collections} sortBy={sortBy} onSortChange={setSortBy} resultCount={visible.length} totalCount={items.length} onClearFilters={clearFilters}/>} items={visible.slice(0,displayLimit)} getItem={item=>({item,photoUrl:item.url,href:"/item/"+encodeURIComponent(item.id)})} renderCard={(item:ViewItem)=><CollectibleCard key={item.id} item={item} photoUrl={item.url} href={"/item/"+encodeURIComponent(item.id)} seriesHref={buildSeriesHref(item.brand,item.details?.year,item.details?.series)||undefined} showMiniatureBadge={categories.length>1} vehicleEditHref={"/itens?editar="+encodeURIComponent(item.id)}
-  actions={<div className="cc-card-actions">
-   <button type="button" className="cc-more-trigger" aria-label={"Ações de "+item.name} aria-expanded={menuItem===item.id} onClick={()=>setMenuItem(menuItem===item.id?null:item.id)}><MoreHorizontal size={20}/></button>
-   {menuItem===item.id&&<div className="cc-more-menu">
-    <button type="button" onClick={()=>{edit(item);setMenuItem(null)}}><Edit3 size={16}/> Editar</button>
-    <button type="button" onClick={()=>{setPickerItem(item.id);setMenuItem(null)}}><Layers3 size={16}/> Adicionar a coleção</button>
-    <button type="button" onClick={()=>{setDeleteError('');setDeleteItem(item);setMenuItem(null)}}><Trash2 size={16}/> Excluir</button>
-   </div>}
-  </div>}
- />}/></div></div>}
+ {loadError?null:loading?<p>Carregando seu acervo…</p>:items.length===0?<div className="empty-collection-panel"><EmptyIllustration kind="first-item"/><h2>O primeiro item é especial.</h2><p>Cadastre um objeto para começar seu catálogo digital.</p><Link href="/cadastrar" className="pill-btn">Cadastrar item</Link></div>:<div className="item-list-shell">{visible.length===0&&<div role="status" className="empty-collection-panel"><EmptyIllustration kind="search"/><p>Nenhum item corresponde aos filtros.</p><button type="button" className="pill-btn" onClick={clearFilters}>Limpar filtros</button></div>}<div className="items-toolbar-sticky">
+ <div className="items-heading">
+  <h1>Meus itens <span>· {loading||loadError?'—':items.length}</span></h1>
+  <Link href="/series" className="items-series-entry" aria-label="Abrir Séries" title="Séries"><Layers3 size={18}/></Link>
+ </div>
+ <CollectionView
+  storageKey="coollects-items-view"
+  compactToolbar
+  toolbarStart={<ItemsToolbar
+   search={search}
+   onSearchChange={setSearch}
+   categoryFilter={categoryFilter}
+   onCategoryChange={setCategoryFilter}
+   categories={categories}
+   manufacturerFilter={manufacturerFilter}
+   onManufacturerChange={setManufacturerFilter}
+   manufacturers={manufacturers}
+   collectionFilter={collectionFilter}
+   onCollectionChange={setCollectionFilter}
+   collections={collections}
+   sortBy={sortBy}
+   onSortChange={setSortBy}
+   resultCount={visible.length}
+   totalCount={items.length}
+   onClearFilters={clearFilters}
+  />}
+  items={visible.slice(0,displayLimit)}
+  getItem={item=>({item,photoUrl:item.url,href:"/item/"+encodeURIComponent(item.id)})}
+  renderCard={(item:ViewItem)=>(
+   <CollectibleCard
+    key={item.id}
+    item={item}
+    photoUrl={item.url}
+    href={"/item/"+encodeURIComponent(item.id)}
+    seriesHref={buildSeriesHref(item.brand,item.details?.year,item.details?.series)||undefined}
+    showMiniatureBadge={categories.length>1}
+    vehicleEditHref={"/itens?editar="+encodeURIComponent(item.id)}
+    actions={
+     <div className="cc-card-actions">
+      <button type="button" className="cc-more-trigger" aria-label={"Ações de "+item.name} aria-expanded={menuItem===item.id} onClick={()=>setMenuItem(menuItem===item.id?null:item.id)}>
+       <MoreHorizontal size={20}/>
+      </button>
+      {menuItem===item.id&&<div className="cc-more-menu">
+       <button type="button" onClick={()=>{edit(item);setMenuItem(null)}}><Edit3 size={16}/> Editar</button>
+       <button type="button" onClick={()=>{setPickerItem(item.id);setMenuItem(null)}}><Layers3 size={16}/> Adicionar a coleção</button>
+       <button type="button" onClick={()=>{setDeleteError('');setDeleteItem(item);setMenuItem(null)}}><Trash2 size={16}/> Excluir</button>
+      </div>}
+     </div>
+    }
+   />
+  )}
+ />
+</div></div>}
  {!loading&&!loadError&&visible.length>displayLimit&&<button type="button" className="load-more" onClick={()=>setDisplayLimit(n=>n+48)}>Mostrar mais itens</button>}
  {pickerItem&&<ItemCollectionPicker itemId={pickerItem} onClose={()=>setPickerItem(null)} onChanged={()=>void refresh()}/>}
  {deleteItem&&<Modal label="Confirmar exclusão de item" onClose={()=>setDeleteItem(null)} busy={removing} returnFocus={'[data-item-id="'+deleteItem.id+'"] .cc-more-trigger'}><section className="edit-modal"><h2>Excluir item?</h2><p>Excluir “{deleteItem.name}”? Essa ação não pode ser desfeita.</p>{deleteError&&<p role="alert" className="scan-notice">{deleteError}</p>}<div className="item-delete-actions"><button type="button" className="pill-btn secondary" disabled={removing} onClick={()=>setDeleteItem(null)}>Cancelar</button><button type="button" className="account-delete-button" disabled={removing} onClick={()=>void remove(deleteItem)}>{removing?"Excluindo…":"Excluir item"}</button></div></section></Modal>}
