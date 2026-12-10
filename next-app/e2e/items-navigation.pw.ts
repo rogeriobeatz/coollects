@@ -93,7 +93,7 @@ test('Filtro por montadora e navegação de série preservam os números ausente
  await expect(cards).toHaveText(['Carrinho favorito'])
  await makerFilters.getByRole('button',{name:'Todas',exact:true}).click()
  await page.locator('.cc-series-link').first().click()
- await expect(page).toHaveURL(/\\/series\\?/)
+ await expect(page).toHaveURL(/\/series\?/)
  await expect(page.getByRole('heading',{name:'HW Dirt',exact:true})).toBeVisible()
  await expect(page.locator('.series-slot')).toHaveCount(10)
  await expect(page.locator('.series-slot.is-filled')).toHaveCount(2)
