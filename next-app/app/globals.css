@@ -718,3 +718,6 @@ input,textarea,select{font-size:16px}
  .item-focus-switch-compact button{padding-inline:6px;font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){.screen-items .topbar,.items-toolbar-sticky{transition:none}}
+
+.screen-items.is-scrolled .items-heading{margin:3px 0 6px;min-height:28px}
+.screen-items.is-scrolled .items-heading h1{font-size:19px}
