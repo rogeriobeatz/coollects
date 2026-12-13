@@ -52,6 +52,9 @@ begin
   perform set_config('request.jwt.claim.sub',owner_user::text,true);
   perform set_config('request.jwt.claims',json_build_object('sub',owner_user,'role','authenticated')::text,true);
   update public.collections set is_public=false where id=auto_id;
+  update public.items set details=details || '{"color":"Azul"}'::jsonb where id=car_one;
+  if (select is_public from public.collections where id=auto_id)
+    then raise exception 'Automatic collection sync overwrote the privacy choice'; end if;
   perform set_config('request.jwt.claim.sub',fan_user::text,true);
   perform set_config('request.jwt.claims',json_build_object('sub',fan_user,'role','authenticated')::text,true);
   begin
