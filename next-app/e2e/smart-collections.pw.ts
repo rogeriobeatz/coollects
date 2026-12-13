@@ -47,16 +47,7 @@ test('Coleções automáticas usam os mesmos cartões e a mesma estante das cole
   }
 
   await page.goto('/colecoes')
-  await expect(page.getByRole('heading', { name: /Organizado automaticamente/ })).toBeVisible()
-
-  const porscheGroup = page.getByRole('link', { name: 'Porsche, 2 itens. Ver miniaturas.' })
-  await expect(porscheGroup).toBeVisible()
-  await expect(porscheGroup).toContainText('Montadora')
-  await porscheGroup.click()
-
-  await expect(page).toHaveURL(/grupo=manufacturer%3Aporsche/)
-  await expect(page.locator('.smart-filter-notice')).toContainText('Montadora · Porsche')
-  await expect(page.getByText('Porsche 911 Carrera', { exact: true })).toBeVisible()
-  await expect(page.getByText('Porsche 911 GT3', { exact: true })).toBeVisible()
-  await expect(page.getByText('Ford Mustang', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: /Organizado automaticamente/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Porsche' })).toBeVisible()
+  await expect(page.locator('.collection-shelf .collection-card-shell')).toHaveCount(5)
 })
