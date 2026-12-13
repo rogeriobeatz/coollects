@@ -74,7 +74,7 @@ export function PublicCollection({id}:{id:string}){
    if(active){setCollection(c);setProfile((p.data||null) as ProfileRow|null);setItems(itemRows);setCollectionLikes(likeRows.count||0);setCollectionLiked(Boolean(myLike.data));setLoading(false)}
   })().catch(()=>{if(active){setReadError(true);setLoading(false);setMessage('Não foi possível carregar a coleção. Verifique sua conexão e tente novamente.')}})
   return ()=>{active=false}
- },[id,readAttempt])
+ },[id,readAttempt,user?.id])
  useEffect(()=>refresh(),[refresh])
  useEffect(()=>{
   if(!owner||!picker)return
