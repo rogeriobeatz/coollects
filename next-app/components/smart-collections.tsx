@@ -15,7 +15,7 @@ function SmartCard({ group, index }: { group: SmartCollection; index: number }) 
     <span className="smart-collection-field">{group.fieldLabel}</span>
     <strong>{group.value}</strong>
     <span className="smart-collection-footer"><span>{group.count} {group.count === 1 ? 'item' : 'itens'}</span><span className="smart-collection-open">Ver acervo <ArrowUpRight size={15} /></span></span>
-    <span className="smart-collection-samples" aria-hidden="true">{group.itemNames.map(name => <span key={name}>{name}</span>)}</span>
+    <span className="smart-collection-samples" aria-hidden="true">{group.itemNames.map((name, index) => <span key={name + '-' + index}>{name}</span>)}</span>
   </Link>
 }
 export function SmartCollections({ items, loading = false }: { items: ItemRow[]; loading?: boolean }) {
@@ -26,7 +26,7 @@ export function SmartCollections({ items, loading = false }: { items: ItemRow[];
       <h2 id="smart-collections-title">Organizado <em>automaticamente.</em></h2>
       <p>O Coollects encontra o que suas miniaturas têm em comum.</p>
     </div>{!loading && groups.length > 0 && <span className="smart-collections-total">{groups.length} {groups.length === 1 ? 'grupo' : 'grupos'}</span>}</div>
-    {loading ? <div className="smart-collections-loading" role="status" aria-label="Analisando seu acervo"><span /><span /><span /></div>
+    {loading ? <div className="smart-collections-loading" role="status" aria-label="Analisando seu acervo"><span /><span /></div>
       : groups.length > 0 ? <div className="smart-collection-grid">{groups.map((group, index) => <SmartCard key={group.id} group={group} index={index} />)}</div>
       : <div className="smart-collections-empty"><span className="smart-empty-spark"><Sparkles size={26} aria-hidden="true" /></span>
         <div><strong>Seu próximo grupo está tomando forma.</strong><p>Quando duas miniaturas compartilharem montadora, fabricante, escala ou série, vamos reuni-las aqui.</p></div>
