@@ -21,7 +21,7 @@ describe('Coleções inteligentes', () => {
   })
   it('exige dois itens distintos', () => expect(getSmartCollections([item('1', { details: { manufacturer: 'Nissan' } }), item('1', { details: { manufacturer: 'Nissan' } })])).toEqual([]))
   it('ignora valores vazios e outras categorias', () => {
-    expect(getSmartCollections([item('1', { details: { manufacturer: ' ' } }), item('2', { details: { manufacturer: '—' } }), item('3', { category: 'Discos', details: { manufacturer: 'Porsche' } }), item('4', { category: 'Discos', details: { manufacturer: 'Porsche' } })])).toEqual([])
+    expect(getSmartCollections([item('1', { brand: '', details: { manufacturer: ' ' } }), item('2', { brand: '', details: { manufacturer: '—' } }), item('3', { brand: '', category: 'Discos', details: { manufacturer: 'Porsche' } }), item('4', { brand: '', category: 'Discos', details: { manufacturer: 'Porsche' } })])).toEqual([])
   })
   it('normaliza espaços e aliases explícitos, sem fuzzy matching', () => {
     expect(normalizeSmartCollectionValue('brand', ' HOTWHEELS ')).toEqual({ key: 'hot wheels', label: 'Hot Wheels' })
