@@ -111,6 +111,7 @@ export async function loadPublicCollections(db:SupabaseClient,ownerId:string){
  const collections=await readAll<CollectionRow>((from,to)=>db.from('collections').select('*',{count:'exact'}).eq('owner_id',ownerId).eq('is_public',true).order('created_at',{ascending:false}).order('id').range(from,to))
  const joined=await readChunks<PreviewLink>(collections.map(c=>c.id),ids=>readAll((from,to)=>db.from('collection_items').select('collection_id,item_id,created_at,items(id,name,photo_path)',{count:'exact'}).in('collection_id',ids).order('collection_id').order('item_id').range(from,to)))
  const picked=collectionPreviewItems(collections,joined)
+ const activeCollections=collections.filter(collection=>!collection.is_automatic||(picked.counts[collection.id]||0)>=2)
  const urls=await signedImages(db,Object.values(picked.previews).flat().map(item=>item.photo_path))
  const photos:Record<string,CollectionPhoto[]>={}
  for(const [id,items] of Object.entries(picked.previews))photos[id]=items.flatMap(item=>{
