@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { mockAcervo, item, collectionId } from './helpers/acervo'
 
-test('Coleção inteligente abre o acervo filtrado pelo atributo correto', async ({ page }) => {
+test('Coleções automáticas usam os mesmos cartões e a mesma estante das coleções manuais', async ({ page }) => {
   const state = await mockAcervo(page)
   const secondId = '00000000-0000-4000-8000-000000000004'
   const thirdId = '00000000-0000-4000-8000-000000000005'
