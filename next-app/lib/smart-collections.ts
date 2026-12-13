@@ -32,7 +32,7 @@ export function normalizeSmartCollectionValue(field: SmartCollectionField, raw: 
 /** Input must already be scoped to the authenticated owner's records. */
 export function getSmartCollections(items: SmartCollectionItem[]): SmartCollection[] {
   const unique = [...new Map(items.map(item => [item.id, item])).values()]
-  const buckets = new Map<string, { field: SmartCollectionField; value: string; normalizedValue: string; items: ItemRow[] }>()
+  const buckets = new Map<string, { field: SmartCollectionField; value: string; normalizedValue: string; items: SmartCollectionItem[] }>()
   for (const item of unique) {
     if (item.category !== 'Miniaturas') continue
     for (const field of Object.keys(CONFIG) as SmartCollectionField[]) {
