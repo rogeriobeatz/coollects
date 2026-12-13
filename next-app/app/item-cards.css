@@ -139,3 +139,46 @@
 .feed-post .cc-card-eyebrow:has(.cc-item-actions){padding-right:0}
 .feed-post .cc-technical-top:has(.cc-item-actions){padding-right:0}
 .feed-post .cc-technical-top .cc-item-actions{position:absolute;top:10px;right:10px}
+
+
+/* Stable two-column and list cards: consistent image frame and one metadata line. */
+.cc-item-cover{background:#f1eef2}
+.cc-item-cover>img{object-fit:contain;object-position:center}
+.cc-card-subline{display:flex;flex-wrap:nowrap;align-items:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-card-subline>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-series-link{display:inline-flex;align-items:center;max-width:55%;padding:3px 7px;border:1px solid color-mix(in srgb,var(--deck-ink,#fff) 30%,transparent);border-radius:999px;background:color-mix(in srgb,var(--deck-ink,#fff) 14%,transparent);color:var(--deck-ink,#fff)!important;font-size:10px;font-weight:800;line-height:1.2;text-decoration:none;overflow:hidden;text-overflow:ellipsis}
+.cc-mini-chips{flex-wrap:nowrap;min-width:0;overflow:hidden}
+.cc-mini-chips>span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 5px;font-size:10px}
+.cc-view-items.cc-mode-list{display:flex;flex-direction:column;gap:10px}
+.cc-mode-list .cc-view-cell{width:100%}
+.cc-mode-list .cc-item-card{display:grid;grid-template-columns:minmax(104px,34%) minmax(0,1fr);gap:0;min-height:150px}
+.cc-mode-list .cc-item-visual{display:flex;min-width:0;align-items:stretch}
+.cc-mode-list .cc-item-cover{aspect-ratio:auto;min-height:100%;border-radius:16px 10px 10px 16px}
+.cc-mode-list .cc-item-info{margin:0;min-height:0;border-radius:0 15px 15px 0;padding:9px}
+.cc-mode-list .cc-item-info:before{display:none}
+.cc-mode-list .cc-card-eyebrow{min-height:20px}
+.cc-mode-list .cc-card-eyebrow>span{font-size:10px}
+.cc-mode-list .cc-item-title{font-size:15px;line-height:1.2;min-height:2.4em}
+.cc-mode-list .cc-card-subline{margin-top:4px;font-size:10px}
+.cc-mode-list .cc-card-footer{padding-top:5px}
+.cc-mode-list .cc-mini-chips>span{font-size:9px;padding:3px 4px}
+.cc-mode-list .cc-card-signature{font-size:9px;padding-top:5px}
+.cc-technical-empty-state{display:grid;gap:9px;margin:0 12px 14px}
+.cc-technical-skeleton{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cc-technical-skeleton span{height:40px;border:1px solid var(--card-line);border-radius:9px;background:linear-gradient(100deg,#ffffff08 25%,#ffffff25 48%,#ffffff08 72%);background-size:220% 100%;animation:cc-skeleton-shimmer 1.6s ease-in-out infinite}
+@keyframes cc-skeleton-shimmer{to{background-position:-110% 0}}
+.cc-technical-empty{margin:0;padding:5px 0;border:0;text-align:left}
+.cc-technical-cta,.cc-technical-search{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 10px;border:1px solid var(--card-line);border-radius:10px;color:var(--deck-ink,#fff);font-size:11px;font-weight:800;text-decoration:none}
+.cc-technical-cta{background:color-mix(in srgb,var(--deck-ink,#fff) 17%,transparent)}
+.cc-technical-search{background:transparent}
+.cc-technical-identity [data-kind="montadoras"][title="Montadora: Chevrolet"] img{filter:grayscale(1) brightness(0) invert(1)}
+.item-card-viewer{max-width:340px}
+.item-card-viewer .item-face-controls{margin:10px 0 8px}
+.item-face-controls .item-flip-button{flex:0 0 auto;min-width:62px;padding-inline:9px}
+.item-face-controls .item-flip-button span{font-size:10px;font-weight:800}
+@media(max-width:350px){
+ .cc-mode-list .cc-item-card{grid-template-columns:minmax(88px,33%) minmax(0,1fr)}
+ .cc-mode-list .cc-item-info{padding:7px}
+ .cc-mode-list .cc-item-title{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.cc-technical-skeleton span{animation:none}}
