@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { mockAcervo, item, itemId, collectionId } from './helpers/acervo'
+import { mockAcervo, item, collectionId } from './helpers/acervo'
 
 test('Coleção inteligente abre o acervo filtrado pelo atributo correto', async ({ page }) => {
   const state = await mockAcervo(page)
