@@ -258,7 +258,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if tg_op = 'DELETE' then
     if (select auth.uid()) is not null and (select auth.uid()) is distinct from old.owner_id then
