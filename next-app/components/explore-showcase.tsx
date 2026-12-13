@@ -27,7 +27,7 @@ export function ExploreShowcase(){
     if(!db)throw new Error('offline')
     const page=await discoverCollections(db,debouncedQuery,filter,0)
     if(current!==generation.current)return
-    setCollections(page.rows);setHasMore(page.hasMore);offset.current=page.rows.length
+    setCollections(page.rows);setHasMore(page.hasMore);offset.current=page.nextOffset
    }catch{if(current===generation.current)setError('Não foi possível carregar as coleções. Tente novamente.')}
    finally{if(current===generation.current){setLoading(false);busy.current=false}}
   })()
@@ -40,7 +40,7 @@ export function ExploreShowcase(){
   try{
    const page=await discoverCollections(db,debouncedQuery,filter,offset.current)
    if(current!==generation.current)return
-   offset.current+=page.rows.length
+   offset.current=page.nextOffset
    setCollections(rows=>[...new Map([...rows,...page.rows].map(row=>[row.id,row])).values()]);setHasMore(page.hasMore)
   }catch{if(current===generation.current)setMoreError('Não foi possível carregar mais coleções. Tente novamente.')}
   finally{if(current===generation.current){busy.current=false;setLoadingMore(false)}}

@@ -26,5 +26,5 @@ export async function discoverCollections(db:SupabaseClient,query:string,categor
  if(error)throw error
  const rows=(data||[]) as unknown as (DiscoveredCollection&{collection_items?:{items:{id:string}|null}[]})[]
  const visible=rows.filter(row=>!row.is_automatic||(row.collection_items||[]).filter(link=>link.items).length>=2)
- return {rows:visible.map(({collection_items: _members,...row})=>row),hasMore:rows.length===DISCOVERY_PAGE_SIZE}
+ return {rows:visible.map(({collection_items: _members,...row})=>row),hasMore:rows.length===DISCOVERY_PAGE_SIZE,nextOffset:offset+rows.length}
 }
