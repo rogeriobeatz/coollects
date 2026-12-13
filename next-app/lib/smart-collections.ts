@@ -16,7 +16,7 @@ const BRAND_ALIASES: Record<string, string> = {
   'hot wheels': 'Hot Wheels', hotwheels: 'Hot Wheels', hotweels: 'Hot Wheels', 'hot weels': 'Hot Wheels',
 }
 const EMPTY = new Set(['-', '—', 'n/a', 'na', 'não informado', 'desconhecido', 'unknown'])
-function valueOf(item: ItemRow, field: SmartCollectionField): string {
+function valueOf(item: SmartCollectionItem, field: SmartCollectionField): string {
   if (field === 'brand') return item.brand || ''
   const value = item.details?.[field]
   return value === null || value === undefined ? '' : String(value)
