@@ -17,13 +17,14 @@ import { signedImages } from '@/lib/images'
 import {readAll,readChunks} from '@/lib/pagination'
 import {useUnsavedChanges} from './use-unsaved-changes'
 import { SmartCollections } from './smart-collections'
+import type { SmartCollectionItem } from '@/lib/smart-collections'
 const colors=['#6125BF','#F15700','#FFD94C','#86DAD8','#E998FB','#A4BCFF']
 export function CollectionWorkspace(){return <AuthGate>{userId=><Workspace userId={userId}/>}</AuthGate>}
 function Workspace({userId}:{userId:string}){
  const router=useRouter()
  const params=useSearchParams()
  const [collections,setCollections]=useState<CollectionRow[]>([])
- const [smartItems,setSmartItems]=useState<ItemRow[]>([])
+ const [smartItems,setSmartItems]=useState<SmartCollectionItem[]>([])
  const [counts,setCounts]=useState<Record<string,number>>({})
  const [previews,setPreviews]=useState<Record<string,CollectionPhoto[]>>({})
  const [loadError,setLoadError]=useState('')
@@ -58,7 +59,7 @@ function Workspace({userId}:{userId:string}){
   try{
    const [list,ownedItems]=await Promise.all([
     readAll<CollectionRow>((from,to)=>db.from('collections').select('*',{count:'exact'}).eq('owner_id',userId).order('created_at',{ascending:false}).order('id').range(from,to)),
-    readAll<ItemRow>((from,to)=>db.from('items').select('*',{count:'exact'}).eq('owner_id',userId).order('created_at',{ascending:false}).order('id').range(from,to))
+    readAll<SmartCollectionItem>((from,to)=>db.from('items').select('id,name,brand,category,details',{count:'exact'}).eq('owner_id',userId).order('id').range(from,to))
    ])
    const joined=await readChunks<PreviewLink>(list.map(c=>c.id),ids=>readAll((from,to)=>db.from('collection_items').select('collection_id,item_id,created_at,items(id,name,photo_path)',{count:'exact'}).in('collection_id',ids).order('collection_id').order('item_id').range(from,to)))
    const picked=collectionPreviewItems(list,joined)

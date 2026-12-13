@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { ArrowUpRight, CarFront, Layers3, Ruler, Sparkles, Tag } from 'lucide-react'
-import type { ItemRow } from '@/lib/catalog'
+import type { SmartCollectionItem } from '@/lib/smart-collections'
 import { getSmartCollections, type SmartCollection, type SmartCollectionField } from '@/lib/smart-collections'
 
 const ICONS = { manufacturer: CarFront, brand: Tag, scale: Ruler, series: Layers3 } satisfies Record<SmartCollectionField, typeof CarFront>
@@ -18,7 +18,7 @@ function SmartCard({ group, index }: { group: SmartCollection; index: number }) 
     <span className="smart-collection-samples" aria-hidden="true">{group.itemNames.map((name, index) => <span key={name + '-' + index}>{name}</span>)}</span>
   </Link>
 }
-export function SmartCollections({ items, loading = false }: { items: ItemRow[]; loading?: boolean }) {
+export function SmartCollections({ items, loading = false }: { items: SmartCollectionItem[]; loading?: boolean }) {
   const groups = getSmartCollections(items)
   return <section className="smart-collections" aria-labelledby="smart-collections-title">
     <div className="smart-collections-heading"><div>

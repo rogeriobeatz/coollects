@@ -1,5 +1,6 @@
 import type { ItemRow } from './catalog'
 
+export type SmartCollectionItem = Pick<ItemRow, 'id' | 'name' | 'brand' | 'category' | 'details'>
 export type SmartCollectionField = 'manufacturer' | 'brand' | 'scale' | 'series'
 export type SmartCollection = {
   id: string; field: SmartCollectionField; fieldLabel: string; value: string
@@ -29,7 +30,7 @@ export function normalizeSmartCollectionValue(field: SmartCollectionField, raw: 
   return { key: label.normalize('NFKC').toLocaleLowerCase('pt-BR'), label }
 }
 /** Input must already be scoped to the authenticated owner's records. */
-export function getSmartCollections(items: ItemRow[]): SmartCollection[] {
+export function getSmartCollections(items: SmartCollectionItem[]): SmartCollection[] {
   const unique = [...new Map(items.map(item => [item.id, item])).values()]
   const buckets = new Map<string, { field: SmartCollectionField; value: string; normalizedValue: string; items: ItemRow[] }>()
   for (const item of unique) {
@@ -52,6 +53,6 @@ export function getSmartCollections(items: ItemRow[]): SmartCollection[] {
     }))
     .sort((a, b) => CONFIG[a.field].order - CONFIG[b.field].order || b.count - a.count || a.value.localeCompare(b.value, 'pt-BR', { sensitivity: 'base' }))
 }
-export function findSmartCollection(items: ItemRow[], id: string | null): SmartCollection | null {
+export function findSmartCollection(items: SmartCollectionItem[], id: string | null): SmartCollection | null {
   return id ? getSmartCollections(items).find(group => group.id === id) || null : null
 }
