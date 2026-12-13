@@ -110,7 +110,7 @@ export function PublicProfile({username}:{username:string}){
   {(collections.length>0||shelfError||(isOwner&&shelf))&&<section className="profile-section" aria-labelledby="perfil-colecoes">
    <div className="profile-section-head"><h2 id="perfil-colecoes"><Layers3 size={18} aria-hidden="true"/>Coleções</h2>{collections.length>0&&<span>{collections.length}</span>}</div>
    {shelfError?<p className="profile-inline-error" role="alert">Não foi possível carregar as coleções. <button type="button" onClick={()=>setAttempt(value=>value+1)}>Tentar novamente</button></p>
-    :collections.length?<div className="profile-collection-rail">{collections.map(collection=><CollectionCard key={collection.id} collection={collection} href={collectionUrlPath(collection.id)} photos={shelf?.photos[collection.id]||[]} meta={countLabel(shelf?.counts[collection.id]||0,'item','itens')}/>)}</div>
+    :collections.length?<div className="profile-collection-rail">{collections.map(collection=><CollectionCard key={collection.id} collection={collection} automatic={Boolean(collection.is_automatic)} href={collectionUrlPath(collection.id)} photos={shelf?.photos[collection.id]||[]} meta={countLabel(shelf?.counts[collection.id]||0,'item','itens')}/>)}</div>
     :<Link className="profile-empty-cta" href="/colecoes"><Plus size={18} aria-hidden="true"/><span><strong>Publique sua primeira coleção</strong><small>Coleções públicas aparecem aqui para a comunidade.</small></span></Link>}
   </section>}
 

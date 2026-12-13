@@ -32,6 +32,19 @@ test('Coleção inteligente abre o acervo filtrado pelo atributo correto', async
     { collection_id: collectionId, item_id: secondId },
     { collection_id: collectionId, item_id: thirdId },
   )
+  const autoGroups = [
+    { id: '00000000-0000-4000-8000-000000000011', name: 'Porsche', field: 'manufacturer', key: 'manufacturer:porsche', members: [item.id, secondId] },
+    { id: '00000000-0000-4000-8000-000000000012', name: 'Hot Wheels', field: 'brand', key: 'brand:hot wheels', members: [item.id, secondId] },
+    { id: '00000000-0000-4000-8000-000000000013', name: '1:64', field: 'scale', key: 'scale:1:64', members: [item.id, secondId, thirdId] },
+    { id: '00000000-0000-4000-8000-000000000014', name: 'Car Culture', field: 'series', key: 'series:car culture', members: [item.id, secondId] },
+  ]
+  for (const group of autoGroups) {
+    state.collections.push({
+      ...state.collections[0], id: group.id, name: group.name, is_automatic: true,
+      smart_field: group.field, smart_key: group.key, smart_value: group.name,
+    })
+    state.links.push(...group.members.map(item_id => ({ collection_id: group.id, item_id })))
+  }
 
   await page.goto('/colecoes')
   await expect(page.getByRole('heading', { name: /Organizado automaticamente/ })).toBeVisible()

@@ -336,6 +336,10 @@ input,textarea,select{font-size:max(16px,1em)}button,a,input,select,textarea{tou
 @media(max-width:350px){.welcome-page{padding:18px 20px}.welcome-logo{width:270px}.welcome-content{padding-top:16px}.welcome-keepsakes{margin-top:22px;margin-bottom:12px;height:150px}.welcome-description{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.welcome-logo-static{transition:none}.welcome-logo.is-animated .welcome-logo-static{opacity:1}.welcome-logo.is-animated .welcome-logo-animation{display:none}}
 
+.collection-type-badge.is-automatic-badge{background:#241340b8;border-color:#fff9}
+.collection-automatic-flag{position:absolute;z-index:4;left:8px;top:8px;display:flex;align-items:center;justify-content:center;width:56px;height:23px;padding:4px 6px;border:1px solid #ffffffb5;border-radius:7px;background:#fff;box-shadow:0 2px 8px #160b2d25}
+.collection-automatic-flag img{display:block;width:100%;height:100%;object-fit:contain}
+.collector-collection-card.is-automatic .collection-card-category{top:36px}
 .collection-type-badge{position:absolute;z-index:3;right:8px;top:8px;display:grid;place-items:center;width:23px;height:23px;border-radius:8px;border:1px solid #ffffff70;background:#20103685;color:#fff;pointer-events:none}
 .collection-type-badge svg{width:13px;height:13px}
 .collection-preview{width:min(100%,260px);margin:0 auto}

@@ -54,7 +54,7 @@ export function ExploreShowcase(){
   <div className="profile-section-head"><h2>Coleções públicas</h2></div>
   {error?<div role="alert" className="scan-notice">{error} <button type="button" onClick={()=>setRetry(v=>v+1)}>Tentar novamente</button></div>
    :loading?<p role="status">Descobrindo coleções…</p>
-   :collections.length?<><div className="explore-grid">{collections.map(collection=><CollectionCard key={collection.id} collection={collection} href={collectionUrlPath(collection.id)+'?origem=explorar'} meta={'por '+(collection.author?.display_name||'Colecionador')}/>)}</div>
+   :collections.length?<><div className="explore-grid">{collections.map(collection=><CollectionCard key={collection.id} collection={collection} automatic={Boolean(collection.is_automatic)} href={collectionUrlPath(collection.id)+'?origem=explorar'} meta={'por '+(collection.author?.display_name||'Colecionador')}/>)}</div>
     {moreError&&<p role="alert" className="scan-notice">{moreError}</p>}
     {hasMore&&<button type="button" className="load-more" disabled={loadingMore} onClick={()=>void more()}>{loadingMore?'Carregando…':'Mostrar mais coleções'}</button>}</>
    :<div className="explore-no-results"><p>{filtered?'Nenhuma coleção corresponde à busca.':'Ainda não há coleções públicas. A sua pode ser a primeira!'}</p>{filtered?<button type="button" className="pill-btn" onClick={()=>{setQuery('');setFilter('Tudo')}}>Limpar filtros</button>:<Link className="pill-btn" href="/colecoes?criar=1">Criar uma coleção <ArrowRight size={17}/></Link>}</div>}

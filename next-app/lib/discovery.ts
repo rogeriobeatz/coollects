@@ -14,7 +14,7 @@ export function searchPattern(query:string){
  */
 export async function discoverCollections(db:SupabaseClient,query:string,category:string,offset:number){
  const term=query.trim()
- let request=db.from('collections').select(COLLECTION_SELECT+',author:profiles!collections_owner_id_fkey(id,display_name,username)'+(term?',matched_author:profiles!collections_owner_id_fkey()':''))
+ let request=db.from('collections').select(COLLECTION_SELECT+',author:profiles!collections_owner_id_fkey(id,display_name,username),collection_items(items(id))'+(term?',matched_author:profiles!collections_owner_id_fkey()':''))
   .eq('is_public',true).order('created_at',{ascending:false}).order('id')
  if(category!=='Tudo')request=request.eq('category',category)
  if(term){
@@ -24,6 +24,7 @@ export async function discoverCollections(db:SupabaseClient,query:string,categor
  }
  const {data,error}=await request.range(offset,offset+DISCOVERY_PAGE_SIZE-1)
  if(error)throw error
- const rows=(data||[]) as unknown as DiscoveredCollection[]
- return {rows,hasMore:rows.length===DISCOVERY_PAGE_SIZE}
+ const rows=(data||[]) as unknown as (DiscoveredCollection&{collection_items?:{items:{id:string}|null}[]})[]
+ const visible=rows.filter(row=>!row.is_automatic||(row.collection_items||[]).filter(link=>link.items).length>=2)
+ return {rows:visible.map(({collection_items: _members,...row})=>row),hasMore:rows.length===DISCOVERY_PAGE_SIZE}
 }

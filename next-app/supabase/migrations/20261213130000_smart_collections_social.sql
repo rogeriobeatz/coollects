@@ -36,6 +36,13 @@ grant select on public.collection_likes to anon, authenticated;
 grant insert, delete on public.collection_likes to authenticated;
 grant all on public.collection_likes to service_role;
 
+drop policy if exists "links read" on public.collection_items;
+create policy "links read" on public.collection_items for select to anon,authenticated
+using (
+  exists (select 1 from public.collections c where c.id=collection_id and (c.is_public or c.owner_id=(select auth.uid())))
+  and exists (select 1 from public.items i where i.id=item_id)
+);
+
 drop policy if exists "collection likes visible" on public.collection_likes;
 create policy "collection likes visible"
   on public.collection_likes for select to anon, authenticated
@@ -96,7 +103,7 @@ language sql immutable
 set search_path = ''
 as $$
   with cleaned as (
-    select lower(regexp_replace(normalize(btrim(coalesce(p_raw, '')), NFKC), '\\s+', ' ', 'g')) as value
+    select lower(regexp_replace(normalize(btrim(coalesce(p_raw, '')), NFKC), '[[:space:]]+', ' ', 'g')) as value
   )
   select case
     when p_field not in ('manufacturer','brand','scale','series')
@@ -136,13 +143,13 @@ begin
         ('scale'::text, i.details ->> 'scale'),
         ('series'::text, i.details ->> 'series')
       ) v(field, raw_value)
-      where i.owner_id = p_owner_id and i.category = 'Miniaturas'
+      where i.owner_id = p_owner_id and i.category = 'Miniaturas' and char_length(btrim(coalesce(v.raw_value,''))) between 1 and 70
     ),
     grouped as (
       select field, normalized, count(*) as item_count,
         (array_agg(
           case when field = 'brand' and normalized = 'hot wheels' then 'Hot Wheels'
-               else regexp_replace(normalize(btrim(raw_value), NFKC), '\\s+', ' ', 'g') end
+               else regexp_replace(normalize(btrim(raw_value), NFKC), '[[:space:]]+', ' ', 'g') end
           order by created_at, id
         ))[1] as display_value,
         (array_agg(coalesce(details ->> 'color','') order by created_at, id))[1] as first_color
@@ -226,7 +233,7 @@ begin
       ('scale'::text, i.details ->> 'scale'),
       ('series'::text, i.details ->> 'series')
     ) v(field, raw_value)
-    where i.owner_id = p_owner_id and i.category = 'Miniaturas'
+    where i.owner_id = p_owner_id and i.category = 'Miniaturas' and char_length(btrim(coalesce(v.raw_value,''))) between 1 and 70
   ),
   qualifying as (
     select field || ':' || normalized as smart_key
@@ -248,20 +255,29 @@ revoke all on function private.sync_smart_collections(uuid) from public, anon, a
 create or replace function private.on_item_smart_collections_change()
 returns trigger
 language plpgsql
-security invoker
+security definer
 set search_path = ''
-as $$
+as $
 begin
   if tg_op = 'DELETE' then
+    if (select auth.uid()) is not null and (select auth.uid()) is distinct from old.owner_id then
+      raise exception 'not allowed' using errcode = '42501';
+    end if;
     perform private.sync_smart_collections(old.owner_id);
     return old;
   elsif tg_op = 'UPDATE' then
+    if (select auth.uid()) is not null and ((select auth.uid()) is distinct from old.owner_id or (select auth.uid()) is distinct from new.owner_id) then
+      raise exception 'not allowed' using errcode = '42501';
+    end if;
     if old.owner_id is distinct from new.owner_id then
       perform private.sync_smart_collections(old.owner_id);
     end if;
     perform private.sync_smart_collections(new.owner_id);
     return new;
   else
+    if (select auth.uid()) is not null and (select auth.uid()) is distinct from new.owner_id then
+      raise exception 'not allowed' using errcode = '42501';
+    end if;
     perform private.sync_smart_collections(new.owner_id);
     return new;
   end if;

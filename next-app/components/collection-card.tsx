@@ -18,16 +18,18 @@ type Props = {
  hero?: boolean
  controls?: ReactNode
  className?: string
+ automatic?: boolean
 }
 
 /** Shared artwork: 5:3 in lists and previews, compact as a detail banner. */
-export function CollectionCard({ collection, href, meta, photos=[], showcase=false, hero=false, controls, className = '' }: Props) {
+export function CollectionCard({ collection, href, meta, photos=[], showcase=false, hero=false, controls, className = '', automatic=false }: Props) {
  const [failedPhotos,setFailedPhotos]=useState<string[]>([])
  const gallery=photos.filter(photo=>!failedPhotos.includes(photo.src)).slice(0,2)
  const content = <>
   <div className="collector-collection-art"><CategoryArt category={collection.category} emoji={collection.emoji}/></div>
   {gallery.length>0&&<div className={'collection-teaser-gallery collection-teaser-'+gallery.length}>{gallery.map(photo=><img key={photo.src} src={photo.src} alt={photo.name} loading={hero?'eager':'lazy'} onError={()=>setFailedPhotos(current=>[...current,photo.src])}/>)}</div>}
-  <CollectionBadge/>
+  <CollectionBadge automatic={automatic}/>
+  {automatic&&<span className="collection-automatic-flag" aria-label="Organizada automaticamente pelo Coollects" title="Organizada automaticamente pelo Coollects"><img src="/brand/coollects.png" alt="Coollects" loading="lazy"/></span>}
   {!hero&&<span className="collection-card-category">{collection.category}</span>}
   <div className="collector-collection-label">
    {hero&&<span className="collection-card-category">{collection.category}</span>}
@@ -36,7 +38,7 @@ export function CollectionCard({ collection, href, meta, photos=[], showcase=fal
   </div>
   {showcase&&!hero&&<span className="collection-open-arrow" aria-hidden="true"><ArrowUpRight size={21}/></span>}
  </>
- const artworkClass='collector-collection-card'+(showcase||hero?' collection-showcase':'')+(hero?' collection-hero':'')+(gallery.length?' has-photos':'')
+ const artworkClass='collector-collection-card'+(showcase||hero?' collection-showcase':'')+(hero?' collection-hero':'')+(gallery.length?' has-photos':'')+(automatic?' is-automatic':'')
  return <article className={'collection-card-shell '+(hero?'collection-hero-shell ':'') + className} style={{ '--poster-accent': safeColor(collection.color) } as CSSProperties}>
   {href ? <Link href={href} className={artworkClass} aria-label={collection.name}>{content}</Link>
    : <div className={artworkClass}>{content}</div>}

@@ -16,15 +16,12 @@ import { CATALOG_CHANGED,CollectionRow,ItemRow,collectionUrlPath } from '@/lib/c
 import { signedImages } from '@/lib/images'
 import {readAll,readChunks} from '@/lib/pagination'
 import {useUnsavedChanges} from './use-unsaved-changes'
-import { SmartCollections } from './smart-collections'
-import type { SmartCollectionItem } from '@/lib/smart-collections'
 const colors=['#6125BF','#F15700','#FFD94C','#86DAD8','#E998FB','#A4BCFF']
 export function CollectionWorkspace(){return <AuthGate>{userId=><Workspace userId={userId}/>}</AuthGate>}
 function Workspace({userId}:{userId:string}){
  const router=useRouter()
  const params=useSearchParams()
  const [collections,setCollections]=useState<CollectionRow[]>([])
- const [smartItems,setSmartItems]=useState<SmartCollectionItem[]>([])
  const [counts,setCounts]=useState<Record<string,number>>({})
  const [previews,setPreviews]=useState<Record<string,CollectionPhoto[]>>({})
  const [loadError,setLoadError]=useState('')
@@ -57,13 +54,10 @@ function Workspace({userId}:{userId:string}){
   const db=getBrowserClient();if(!db){setLoadError('Não foi possível carregar suas coleções.');setBusy(false);return}
   setLoadError('')
   try{
-   const [list,ownedItems]=await Promise.all([
-    readAll<CollectionRow>((from,to)=>db.from('collections').select('*',{count:'exact'}).eq('owner_id',userId).order('created_at',{ascending:false}).order('id').range(from,to)),
-    readAll<SmartCollectionItem>((from,to)=>db.from('items').select('id,name,brand,category,details',{count:'exact'}).eq('owner_id',userId).order('id').range(from,to))
-   ])
+   const list=await readAll<CollectionRow>((from,to)=>db.from('collections').select('*',{count:'exact'}).eq('owner_id',userId).order('created_at',{ascending:false}).order('id').range(from,to))
    const joined=await readChunks<PreviewLink>(list.map(c=>c.id),ids=>readAll((from,to)=>db.from('collection_items').select('collection_id,item_id,created_at,items(id,name,photo_path)',{count:'exact'}).in('collection_id',ids).order('collection_id').order('item_id').range(from,to)))
    const picked=collectionPreviewItems(list,joined)
-   setCollections(list);setSmartItems(ownedItems);setCounts(picked.counts)
+   setCollections(list);setCounts(picked.counts)
    const paths=[...new Set(Object.values(picked.previews).flat().map(item=>item.photo_path).filter((path):path is string=>Boolean(path)))]
    // Cached copies first, then one batch for the rest; never blocks the list.
    const urls=await signedImages(db,paths)
@@ -95,6 +89,7 @@ function Workspace({userId}:{userId:string}){
   handledAction.current=action
   const selected=collections.find(c=>c.id===id)
   if(!selected){setMessage('Esta coleção não está disponível para gerenciar.');return}
+  if(selected.is_automatic){setMessage('Coleções automáticas são organizadas pelo Coollects e não podem ser editadas como coleções manuais.');return}
   if(edit)start(selected)
   else {setDeleteError('');setDeleting(selected)}
  // Resolve contextual actions only once after the owned collections load.
@@ -102,6 +97,7 @@ function Workspace({userId}:{userId:string}){
  },[busy,loadError,collections,params])
  function reset(){pendingCreated.current=null;setEditing(false);setEditId(null);setStep(0);setCategory('Miniaturas');setEmoji('');setName('');setColor('#6125BF');setDescription('');setPublic(true);setCoverItemId(null);setCoverOptions([])}
  function start(c?:CollectionRow){
+  if(c?.is_automatic){setMessage('Coleções automáticas são organizadas pelo Coollects.');return}
   if(editing&&formSnapshot!==initialForm.current&&!confirm('Descartar as alterações que ainda não foram salvas?'))return
   initialForm.current=JSON.stringify({name:c?.name||'',category:c?.category||'Miniaturas',emoji:c?.emoji||'',color:c?.color||'#6125BF',description:c?.description||'',isPublic:c?.is_public??true,coverItemId:c?.cover_item_id||null})
   setMessage('');if(c){setEditId(c.id);setCategory(c.category);setEmoji(c.emoji||'');setName(c.name);setColor(c.color);setDescription(c.description);setPublic(c.is_public);setCoverItemId(c.cover_item_id||null);
@@ -132,7 +128,7 @@ function Workspace({userId}:{userId:string}){
   finally{setSaving(false)}
  }
  async function remove(c:CollectionRow){
-  if(removing)return
+  if(c.is_automatic||removing)return
   const db=getBrowserClient();if(!db)return
   setRemoving(true)
   setDeleteError('')
@@ -144,11 +140,11 @@ function Workspace({userId}:{userId:string}){
   }catch{setDeleteError('Não foi possível excluir a coleção. Tente novamente.')}
   finally{setRemoving(false)}
  }
- const visible=collections.filter(c=>filter==='Todas'||c.category===filter)
- const filters=['Todas',...Array.from(new Set(collections.map(c=>c.category)))]
+ const displayCollections=collections.filter(c=>!c.is_automatic||(counts[c.id]||0)>=2)
+ const visible=displayCollections.filter(c=>filter==='Todas'||c.category===filter)
+ const filters=['Todas',...Array.from(new Set(displayCollections.map(c=>c.category)))]
  return <section className="collection-workspace">
-  <div className="collection-shelf-toolbar"><div><p className="kicker">SUA ESTANTE</p><strong>{busy?'—':collections.length} {collections.length===1?'coleção':'coleções'}</strong></div><button type="button" className="pill-btn" onClick={()=>start()} aria-label="Criar coleção"><Plus size={18}/> Nova coleção</button></div>
-  <SmartCollections items={smartItems} loading={busy}/>
+  <div className="collection-shelf-toolbar"><div><p className="kicker">SUA ESTANTE</p><strong>{busy?'—':displayCollections.length} {displayCollections.length===1?'coleção':'coleções'}</strong></div><button type="button" className="pill-btn" onClick={()=>start()} aria-label="Criar coleção"><Plus size={18}/> Nova coleção</button></div>
   {message&&<FeedbackNotice key={message} message={message} kind={messageKind}/>}
   {editing?<div className="collection-wizard">
    <div className="wizard-top"><span>{editId?'EDITAR':'CRIAR'} COLEÇÃO</span><span>0{step+1} / 04</span></div><div className="wizard-meter"><span style={{width:(step+1)*25+'%'}}/></div>
@@ -163,7 +159,7 @@ function Workspace({userId}:{userId:string}){
    {collections.length>1&&<div className="collection-shelf-filters"><div className="chip-rail" role="group" aria-label="Categorias de coleções">{filters.map(category=><button type="button" className={'chip '+(filter===category?'chip-active':'')} aria-pressed={filter===category} onClick={()=>setFilter(category)} key={category}>{category}</button>)}</div></div>}
    {loadError?<div className="scan-notice" role="alert">{loadError} <button type="button" onClick={()=>{setBusy(true);void refresh()}}>Tentar novamente</button></div>
     :busy?<div className="collection-shelf-loading" role="status">Preparando suas coleções…</div>
-    :visible.length?<div className="collection-shelf">{visible.map(c=><CollectionCard key={c.id} showcase collection={c} href={collectionUrlPath(c.id)} photos={previews[c.id]||[]} meta={(counts[c.id]||0)+' '+(counts[c.id]===1?'item':'itens')+' · '+(c.is_public?'Pública':'Privada')}/>)}</div>
+    :visible.length?<div className="collection-shelf">{visible.map(c=><CollectionCard key={c.id} showcase automatic={Boolean(c.is_automatic)} collection={c} href={collectionUrlPath(c.id)} photos={previews[c.id]||[]} meta={(counts[c.id]||0)+' '+(counts[c.id]===1?'item':'itens')+' · '+(c.is_public?'Pública':'Privada')}/>)}</div>
     :<div className="empty-collection-panel collection-shelf-empty"><EmptyIllustration kind={collections.length?'search':'shelf'}/><h2>{collections.length?'Outro universo espera por você.':'Dê um lugar às suas paixões.'}</h2><p>{collections.length?'Experimente outra categoria para encontrar suas coleções.':'Crie sua primeira coleção. Suas peças e histórias ganham uma estante só sua.'}</p>{collections.length?<button type="button" className="pill-btn" onClick={()=>setFilter('Todas')}>Ver todas</button>:<button type="button" className="pill-btn" onClick={()=>start()}><FolderPlus size={18}/> Criar coleção</button>}</div>}
 
   </>}
