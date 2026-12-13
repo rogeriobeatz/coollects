@@ -2,6 +2,7 @@
 import {Modal} from './modal'
 import { useCallback,useEffect,useRef,useState } from 'react'
 import Link from 'next/link'
+import {useSearchParams} from 'next/navigation'
 import { ArrowRight,ImageIcon,ImagePlus,Plus,Trash2,Edit3,Check,X,Search,MoreHorizontal,Layers3 } from 'lucide-react'
 import { MAX_ITEM_PHOTOS } from '@/lib/photo-limits'
 import { AuthGate } from './auth-gate'
@@ -19,11 +20,14 @@ import {FeedbackNotice,type NoticeKind} from './feedback-notice'
 import {EmptyIllustration} from './empty-illustration'
 import {readAll,readChunks} from '@/lib/pagination'
 import {useUnsavedChanges} from './use-unsaved-changes'
+import {findSmartCollection} from '@/lib/smart-collections'
 const EDIT_PRIMARY=[['manufacturer','Montadora'],['series','Série'],['seriesNumber','Número na série'],['collectionNumber','Numeração geral']] as const
 const EDIT_EXTRA=[['year','Ano da cartela'],['scale','Escala'],['color','Cor'],['condition','Condição']] as const
 export function ItemLibrary(){return <AuthGate>{userId=><Library userId={userId}/>}</AuthGate>}
 type ViewItem=ItemRow&{url:string|null}
 function Library({userId}:{userId:string}){
+ const searchParams=useSearchParams()
+ const smartGroupId=searchParams.get('grupo')
  const [search,setSearch]=useState('')
  const [deferredSearch,setDeferredSearch]=useState('')
  const [categoryFilter,setCategoryFilter]=useState('Todas')
@@ -179,7 +183,10 @@ function Library({userId}:{userId:string}){
  }
  function clearFilters(){setSearch('');setDeferredSearch('');setCategoryFilter('Todas');setCollectionFilter('all')}
  const categories=['Todas',...new Set(items.map(item=>item.category))]
+ const smartGroup=findSmartCollection(items,smartGroupId)
+ const smartItemIds=new Set(smartGroup?.itemIds||[])
  const visible=items.filter(item=>{
+  if(smartGroupId&&!smartItemIds.has(item.id))return false
   if(categoryFilter!=='Todas'&&item.category!==categoryFilter)return false
   if(collectionFilter==='unassigned'&&links.some(link=>link.item_id===item.id))return false
   if(collectionFilter!=='all'&&collectionFilter!=='unassigned'&&!links.some(link=>link.item_id===item.id&&link.collection_id===collectionFilter))return false
@@ -196,6 +203,7 @@ function Library({userId}:{userId:string}){
  useEffect(()=>setDisplayLimit(48),[deferredSearch,categoryFilter,collectionFilter,sortBy])
  return <section className="item-library">{returnCollection&&<Link className="text-link" href={"/colecao/"+encodeURIComponent(returnCollection)}>← Voltar à coleção</Link>}
  <div className="items-summary"><div><strong>{loading||loadError?'—':items.length} {items.length===1?'item':'itens'}</strong></div><Link href="/cadastrar" className="pill-btn"><Plus size={18}/> Novo item</Link></div>
+ {smartGroupId&&<div className="smart-filter-notice" role="status"><span aria-hidden="true">✦</span><strong>{smartGroup?smartGroup.fieldLabel+' · '+smartGroup.value:'Este grupo não está mais disponível'}</strong><Link href="/itens">Ver todo o acervo</Link></div>}
  <label className="collection-search"><Search size={18}/><input aria-label="Buscar no meu acervo" placeholder="Buscar item, marca ou detalhe…" value={search} onChange={e=>setSearch(e.target.value)}/>{search&&<button type="button" aria-label="Limpar busca" onClick={()=>setSearch('')}>Limpar</button>}</label>
  {!loading&&!loadError&&items.length>0&&<div className="items-filters">
   <div className="chip-rail" role="group" aria-label="Filtrar itens por categoria">{categories.map(category=><button type="button" key={category} className={'chip '+(categoryFilter===category?'chip-active':'')} aria-pressed={categoryFilter===category} onClick={()=>setCategoryFilter(category)}>{category}</button>)}</div>

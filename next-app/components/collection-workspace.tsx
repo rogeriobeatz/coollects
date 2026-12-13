@@ -16,12 +16,14 @@ import { CATALOG_CHANGED,CollectionRow,ItemRow,collectionUrlPath } from '@/lib/c
 import { signedImages } from '@/lib/images'
 import {readAll,readChunks} from '@/lib/pagination'
 import {useUnsavedChanges} from './use-unsaved-changes'
+import { SmartCollections } from './smart-collections'
 const colors=['#6125BF','#F15700','#FFD94C','#86DAD8','#E998FB','#A4BCFF']
 export function CollectionWorkspace(){return <AuthGate>{userId=><Workspace userId={userId}/>}</AuthGate>}
 function Workspace({userId}:{userId:string}){
  const router=useRouter()
  const params=useSearchParams()
  const [collections,setCollections]=useState<CollectionRow[]>([])
+ const [smartItems,setSmartItems]=useState<ItemRow[]>([])
  const [counts,setCounts]=useState<Record<string,number>>({})
  const [previews,setPreviews]=useState<Record<string,CollectionPhoto[]>>({})
  const [loadError,setLoadError]=useState('')
@@ -54,10 +56,13 @@ function Workspace({userId}:{userId:string}){
   const db=getBrowserClient();if(!db){setLoadError('Não foi possível carregar suas coleções.');setBusy(false);return}
   setLoadError('')
   try{
-   const list=await readAll<CollectionRow>((from,to)=>db.from('collections').select('*',{count:'exact'}).eq('owner_id',userId).order('created_at',{ascending:false}).order('id').range(from,to))
+   const [list,ownedItems]=await Promise.all([
+    readAll<CollectionRow>((from,to)=>db.from('collections').select('*',{count:'exact'}).eq('owner_id',userId).order('created_at',{ascending:false}).order('id').range(from,to)),
+    readAll<ItemRow>((from,to)=>db.from('items').select('*',{count:'exact'}).eq('owner_id',userId).order('created_at',{ascending:false}).order('id').range(from,to))
+   ])
    const joined=await readChunks<PreviewLink>(list.map(c=>c.id),ids=>readAll((from,to)=>db.from('collection_items').select('collection_id,item_id,created_at,items(id,name,photo_path)',{count:'exact'}).in('collection_id',ids).order('collection_id').order('item_id').range(from,to)))
    const picked=collectionPreviewItems(list,joined)
-   setCollections(list);setCounts(picked.counts)
+   setCollections(list);setSmartItems(ownedItems);setCounts(picked.counts)
    const paths=[...new Set(Object.values(picked.previews).flat().map(item=>item.photo_path).filter((path):path is string=>Boolean(path)))]
    // Cached copies first, then one batch for the rest; never blocks the list.
    const urls=await signedImages(db,paths)
@@ -142,6 +147,7 @@ function Workspace({userId}:{userId:string}){
  const filters=['Todas',...Array.from(new Set(collections.map(c=>c.category)))]
  return <section className="collection-workspace">
   <div className="collection-shelf-toolbar"><div><p className="kicker">SUA ESTANTE</p><strong>{busy?'—':collections.length} {collections.length===1?'coleção':'coleções'}</strong></div><button type="button" className="pill-btn" onClick={()=>start()} aria-label="Criar coleção"><Plus size={18}/> Nova coleção</button></div>
+  <SmartCollections items={smartItems} loading={busy}/>
   {message&&<FeedbackNotice key={message} message={message} kind={messageKind}/>}
   {editing?<div className="collection-wizard">
    <div className="wizard-top"><span>{editId?'EDITAR':'CRIAR'} COLEÇÃO</span><span>0{step+1} / 04</span></div><div className="wizard-meter"><span style={{width:(step+1)*25+'%'}}/></div>
