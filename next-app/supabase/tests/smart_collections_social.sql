@@ -40,6 +40,11 @@ begin
 
   perform set_config('request.jwt.claim.sub',fan_user::text,true);
   perform set_config('request.jwt.claims',json_build_object('sub',fan_user,'role','authenticated')::text,true);
+  if (select count(*) from public.collection_items where collection_id=auto_id) <> 2
+    then raise exception 'Private item membership leaked through collection_items RLS'; end if;
+  if (select count(*) from public.items where id=private_car) <> 0
+    then raise exception 'Private item leaked through items RLS'; end if;
+
   insert into public.collection_likes(user_id,collection_id) values(fan_user,auto_id);
   select count(*) into like_count from public.collection_likes where collection_id=auto_id;
   if like_count <> 1 then raise exception 'Collection like was not stored'; end if;

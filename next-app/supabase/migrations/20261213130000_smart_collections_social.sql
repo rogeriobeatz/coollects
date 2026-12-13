@@ -14,6 +14,7 @@ alter table public.collections
     (not is_automatic and smart_key is null and smart_field is null and smart_value is null)
     or
     (is_automatic and smart_key is not null and char_length(smart_key) <= 180
+      and smart_field is not null
       and smart_field in ('manufacturer','brand','scale','series')
       and smart_value is not null and char_length(smart_value) between 1 and 70)
   );

@@ -37,7 +37,7 @@ test('Coleções automáticas usam os mesmos cartões e a mesma estante das cole
     { id: '00000000-0000-4000-8000-000000000012', name: 'Hot Wheels', field: 'brand', key: 'brand:hot wheels', members: [item.id, secondId] },
     { id: '00000000-0000-4000-8000-000000000013', name: '1:64', field: 'scale', key: 'scale:1:64', members: [item.id, secondId, thirdId] },
     { id: '00000000-0000-4000-8000-000000000014', name: 'Car Culture', field: 'series', key: 'series:car culture', members: [item.id, secondId] },
-  ]
+  ] as const
   for (const group of autoGroups) {
     state.collections.push({
       ...state.collections[0], id: group.id, name: group.name, is_automatic: true,
