@@ -15,6 +15,7 @@ import { EmptyIllustration } from './empty-illustration'
 import { FollowButton } from './social-interactions'
 import { ItemGridSkeleton,SocialItemGrid } from './social-item-grid'
 import { ShareButton } from './share-button'
+import { ProfileHonors } from './profile-honors'
 import { navigateTabs } from '@/lib/tab-navigation'
 
 type Tab='itens'|'curtidos'
@@ -105,6 +106,7 @@ export function PublicProfile({username}:{username:string}){
     <ShareButton className="collector-hero-icon" path={path} title={name} text={'Conheça as coleções de '+name+' no Coollects'} icon={<Share2 size={19} aria-hidden="true"/>}><span className="visually-hidden">Compartilhar perfil</span></ShareButton>
    </div>
   </header>
+  <ProfileHonors profileId={profile.id}/>
   {socialError&&<p className="profile-inline-error" role="alert">Não foi possível carregar as conexões deste perfil. <button type="button" onClick={()=>setAttempt(value=>value+1)}>Tentar novamente</button></p>}
 
   {(collections.length>0||shelfError||(isOwner&&shelf))&&<section className="profile-section" aria-labelledby="perfil-colecoes">
