@@ -36,7 +36,6 @@ test('Coleções automáticas usam os mesmos cartões e a mesma estante das cole
     { id: '00000000-0000-4000-8000-000000000011', name: 'Porsche', field: 'manufacturer', key: 'manufacturer:porsche', members: [item.id, secondId] },
     { id: '00000000-0000-4000-8000-000000000012', name: 'Hot Wheels', field: 'brand', key: 'brand:hot wheels', members: [item.id, secondId] },
     { id: '00000000-0000-4000-8000-000000000013', name: '1:64', field: 'scale', key: 'scale:1:64', members: [item.id, secondId, thirdId] },
-    { id: '00000000-0000-4000-8000-000000000014', name: 'Car Culture', field: 'series', key: 'series:car culture', members: [item.id, secondId] },
   ] as const
   for (const group of autoGroups) {
     state.collections.push({
@@ -47,9 +46,10 @@ test('Coleções automáticas usam os mesmos cartões e a mesma estante das cole
   }
 
   await page.goto('/colecoes')
-  await expect(page.getByRole('heading', { name: /Organizado automaticamente/ })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Criadas por você' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Organizadas pelo Coollects' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Porsche' })).toBeVisible()
-  await expect(page.locator('.collection-shelf .collection-card-shell')).toHaveCount(5)
+  await expect(page.locator('.collection-shelf .collection-card-shell')).toHaveCount(4)
 
   await page.getByRole('link', { name: 'Porsche' }).click()
   await expect(page).toHaveURL(new RegExp('/colecao/' + autoGroups[0].id))
