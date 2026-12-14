@@ -19,11 +19,15 @@ export function ScanWorkspace({aiEnabled=false}:{aiEnabled?:boolean}){return <Au
 function Editor({userId,aiEnabled}:{userId:string;aiEnabled:boolean}){
  const params=useSearchParams()
  const preferredCollection=params.get('colecao')
- const {galleryRef,cameraRef,notesRef,collectionsRef,photos,preparing,name,setName,brand,setBrand,category,setCategory,details,setDetails,vehicleDetails,setVehicleDetails,notes,setNotes,collectionIds,setCollectionIds,collections,collectionsLoading,collectionsError,setCollectionsError,setCollectionAttempt,creatingCollection,setCreatingCollection,originMissing,analysis,aiFilled,saving,notice,lastSaved,setLastSaved,busy,hasDraft,openDraft,discard,edited,analyze,continueManually,addPhotos,removePhoto,makeMain,openGallery,focusCollections,focusNotes,save,addCollection,userId:sessionOwner}=useCapture()
+ const {galleryRef,cameraRef,notesRef,collectionsRef,photos,preparing,name,setName,brand,setBrand,category,setCategory,details,setDetails,vehicleDetails,setVehicleDetails,notes,setNotes,collectionIds,setCollectionIds,collections,collectionsLoading,collectionsError,setCollectionsError,setCollectionAttempt,creatingCollection,setCreatingCollection,originMissing,analysis,aiFilled,saving,notice,lastSaved,setLastSaved,busy,hasDraft,openDraft,restoreMini,discard,edited,analyze,continueManually,addPhotos,removePhoto,makeMain,openGallery,focusCollections,focusNotes,save,addCollection,userId:sessionOwner}=useCapture()
  useEffect(()=>{openDraft(userId,aiEnabled,preferredCollection)
  // Configure only on page entry/context changes; draft updates stay in the provider.
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[userId,aiEnabled,preferredCollection])
+ const first=params.get('primeira')==='1'
+ useEffect(()=>{
+  if(first&&sessionOwner===userId&&!preferredCollection)restoreMini(userId)
+ },[first,sessionOwner,userId,preferredCollection])
  useEffect(()=>{if(notes&&notesRef.current)notesRef.current.open=true},[notesRef])
  if(sessionOwner!==userId)return <p role="status">Preparando seu cadastro…</p>
  const main=photos[0]
@@ -109,7 +113,7 @@ function Editor({userId,aiEnabled}:{userId:string;aiEnabled:boolean}){
    </fieldset>
 
    <details ref={notesRef} className="notes-disclosure"><summary>Observações {notes&&<span>preenchida</span>}</summary>
-    <label className={field('notes')} htmlFor="item-notes">Observações pessoais (podem ser visíveis em coleções públicas)<textarea id="item-notes" rows={3} maxLength={300} value={notes} onChange={e=>{edited('notes');setNotes(e.target.value)}} placeholder="História, origem, conservação…"/></label>
+    <label className={field('notes')} htmlFor="item-notes">Observações pessoais (podem ser visíveis em coleções públicas)<textarea id="item-notes" rows={3} maxLength={300} value={notes} onChange={e=>{edited('notes');setNotes(e.target.value)}} placeholder="Como essa peça chegou até você?"/></label>
    </details>
 
    <button type="button" disabled={saving||preparing>0||busy||collectionsLoading||Boolean(collectionsError)} className="save-item-button" onClick={()=>void save()}><ArrowRight size={22}/> {saving?'Salvando…':busy?'Aguardando a análise…':'Salvar no meu acervo'}</button>

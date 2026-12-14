@@ -8,6 +8,8 @@ export default function PrivacyPage(){
   <p>O Coollects utiliza seus dados para permitir o acesso à conta, o cadastro de itens e a organização e descoberta de coleções. Esta página explica quais informações são usadas.</p>
   <h2>Informações da conta</h2>
   <p>Utilizamos e-mail para autenticação e recuperação de acesso; ele não aparece em seu perfil público. Nome de exibição, nome de usuário e biografia são visíveis em páginas de perfil.</p>
+  <h2>Prévia da primeira miniatura</h2>
+  <p>Antes do cadastro, o navegador lê o texto da cartela no próprio aparelho. Ao continuar, a foto, o nome, a marca e a história ficam nesta aba para concluir o cadastro. O rascunho vale por 30 minutos e é removido ao ser recuperado, ao detectar a expiração ou ao encerrar a sessão da aba. Ao criar a conta e confirmar o acesso, o item é salvo no acervo.</p>
   <h2>Coleções e fotografias</h2>
   <p>Coleções são privadas por padrão. Ao torná-las públicas, os nomes, fotos, marcas, categorias e observações dos itens vinculados poderão ser visualizados por outras pessoas. Você pode alterar a visibilidade ou excluir itens e coleções a qualquer momento. Um item continua público enquanto estiver vinculado a pelo menos uma coleção pública.</p>
   <h2>Conexões e curtidas</h2>

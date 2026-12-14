@@ -16,7 +16,7 @@ export function ProfileRecognition({profileId}:{profileId:string}){
   ]).then(results=>{
    if(!active)return
    const labels=['Top colecionador geral','Top colecionador do mês','Top colecionador da semana','Colecionador popular']
-   const found=results.flatMap((result,index)=>result.error?[]:((result.data||[]) as Row[]).filter(row=>row.subject_id===profileId).map(row=>({key:String(index),label:labels[index],position:row.position})))
+   const found=results.flatMap((result,index)=>result.error?[]:((result.data||[]) as Row[]).filter(row=>row.score>0&&row.subject_id===profileId).map(row=>({key:String(index),label:labels[index],position:row.position})))
    setRows(found)
   }).catch(()=>{})
   return()=>{active=false}

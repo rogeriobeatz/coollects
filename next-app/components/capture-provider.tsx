@@ -4,6 +4,7 @@ import {usePathname,useRouter} from 'next/navigation'
 import {getBrowserClient} from '@/lib/supabase/client'
 import {BUCKET,notifyCatalogChanged,type CollectionRow} from '@/lib/catalog'
 import {uploadImage} from '@/lib/images'
+import {consumeMini} from '@/lib/first-mini'
 import {preparePhoto} from '@/lib/photo-preparation'
 import {MAX_ITEM_PHOTOS} from '@/lib/photo-limits'
 import {collectibleDetailsSchema} from '@/lib/recognition-parser'
@@ -270,6 +271,7 @@ function useCaptureSession(){
 
 
  function clearSession(){
+  firstSave.current=null
   epoch.current++;requestId.current++;abortRef.current?.abort()
   photosRef.current.forEach(photo=>URL.revokeObjectURL(photo.url));photosRef.current=[]
   setPhotos([]);setPreparing(0);setName('');setBrand('');setCategory('Miniaturas');setDetails(EMPTY_DETAILS);setVehicleDetails({});setNotes('')
@@ -283,6 +285,29 @@ function useCaptureSession(){
   const timer=window.setTimeout(()=>setLastSaved(null),5000)
   return()=>window.clearTimeout(timer)
  },[lastSaved])
+ const firstSave=useRef<string|null>(null)
+ function restoreMini(owner:string){
+  if(owner!==ownerRef.current||draftRef.current)return
+  try{
+   const draft=consumeMini(owner)
+   if(!draft){setNotice('Foto indisponível nesta aba. Volte à aba inicial ou escolha a foto novamente.');return}
+   draftRef.current=true
+   manualOnly.current=true
+   saveRequestId.current=draft.id
+   firstSave.current=draft.id
+   setName(draft.name);setBrand(draft.brand);setNotes(draft.story||'');setCategory('Miniaturas')
+   setPhotos([{id:draft.id,file:draft.file,url:URL.createObjectURL(draft.file)}])
+   setNotice('Salvando sua primeira miniatura…')
+  }catch{setNotice('Escolha a foto novamente para continuar.')}
+ }
+ useEffect(()=>{
+  if(!firstSave.current||main?.id!==firstSave.current||collectionsLoading)return
+  firstSave.current=null
+  if(collectionsError||pathRef.current!=='/cadastrar'||saveRequestId.current!==main.id){
+   setNotice('Confira os dados e salve sua miniatura.');return
+  }
+  void save()
+ },[main?.id,collectionsLoading,collectionsError])
  function openDraft(id:string,enabled:boolean,preferred:string|null){
   const changed=ownerRef.current!==id
   if(changed)clearSession()
@@ -306,7 +331,7 @@ function useCaptureSession(){
   })
   return()=>subscription.unsubscribe()
  },[])
- return {userId,aiEnabled,preferredCollection,galleryRef,cameraRef,notesRef,collectionsRef,photos,preparing,name,setName,brand,setBrand,category,setCategory,details,setDetails,vehicleDetails,setVehicleDetails,notes,setNotes,collectionIds,setCollectionIds,collections,collectionsLoading,collectionsError,setCollectionsError,setCollectionAttempt,creatingCollection,setCreatingCollection,originMissing,analysis,aiFilled,saving,notice,lastSaved,setLastSaved,busy,hasDraft,openDraft,discard,edited,analyze,continueManually,addPhotos,removePhoto,makeMain,openGallery,focusCollections,focusNotes,save,addCollection}
+ return {userId,aiEnabled,preferredCollection,galleryRef,cameraRef,notesRef,collectionsRef,photos,preparing,name,setName,brand,setBrand,category,setCategory,details,setDetails,vehicleDetails,setVehicleDetails,notes,setNotes,collectionIds,setCollectionIds,collections,collectionsLoading,collectionsError,setCollectionsError,setCollectionAttempt,creatingCollection,setCreatingCollection,originMissing,analysis,aiFilled,saving,notice,lastSaved,setLastSaved,busy,hasDraft,openDraft,restoreMini,discard,edited,analyze,continueManually,addPhotos,removePhoto,makeMain,openGallery,focusCollections,focusNotes,save,addCollection}
 }
 
 export type CaptureSession=ReturnType<typeof useCaptureSession>

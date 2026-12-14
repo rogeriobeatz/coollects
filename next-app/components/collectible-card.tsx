@@ -9,7 +9,7 @@ import {BrandLogoSlot} from './brand-logo-slot'
 import {useItemPresentation} from './item-presentation-provider'
 import type {ItemRow} from '@/lib/catalog'
 import {itemCardStyle} from '@/lib/item-card-theme'
-import {itemValue,miniatureSpecs,vehicleSpecs,type ItemFocus} from '@/lib/item-presentation'
+import {conditionLabel,itemValue,miniatureSpecs,vehicleSpecs,type ItemFocus} from '@/lib/item-presentation'
 
 type Props={item:ItemRow;photoUrl:string|null;href:string;seriesHref?:string;actions?:ReactNode;footer?:ReactNode;focus?:ItemFocus;staticCard?:boolean;showMiniatureBadge?:boolean;vehicleEditHref?:string}
 
@@ -69,7 +69,7 @@ export function ItemCardContent({item,photoUrl,face,href,seriesHref,actions,head
   {(showMiniatureBadge||scale||item.category!=='Miniaturas')&&<span className="cc-photo-category"><Layers3 size={11} aria-hidden="true"/>{scale||item.category}</span>}</>
  const series=itemValue(item.details?.series)
  const chips=[
-  {label:'Cond.',value:itemValue(item.details?.condition)},
+  {label:'Cond.',value:conditionLabel(item.details?.condition)},
   {label:'Série',value:itemValue(item.details?.seriesNumber)},
   {label:'Nº',value:itemValue(item.details?.collectionNumber)}
  ].filter(chip=>chip.value)

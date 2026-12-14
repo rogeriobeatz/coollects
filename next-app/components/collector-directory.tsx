@@ -10,7 +10,7 @@ import {loadDiscoverableCollectors} from '@/lib/social-data'
 import {CollectorAvatar} from './collector-avatar'
 import {FollowButton} from './social-interactions'
 
-const PAGE_SIZE=24
+const PAGE_SIZE=4
 
 /** Searchable, ranked directory. No published collection is required to appear. */
 export function CollectorDirectory({query}:{query:string}){

@@ -21,8 +21,12 @@ export function itemValue(value:unknown):string {
  const text=String(value).trim()
  return /^(?:marca|montadora|n\/?a|nenhum[a]?|não informad[oa]|nao informad[oa]|null|undefined|-+)$/i.test(text)?'':text
 }
+export function conditionLabel(value:unknown){
+ const text=itemValue(value)
+ return ({new:'Novo',used:'Usado',sealed:'Lacrado',loose:'Solto'} as Record<string,string>)[text.toLowerCase()]??text
+}
 export function miniatureSpecs(item:Pick<ItemRow,'details'>){
- return MINI_FIELDS.flatMap(([key,label])=>{const value=itemValue(item.details?.[key]);return value?[{key,label,value}]:[]})
+ return MINI_FIELDS.flatMap(([key,label])=>{const value=key==='condition'?conditionLabel(item.details?.[key]):itemValue(item.details?.[key]);return value?[{key,label,value}]:[]})
 }
 export function vehicleSpecs(item:Pick<ItemRow,'details'>){
  return VEHICLE_FIELDS.filter(field=>!['vehicleModel','vehicleSource'].includes(field.key)).flatMap(field=>{

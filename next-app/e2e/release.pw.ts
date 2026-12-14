@@ -7,7 +7,7 @@ for(const viewport of [{width:320,height:780},{width:390,height:844}]){
   test.use({viewport})
   test('Boas-vindas oferece acesso imediato e não tem rolagem horizontal',async({page})=>{
    await page.goto('/')
-   await expect(page.getByRole('heading',{name:/Suas coleções. Suas histórias./i})).toBeVisible()
+   await expect(page.getByRole('heading',{name:/Você coleciona. O Coollects organiza./i})).toBeVisible()
    await expect(page.locator('.official-logo')).toBeVisible()
    await expect(page.getByRole('link',{name:'Criar conta',exact:true})).toHaveAttribute('href','/registrar?next=/')
    await expect(page.getByRole('link',{name:/Já tenho conta/})).toHaveAttribute('href','/entrar?next=/')

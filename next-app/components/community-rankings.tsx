@@ -1,5 +1,6 @@
 'use client'
 
+import {ranked} from '@/lib/community-milestones'
 import {useEffect,useMemo,useState} from 'react'
 import Link from 'next/link'
 import {CarFront,ChevronRight,Clock3,Layers3,Trophy,Users} from 'lucide-react'
@@ -47,16 +48,16 @@ export function CommunityRankings(){
    .then(({data,error})=>{
     if(!active)return
     if(error)throw error
-    setRows((data||[]) as RankingRow[])
+    setRows(ranked((data||[]) as RankingRow[]))
    })
    .catch(()=>{if(active){setRows([]);setError('Não foi possível carregar este ranking. Tente novamente.') }})
    .finally(()=>{if(active)setLoading(false)})
   return()=>{active=false}
  },[category,period,retry,selected])
- const latest=rows[0]?.calculated_at
+ const latest=!loading&&rows[0]?.calculated_at
  return <section className="community-rankings" aria-labelledby="community-rankings-title">
   <div className="community-rankings-heading">
-   <div><span className="ranking-eyebrow">COOLLECTS COMMUNITY</span><h2 id="community-rankings-title">Rankings</h2><p>Reconhecimento construído pela comunidade.</p></div>
+   <div><span className="ranking-eyebrow">COOLLECTS COMMUNITY</span><h2 id="community-rankings-title">Rankings</h2><p>{category==='top_collectors'?'Miniaturas públicas no período.':category==='most_popular'?'Quem reúne mais seguidores.':category==='top_collections'?'Coleções públicas com mais curtidas.':'Modelos presentes em mais acervos.'}</p></div>
    <span className="ranking-mark" aria-hidden="true"><Trophy size={25}/></span>
   </div>
   <div className="ranking-category-rail" role="tablist" aria-label="Categorias de ranking">
@@ -68,7 +69,7 @@ export function CommunityRankings(){
   {latest&&<p className="ranking-updated"><Clock3 size={13}/> Atualizado automaticamente · {new Date(latest).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</p>}
   {loading?<div className="ranking-loading" role="status">Calculando classificação…</div>
    :error?<div className="ranking-empty" role="alert">{error} <button type="button" onClick={()=>setRetry(value=>value+1)}>Tentar novamente</button></div>
-   :rows.length===0?<div className="ranking-empty"><Trophy size={28}/><strong>Este ranking ainda está começando.</strong><span>Quando houver dados válidos, os destaques aparecerão aqui.</span></div>
+   :rows.length===0?<div className="ranking-empty"><Trophy size={28}/><strong>Este ranking ainda está começando.</strong><span>{category==='top_collections'?'A primeira curtida em uma coleção pública abre esta disputa.':'Os destaques aparecem quando há pontuação positiva.'}</span></div>
    :<>
     {rows.length>=3&&rows[0].subject_type==='user'&&<div className="ranking-podium">
      {[rows[1],rows[0],rows[2]].map(row=><Link key={row.subject_id} href={row.username?publicUrlPath(row.username):'/explorar'} className={'ranking-podium-person '+podiumClass(row.position)}>
@@ -78,7 +79,7 @@ export function CommunityRankings(){
      </Link>)}
     </div>}
     <ol className="ranking-list">
-     {rows.map(row=><li key={row.subject_id} className={row.position<=3?'ranking-top-row':''}>
+     {(rows.length>=3&&rows[0].subject_type==='user'?rows.slice(3):rows).map(row=><li key={row.subject_id} className={row.position<=3?'ranking-top-row':''}>
       <span className={'ranking-position '+podiumClass(row.position)}>{String(row.position).padStart(2,'0')}</span>
       {row.subject_type==='user'?<Link href={row.username?publicUrlPath(row.username):'/explorar'} className="ranking-identity"><CollectorAvatar name={row.display_name||row.username||'Colecionador'} seed={row.subject_id} size="md"/><span><strong>{row.display_name||row.username||'Colecionador'}</strong><small>{row.username?'@'+row.username:'Colecionador'}</small></span></Link>
        :row.subject_type==='collection'?<Link href={collectionUrlPath(row.subject_id)} className="ranking-identity ranking-text-identity"><span className="ranking-entity-icon"><Layers3 size={19}/></span><span><strong>{row.collection_name||'Coleção'}</strong><small>Coleção pública</small></span></Link>

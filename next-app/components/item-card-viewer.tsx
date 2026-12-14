@@ -16,10 +16,10 @@ export function ItemCardViewer({item,photoUrl,headingLevel='h3',vehicleEditHref}
   <div className={'item-flip-scene'+(back?' is-flipped':'')} style={itemCardStyle(item)}>
    <div className="item-flip-inner">
     <article className="cc-item-card cc-focus-collector item-flip-face item-flip-front" aria-hidden={back} inert={back}>
-     <ItemCardContent item={item} photoUrl={photoUrl} face="collector" headingLevel={headingLevel}/>
+     <ItemCardContent item={item} photoUrl={photoUrl} face="collector" headingLevel={back?'h3':headingLevel}/>
     </article>
     <article className="cc-item-card cc-focus-gearhead item-flip-face item-flip-back" aria-hidden={!back} inert={!back}>
-     <ItemCardContent item={item} photoUrl={null} face="gearhead" headingLevel={headingLevel} vehicleEditHref={vehicleEditHref}/>
+     <ItemCardContent item={item} photoUrl={null} face="gearhead" headingLevel={back?headingLevel:'h3'} vehicleEditHref={vehicleEditHref}/>
     </article>
    </div>
   </div>

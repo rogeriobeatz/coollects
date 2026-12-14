@@ -60,7 +60,7 @@ test('Movimento reduzido mantém logo estático e permite entrar', async ({ page
  let requestedAnimation = false
  page.on('request', request => { if (request.url().includes('intro-anim.json')) requestedAnimation = true })
  await page.goto('/')
- await expect(page.getByRole('heading', { name: /Suas coleções. Suas histórias./ })).toBeVisible()
+ await expect(page.getByRole('heading', { name: /Você coleciona. O Coollects organiza./ })).toBeVisible()
  await expect(page.locator('.welcome-logo-static')).toBeVisible()
  expect(requestedAnimation).toBe(false)
  await page.getByRole('link', { name: /Já tenho conta/ }).click()

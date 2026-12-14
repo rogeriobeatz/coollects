@@ -13,8 +13,8 @@ const siteUrl=process.env.NEXT_PUBLIC_SITE_URL
 
 export const metadata: Metadata = {
  metadataBase: siteUrl ? new URL(siteUrl) : undefined,
- title: { default: 'Coollects — Suas coleções em um só lugar', template: '%s | Coollects' },
- description: 'Digitalize, organize, descubra e compartilhe suas coleções.',
+ title: { default: 'Você coleciona. O Coollects organiza.', template: '%s | Coollects' },
+ description: 'Organize suas miniaturas, conte a história de cada peça e descubra outros colecionadores no Coollects.',
  applicationName: 'Coollects',
  manifest: '/manifest.webmanifest',
  icons: {
