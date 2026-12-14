@@ -15,6 +15,7 @@ import { ShareButton } from './share-button'
 import { FollowButton,LikeButton,useItemSocial,type SocialStatus } from './social-interactions'
 import { useAuthors } from './social-item-grid'
 import { SuggestedCollectors } from './suggested-collectors'
+import { CommunitySpotlight } from './community-spotlight'
 
 type Me={display_name:string;username:string}
 
@@ -54,6 +55,7 @@ export function HomeFeed({user,aiEnabled}:{user:User;aiEnabled:boolean}){
   <AiComposer firstName={firstName} aiEnabled={aiEnabled}/>
   <BetaTestersBanner/>
   <CollectorsRail userId={user.id} me={me}/>
+  <CommunitySpotlight/>
   {status==='error'&&<p className="profile-inline-error" role="alert">Não foi possível carregar as curtidas. <button type="button" onClick={retryLikes}>Tentar novamente</button></p>}
   {home.status==='loading'&&<FeedSkeleton/>}
   {home.status==='error'&&<p className="profile-inline-error" role="alert">Não foi possível carregar seu feed. <button type="button" onClick={home.retry}>Tentar novamente</button></p>}

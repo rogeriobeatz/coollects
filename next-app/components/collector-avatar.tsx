@@ -2,6 +2,7 @@
 import {useEffect,useState} from 'react'
 import {avatarTone,initials} from '@/lib/social'
 import {getBrowserClient} from '@/lib/supabase/client'
+import {loadCommunityLeaders} from '@/lib/community-recognition'
 
 type Size='xs'|'sm'|'md'|'lg'
 const AVATAR_BUCKET='coollects-avatars'
@@ -32,9 +33,11 @@ export function notifyAvatarUpdated(userId:string){
 /** Shared across feed, profiles, comments and rail. Falls back to branded initials. */
 export function CollectorAvatar({name,seed,size='md'}:{name:string;seed:string;size?:Size}){
  const [url,setUrl]=useState<string|null>(()=>cache.get(seed)??null)
+ const [champion,setChampion]=useState(false)
  useEffect(()=>{
   let active=true
   void lookup(seed).then(next=>{if(active)setUrl(next)}).catch(()=>{})
+  void loadCommunityLeaders().then(ids=>{if(active)setChampion(ids.has(seed))}).catch(()=>{})
   const changed=(event:Event)=>{
    if((event as CustomEvent<string>).detail!==seed)return
    void lookup(seed).then(next=>{if(active)setUrl(next)}).catch(()=>{})
@@ -42,7 +45,7 @@ export function CollectorAvatar({name,seed,size='md'}:{name:string;seed:string;s
   window.addEventListener(AVATAR_UPDATED,changed)
   return ()=>{active=false;window.removeEventListener(AVATAR_UPDATED,changed)}
  },[seed])
- return <span className={'collector-avatar avatar-'+size+' avatar-'+avatarTone(seed)} aria-hidden="true">
+ return <span className={'collector-avatar avatar-'+size+' avatar-'+avatarTone(seed)+(champion?' is-community-champion':'')} aria-label={champion?name+', Top Colecionador geral':undefined} title={champion?'Top Colecionador geral':undefined}>
   {url?<img src={url} alt="" loading="lazy" decoding="async" onError={()=>setUrl(null)}/>:initials(name)}
  </span>
 }

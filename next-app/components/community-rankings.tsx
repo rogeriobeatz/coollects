@@ -31,7 +31,7 @@ function podiumClass(position:number){return position===1?'ranking-first':positi
 
 export function CommunityRankings(){
  const [category,setCategory]=useState<Category>('top_collectors')
- const [period,setPeriod]=useState<Period>('week')
+ const [period,setPeriod]=useState<Period>('all')
  const [rows,setRows]=useState<RankingRow[]>([])
  const [loading,setLoading]=useState(true)
  const [error,setError]=useState('')
