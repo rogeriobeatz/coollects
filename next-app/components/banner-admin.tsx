@@ -3,6 +3,7 @@ import {useCallback,useEffect,useState} from 'react'
 import Link from 'next/link'
 import {ArrowDown,ArrowLeft,ArrowUp,ExternalLink,ImagePlus,Power,Trash2,Upload} from 'lucide-react'
 import {getBrowserClient} from '@/lib/supabase/client'
+import {AuthGate} from '@/components/auth-gate'
 const ADMIN_ID='772e842b-57ee-4298-b66a-c7d68ad2a872'
 type Banner={id:string;image_path:string;target_url:string;sort_order:number;is_active:boolean;created_at:string}
 export function BannerAdmin({userId}:{userId:string}){
@@ -87,3 +88,5 @@ export function BannerAdmin({userId}:{userId:string}){
   </section>
  </main>
 }
+
+export function BannerAdminPage(){return <AuthGate>{userId=><BannerAdmin userId={userId}/>}</AuthGate>}
