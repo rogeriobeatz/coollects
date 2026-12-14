@@ -29,9 +29,10 @@ export function CollectionCard({ collection, href, meta, photos=[], showcase=fal
   <div className="collector-collection-art"><CategoryArt category={collection.category} emoji={collection.emoji}/></div>
   {gallery.length>0&&<div className={'collection-teaser-gallery collection-teaser-'+gallery.length}>{gallery.map(photo=><img key={photo.src} src={photo.src} alt={photo.name} loading={hero?'eager':'lazy'} onError={()=>setFailedPhotos(current=>[...current,photo.src])}/>)}</div>}
   <CollectionBadge automatic={automatic}/>
-  {automatic&&<span className="collection-automatic-flag" aria-label="Organizada automaticamente pelo Coollects" title="Organizada automaticamente pelo Coollects"><img src="/brand/coollects.png" alt="Coollects" loading="lazy"/></span>}
+  {automatic&&<span className="collection-automatic-flag" aria-hidden="true">COOLLECTS</span>}
   {!hero&&<span className="collection-card-category">{collection.category}</span>}
   <div className="collector-collection-label">
+   {automatic&&!hero&&<span className="collection-automatic-note"><span aria-hidden="true">✦</span> ORGANIZADA PELO COOLLECTS</span>}
    {hero&&<span className="collection-card-category">{collection.category}</span>}
    {hero?<h1>{collection.name}</h1>:<strong>{collection.name}</strong>}
    {meta && <small>{meta}</small>}
@@ -39,7 +40,7 @@ export function CollectionCard({ collection, href, meta, photos=[], showcase=fal
   {showcase&&!hero&&<span className="collection-open-arrow" aria-hidden="true"><ArrowUpRight size={21}/></span>}
  </>
  const artworkClass='collector-collection-card'+(showcase||hero?' collection-showcase':'')+(hero?' collection-hero':'')+(gallery.length?' has-photos':'')+(automatic?' is-automatic':'')
- return <article className={'collection-card-shell '+(hero?'collection-hero-shell ':'') + className} style={{ '--poster-accent': safeColor(collection.color) } as CSSProperties}>
+ return <article className={'collection-card-shell '+(automatic?'is-automatic-shell ':'')+(hero?'collection-hero-shell ':'') + className} style={{ '--poster-accent': safeColor(collection.color) } as CSSProperties}>
   {href ? <Link href={href} className={artworkClass} aria-label={collection.name}>{content}</Link>
    : <div className={artworkClass}>{content}</div>}
   {hero&&controls&&<div className="collection-hero-controls">{controls}</div>}
