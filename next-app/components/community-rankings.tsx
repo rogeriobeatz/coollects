@@ -44,7 +44,7 @@ export function CommunityRankings(){
   setLoading(true);setError('')
   const db=getBrowserClient()
   if(!db){setError('Não foi possível conectar ao Coollects.');setLoading(false);return}
-  void db.rpc('get_community_rankings',{p_category:category,p_period_type:period,p_limit:50})
+  void Promise.resolve(db.rpc('get_community_rankings',{p_category:category,p_period_type:period,p_limit:50}))
    .then(({data,error})=>{
     if(!active)return
     if(error)throw error
