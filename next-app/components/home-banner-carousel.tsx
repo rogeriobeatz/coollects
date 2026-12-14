@@ -10,7 +10,7 @@ export function HomeBannerCarousel(){
   let alive=true
   void db.from('coollects_banners').select('id,image_path,target_url,sort_order').eq('is_active',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false}).then(({data,error})=>{
    if(alive&&!error)setBanners((data||[]) as Banner[])
-  }).catch(()=>{})
+  },()=>{})
   return()=>{alive=false}
  },[])
  useEffect(()=>{
