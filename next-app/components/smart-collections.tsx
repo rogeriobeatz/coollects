@@ -1,10 +1,10 @@
 'use client'
 import Link from 'next/link'
-import { ArrowUpRight, CarFront, Layers3, Ruler, Sparkles, Tag } from 'lucide-react'
+import { ArrowUpRight, CarFront, Ruler, Sparkles, Tag } from 'lucide-react'
 import type { SmartCollectionItem } from '@/lib/smart-collections'
 import { getSmartCollections, type SmartCollection, type SmartCollectionField } from '@/lib/smart-collections'
 
-const ICONS = { manufacturer: CarFront, brand: Tag, scale: Ruler, series: Layers3 } satisfies Record<SmartCollectionField, typeof CarFront>
+const ICONS = { manufacturer: CarFront, brand: Tag, scale: Ruler } satisfies Record<SmartCollectionField, typeof CarFront>
 
 function SmartCard({ group, index }: { group: SmartCollection; index: number }) {
   const Icon = ICONS[group.field]
@@ -29,7 +29,7 @@ export function SmartCollections({ items, loading = false }: { items: SmartColle
     {loading ? <div className="smart-collections-loading" role="status" aria-label="Analisando seu acervo"><span /><span /></div>
       : groups.length > 0 ? <div className="smart-collection-grid">{groups.map((group, index) => <SmartCard key={group.id} group={group} index={index} />)}</div>
       : <div className="smart-collections-empty"><span className="smart-empty-spark"><Sparkles size={26} aria-hidden="true" /></span>
-        <div><strong>Seu próximo grupo está tomando forma.</strong><p>Quando duas miniaturas compartilharem montadora, fabricante, escala ou série, vamos reuni-las aqui.</p></div>
+        <div><strong>Seu próximo grupo está tomando forma.</strong><p>Quando duas miniaturas compartilharem montadora, fabricante ou escala, vamos reuni-las aqui.</p></div>
       </div>}
   </section>
 }

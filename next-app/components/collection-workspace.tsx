@@ -214,7 +214,7 @@ function Workspace({userId}:{userId:string}){
     :visible.length?<div className="collection-shelf-stack">
       {manualVisible.length>0&&<section className="collection-shelf-section" aria-labelledby="manual-collections-heading">
        <header className="collection-shelf-section-heading"><div><h2 id="manual-collections-heading">Criadas por você</h2><p>Suas escolhas, temas e recortes pessoais.</p></div><span>{manualVisible.length}</span></header>
-       <div className="collection-shelf">{manualVisible.map(entry=><CollectionCard key={entry.id} showcase collection={entry.collection} href={collectionUrlPath(entry.collection.id)} photos={previews[entry.collection.id]||[]} meta={(counts[entry.collection.id]||0)+' '+(counts[entry.collection.id]===1?'item':'itens')+' · '+(entry.collection.is_public?'Pública':'Privada')}/>)}</div>
+       <div className="collection-shelf">{manualVisible.map(entry=>entry.kind==='collection'?<CollectionCard key={entry.id} showcase collection={entry.collection} href={collectionUrlPath(entry.collection.id)} photos={previews[entry.collection.id]||[]} meta={(counts[entry.collection.id]||0)+' '+(counts[entry.collection.id]===1?'item':'itens')+' · '+(entry.collection.is_public?'Pública':'Privada')}/>:null)}</div>
       </section>}
       {automaticVisible.length>0&&<section className="collection-shelf-section" aria-labelledby="automatic-collections-heading">
        <header className="collection-shelf-section-heading"><div><h2 id="automatic-collections-heading">Organizadas pelo Coollects</h2><p>Agrupamentos automáticos por montadora, fabricante e escala.</p></div><span>{automaticVisible.length}</span></header>
