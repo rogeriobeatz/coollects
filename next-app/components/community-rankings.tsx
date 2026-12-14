@@ -2,12 +2,12 @@
 
 import {useEffect,useMemo,useState} from 'react'
 import Link from 'next/link'
-import {Award,CarFront,ChevronRight,Clock3,Layers3,Trophy,Users} from 'lucide-react'
+import {CarFront,ChevronRight,Clock3,Layers3,Trophy,Users} from 'lucide-react'
 import {getBrowserClient} from '@/lib/supabase/client'
 import {CollectorAvatar} from './collector-avatar'
 import {collectionUrlPath,publicUrlPath} from '@/lib/catalog'
 
-type Category='top_collectors'|'most_popular'|'most_active'|'top_collections'|'most_collected_models'
+type Category='top_collectors'|'most_popular'|'top_collections'|'most_collected_models'
 type Period='week'|'month'|'all'
 type RankingRow={
  category:Category;period_type:Period;period_start:string;subject_type:'user'|'collection'|'model';subject_id:string;
@@ -17,7 +17,6 @@ type RankingRow={
 const CATEGORIES:{id:Category;label:string;icon:typeof Trophy;periods:Period[]}[]=[
  {id:'top_collectors',label:'Top colecionadores',icon:Trophy,periods:['week','month','all']},
  {id:'most_popular',label:'Mais populares',icon:Users,periods:['all']},
- {id:'most_active',label:'Mais ativos',icon:Award,periods:['week','month']},
  {id:'top_collections',label:'Coleções populares',icon:Layers3,periods:['all']},
  {id:'most_collected_models',label:'Mais colecionados',icon:CarFront,periods:['all']},
 ]
