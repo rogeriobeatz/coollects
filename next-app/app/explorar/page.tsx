@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import './rankings.css'
+import '../rankings.css'
 import { Screen } from '@/components/screen'
 import { ExploreShowcase } from '@/components/explore-showcase'
 import { CommunityRankings } from '@/components/community-rankings'
