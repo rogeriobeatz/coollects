@@ -129,6 +129,17 @@ export async function POST(request: Request) {
       return fail('OUTCOME_UNKNOWN', 'Não foi possível confirmar o resultado anterior. A foto não será reenviada automaticamente para evitar uma possível cobrança duplicada.', 409)
     }
 
+    // The cache and recoverable responses above do not consume quota.
+    // Provider rejections are charged: a retry is a new paid attempt.
+    const { data: quotaAccepted, error: quotaError } = await db.rpc('consume_scan_quota')
+    if (quotaError) {
+      log('quota_error', { code: quotaError.code ?? null })
+      return fail('QUOTA_CHECK', 'Não foi possível verificar seu limite diário. Tente novamente em instantes.', 503)
+    }
+    if (quotaAccepted !== true) {
+      return fail('DAILY_QUOTA', 'Você atingiu o limite de 10 análises por dia. Tente novamente amanhã.', 429)
+    }
+
     // Atomic reservation: only the request that inserts (or conditionally resets
     // a definitive provider rejection) is allowed to contact Gemini.
     let reserved = false
