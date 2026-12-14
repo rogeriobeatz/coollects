@@ -4,7 +4,6 @@ import Link from 'next/link'
 import {ArrowDown,ArrowLeft,ArrowUp,ExternalLink,ImagePlus,Power,Trash2,Upload} from 'lucide-react'
 import {getBrowserClient} from '@/lib/supabase/client'
 import {AuthGate} from '@/components/auth-gate'
-const ADMIN_ID='772e842b-57ee-4298-b66a-c7d68ad2a872'
 type Banner={id:string;image_path:string;target_url:string;sort_order:number;is_active:boolean;created_at:string}
 export function BannerAdmin({userId}:{userId:string}){
  const [rows,setRows]=useState<Banner[]>([])
@@ -13,6 +12,7 @@ export function BannerAdmin({userId}:{userId:string}){
  const [busy,setBusy]=useState(false)
  const [message,setMessage]=useState('')
  const [loading,setLoading]=useState(true)
+ const [authorized,setAuthorized]=useState<boolean|null>(null)
  const db=getBrowserClient()
  const load=useCallback(async()=>{
   if(!db)return
@@ -22,8 +22,9 @@ export function BannerAdmin({userId}:{userId:string}){
   else setRows((data||[]) as Banner[])
   setLoading(false)
  },[db])
- useEffect(()=>{void load()},[load])
- if(userId!==ADMIN_ID)return <section className="banner-admin"><h1>Acesso restrito</h1><p>Esta área é exclusiva da administração do Coollects.</p><Link href="/">Voltar para Home</Link></section>
+ useEffect(()=>{let alive=true;async function verify(){if(!db){if(alive){setAuthorized(false);setLoading(false)}return}const result=await db.rpc('is_coollects_admin');if(!alive)return;const allowed=!result.error&&result.data===true;setAuthorized(allowed);if(allowed)await load();else setLoading(false)}void verify();return()=>{alive=false}},[db,load])
+ if(authorized===null)return <div className="banner-admin"><p>Verificando permissões…</p></div>
+ if(!authorized)return <section className="banner-admin"><h1>Acesso restrito</h1><p>Esta área é exclusiva da administração do Coollects.</p><Link href="/admin">Voltar ao painel</Link></section>
  async function add(event:React.FormEvent<HTMLFormElement>){
   event.preventDefault();if(!db||!file||busy)return
   if(file.type!=='image/jpeg'){setMessage('Envie uma imagem JPG.');return}
@@ -63,7 +64,7 @@ export function BannerAdmin({userId}:{userId:string}){
  }
  if(loading)return <div className="banner-admin"><p>Carregando banners…</p></div>
  return <main className="banner-admin">
-  <header className="banner-admin-head"><Link href="/" aria-label="Voltar"><ArrowLeft size={18}/></Link><div><span>COOLLECTS / ADMIN</span><h1>Publicidade</h1><p>Adicione JPGs e escolha para onde cada banner leva.</p></div></header>
+  <header className="banner-admin-head"><Link href="/admin" aria-label="Voltar ao painel"><ArrowLeft size={18}/></Link><div><span>COOLLECTS / ADMIN</span><h1>Publicidade</h1><p>Adicione JPGs e escolha para onde cada banner leva.</p></div></header>
   <form className="banner-admin-form" onSubmit={add}>
    <label htmlFor="banner-jpg">Imagem JPG</label><input id="banner-jpg" type="file" accept="image/jpeg,.jpg,.jpeg" required onChange={event=>setFile(event.target.files?.[0]||null)}/>
    <label htmlFor="banner-url">Link de destino</label><input id="banner-url" type="url" inputMode="url" placeholder="https://loja.com.br/produto" value={url} onChange={event=>setUrl(event.target.value)} required/>
