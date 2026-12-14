@@ -49,7 +49,88 @@ drop policy if exists "ranking awards are readable" on public.community_ranking_
 create policy "ranking awards are readable"
   on public.community_ranking_awards for select to anon, authenticated using (true);
 
-create or replace function private.refresh_community_rankings()
+-- Compact counters make all-time rankings O(users), not full scans of item/social tables.
+create table if not exists private.community_user_metrics (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  public_miniatures_count bigint not null default 0 check (public_miniatures_count >= 0),
+  follower_count bigint not null default 0 check (follower_count >= 0),
+  updated_at timestamptz not null default now()
+);
+revoke all on private.community_user_metrics from public, anon, authenticated;
+
+create index if not exists items_public_miniatures_created_owner
+  on public.items(created_at, owner_id) where is_public and category='Miniaturas';
+
+insert into private.community_user_metrics(user_id,public_miniatures_count,follower_count)
+select p.id,
+  coalesce(i.item_count,0),
+  coalesce(f.follower_count,0)
+from public.profiles p
+left join (
+  select owner_id,count(*)::bigint item_count
+  from public.items where is_public and category='Miniaturas' group by owner_id
+) i on i.owner_id=p.id
+left join (
+  select followed_id,count(*)::bigint follower_count
+  from public.user_follows group by followed_id
+) f on f.followed_id=p.id
+where coalesce(i.item_count,0)>0 or coalesce(f.follower_count,0)>0
+on conflict(user_id) do update set
+  public_miniatures_count=excluded.public_miniatures_count,
+  follower_count=excluded.follower_count,
+  updated_at=now();
+
+create or replace function private.track_public_miniature_metrics()
+returns trigger language plpgsql security definer set search_path=''
+as $
+begin
+  if tg_op in ('UPDATE','DELETE') and old.is_public and old.category='Miniaturas' then
+    update private.community_user_metrics
+      set public_miniatures_count=greatest(public_miniatures_count-1,0),updated_at=pg_catalog.now()
+      where user_id=old.owner_id;
+  end if;
+  if tg_op in ('INSERT','UPDATE') and new.is_public and new.category='Miniaturas' then
+    insert into private.community_user_metrics(user_id,public_miniatures_count)
+      values(new.owner_id,1)
+    on conflict(user_id) do update set
+      public_miniatures_count=private.community_user_metrics.public_miniatures_count+1,
+      updated_at=pg_catalog.now();
+  end if;
+  if tg_op='DELETE' then return old; end if;
+  return new;
+end;
+$;
+revoke all on function private.track_public_miniature_metrics() from public,anon,authenticated;
+drop trigger if exists items_track_public_miniature_metrics on public.items;
+create trigger items_track_public_miniature_metrics
+  after insert or update of owner_id,is_public,category or delete on public.items
+  for each row execute function private.track_public_miniature_metrics();
+
+create or replace function private.track_follower_metrics()
+returns trigger language plpgsql security definer set search_path=''
+as $
+begin
+  if tg_op='DELETE' then
+    update private.community_user_metrics
+      set follower_count=greatest(follower_count-1,0),updated_at=pg_catalog.now()
+      where user_id=old.followed_id;
+    return old;
+  end if;
+  insert into private.community_user_metrics(user_id,follower_count)
+    values(new.followed_id,1)
+  on conflict(user_id) do update set
+    follower_count=private.community_user_metrics.follower_count+1,
+    updated_at=pg_catalog.now();
+  return new;
+end;
+$;
+revoke all on function private.track_follower_metrics() from public,anon,authenticated;
+drop trigger if exists user_follows_track_ranking_metrics on public.user_follows;
+create trigger user_follows_track_ranking_metrics
+  after insert or delete on public.user_follows
+  for each row execute function private.track_follower_metrics();
+
+create or replace function private.refresh_community_rankings(p_refresh_models boolean default false)
 returns void
 language plpgsql
 security definer
@@ -81,7 +162,7 @@ begin
   delete from public.community_ranking_entries
   where (period_type='week' and period_start=week_start)
      or (period_type='month' and period_start=month_start)
-     or period_type='all';
+     or (period_type='all' and (category<>'most_collected_models' or p_refresh_models));
 
   -- Top collectors: valid public miniatures added in each period.
   insert into public.community_ranking_entries(category,period_type,period_start,subject_type,subject_id,score,position,metadata,calculated_at)
@@ -105,10 +186,8 @@ begin
   -- All-time largest public collections of miniatures.
   insert into public.community_ranking_entries(category,period_type,period_start,subject_type,subject_id,score,position,metadata,calculated_at)
   with counts as (
-    select i.owner_id,count(*)::numeric score
-    from public.items i
-    where i.is_public and i.category='Miniaturas'
-    group by i.owner_id
+    select m.user_id owner_id,m.public_miniatures_count::numeric score
+    from private.community_user_metrics m where m.public_miniatures_count>0
   ), ranked as (
     select c.*,row_number() over(order by c.score desc,c.owner_id) position from counts c
   )
@@ -119,8 +198,8 @@ begin
   -- Most popular collectors: current follower count, not a temporary sum of events.
   insert into public.community_ranking_entries(category,period_type,period_start,subject_type,subject_id,score,position,metadata,calculated_at)
   with counts as (
-    select f.followed_id,count(*)::numeric score
-    from public.user_follows f group by f.followed_id
+    select m.user_id followed_id,m.follower_count::numeric score
+    from private.community_user_metrics m where m.follower_count>0
   ), ranked as (
     select c.*,row_number() over(order by c.score desc,c.followed_id) position from counts c
   )
@@ -143,6 +222,7 @@ begin
     jsonb_build_object('owner_id',owner_id,'metric','likes'),pg_catalog.now()
   from ranked where position<=100;
 
+  if p_refresh_models then
   -- Models most frequently present in distinct public garages.
   -- Normalization is intentionally conservative: trim/collapse whitespace and lowercase.
   insert into public.community_ranking_entries(category,period_type,period_start,subject_type,subject_id,score,position,metadata,calculated_at)
@@ -162,10 +242,11 @@ begin
     (pg_catalog.substr(pg_catalog.md5(brand_key||':'||name_key),1,8)||'-'||pg_catalog.substr(pg_catalog.md5(brand_key||':'||name_key),9,4)||'-'||pg_catalog.substr(pg_catalog.md5(brand_key||':'||name_key),13,4)||'-'||pg_catalog.substr(pg_catalog.md5(brand_key||':'||name_key),17,4)||'-'||pg_catalog.substr(pg_catalog.md5(brand_key||':'||name_key),21,12))::uuid,
     score,position,jsonb_build_object('brand',brand,'name',name,'distinct_collectors',score),pg_catalog.now()
   from ranked where position<=100;
+  end if;
 end;
-$$;
+$;
 
-revoke all on function private.refresh_community_rankings() from public, anon, authenticated;
+revoke all on function private.refresh_community_rankings(boolean) from public, anon, authenticated;
 
 create or replace function public.get_community_rankings(
   p_category text default 'top_collectors',
@@ -204,11 +285,18 @@ begin
   if existing_job is not null then perform cron.unschedule(existing_job); end if;
   perform cron.schedule(
     'coollects-refresh-rankings',
-    '*/15 * * * *',
-    'select private.refresh_community_rankings();'
+    '0 * * * *',
+    'select private.refresh_community_rankings(false);'
+  );
+  select jobid into existing_job from cron.job where jobname='coollects-refresh-model-rankings';
+  if existing_job is not null then perform cron.unschedule(existing_job); end if;
+  perform cron.schedule(
+    'coollects-refresh-model-rankings',
+    '0 4 * * *',
+    'select private.refresh_community_rankings(true);'
   );
 end;
 $$;
 
-select private.refresh_community_rankings();
+select private.refresh_community_rankings(true);
 notify pgrst,'reload schema';
