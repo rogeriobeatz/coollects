@@ -29,7 +29,6 @@ export function CollectionCard({ collection, href, meta, photos=[], showcase=fal
   <div className="collector-collection-art"><CategoryArt category={collection.category} emoji={collection.emoji}/></div>
   {gallery.length>0&&<div className={'collection-teaser-gallery collection-teaser-'+gallery.length}>{gallery.map(photo=><img key={photo.src} src={photo.src} alt={photo.name} loading={hero?'eager':'lazy'} onError={()=>setFailedPhotos(current=>[...current,photo.src])}/>)}</div>}
   <CollectionBadge automatic={automatic}/>
-  {automatic&&<span className="collection-automatic-flag" aria-hidden="true">COOLLECTS</span>}
   {!hero&&<span className="collection-card-category">{collection.category}</span>}
   <div className="collector-collection-label">
    {automatic&&!hero&&<span className="collection-automatic-note"><span aria-hidden="true">✦</span> ORGANIZADA PELO COOLLECTS</span>}
