@@ -1,5 +1,5 @@
 -- Coollects community ranking engine.
--- Rankings are snapshots refreshed every 15 minutes; awards are archived only
+-- Rankings are snapshots refreshed hourly; awards are archived only
 -- after a weekly/monthly period closes. All timestamps use Sao Paulo calendar time.
 
 create table if not exists public.community_ranking_entries (
@@ -82,7 +82,7 @@ on conflict(user_id) do update set
 
 create or replace function private.track_public_miniature_metrics()
 returns trigger language plpgsql security definer set search_path=''
-as $
+as $$
 begin
   if tg_op in ('UPDATE','DELETE') and old.is_public and old.category='Miniaturas' then
     update private.community_user_metrics
@@ -99,7 +99,7 @@ begin
   if tg_op='DELETE' then return old; end if;
   return new;
 end;
-$;
+$$;
 revoke all on function private.track_public_miniature_metrics() from public,anon,authenticated;
 drop trigger if exists items_track_public_miniature_metrics on public.items;
 create trigger items_track_public_miniature_metrics
@@ -108,7 +108,7 @@ create trigger items_track_public_miniature_metrics
 
 create or replace function private.track_follower_metrics()
 returns trigger language plpgsql security definer set search_path=''
-as $
+as $$
 begin
   if tg_op='DELETE' then
     update private.community_user_metrics
@@ -123,7 +123,7 @@ begin
     updated_at=pg_catalog.now();
   return new;
 end;
-$;
+$$;
 revoke all on function private.track_follower_metrics() from public,anon,authenticated;
 drop trigger if exists user_follows_track_ranking_metrics on public.user_follows;
 create trigger user_follows_track_ranking_metrics
@@ -244,7 +244,7 @@ begin
   from ranked where position<=100;
   end if;
 end;
-$;
+$$;
 
 revoke all on function private.refresh_community_rankings(boolean) from public, anon, authenticated;
 
