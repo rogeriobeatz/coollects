@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest'
 import {analysisProgress,ANALYSIS_EXPECTED_MS} from '../components/analysis-progress'
-import {prompt,parseKieSuggestion} from '../lib/kie-parser'
+import {prompt,parseRecognitionSuggestion} from '../lib/recognition-parser'
 describe('Barra de análise da IA',()=>{
  it('avança ao longo dos ~20 s esperados sem chegar a 100%',()=>{
   expect(analysisProgress(0,false)).toBe(0)
@@ -17,7 +17,7 @@ describe('Barra de análise da IA',()=>{
 describe('Prompt de reconhecimento',()=>{
  it('traz o modelo JSON com todas as chaves aceitas pelo parser',()=>{
   const template=prompt.split('\n').find(line=>line.startsWith('{'))!
-  const parsed=parseKieSuggestion(template)
+  const parsed=parseRecognitionSuggestion(template)
   expect(parsed.confidence).toBe('low')
   expect(Object.keys(parsed.details)).toEqual(['manufacturer','series','seriesNumber','collectionNumber','year','scale','color','condition'])
  })

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { MAX_PHOTO_BYTES } from '@/lib/photo-limits'
-import { parseKieSuggestion, prompt } from '@/lib/kie-parser'
+import { parseRecognitionSuggestion, prompt } from '@/lib/recognition-parser'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 
 export const runtime = 'nodejs'
@@ -93,7 +93,7 @@ export async function POST(request: Request) {
     if (cached?.suggestion) return response(cached.suggestion, trace, true)
     if (cached?.raw_response) {
       try {
-        const suggestion = parseKieSuggestion(cached.raw_response)
+        const suggestion = parseRecognitionSuggestion(cached.raw_response)
         const { error } = await db.from('recognition_cache').update({
           suggestion, status: 'completed', error_stage: null, error_message: null, updated_at: new Date().toISOString()
         }).eq('owner_id', user.id).eq('image_sha256', imageHash)
@@ -226,7 +226,7 @@ export async function POST(request: Request) {
 
     let suggestion: unknown
     try {
-      suggestion = parseKieSuggestion(rawResponse)
+      suggestion = parseRecognitionSuggestion(rawResponse)
     } catch (error) {
       const issues = error && typeof error === 'object' && 'issues' in error && Array.isArray((error as {issues?: unknown}).issues)
         ? (error as {issues: {code?: string; path?: (string | number)[]; message?: string}[]}).issues.map(issue => ({ code: issue.code, path: issue.path, message: issue.message }))

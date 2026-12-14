@@ -26,11 +26,11 @@ export const prompt=[
  '- confidence: high se o nome foi lido na embalagem; medium se reconhecido pelo visual; low se incerto.',
  '- Nunca invente: sem evidência na foto, use "" (ou null em year). Não deduza ano, edição ou raridade por conhecimento geral.'
 ].join('\n')
-export function parseKieSuggestion(text:string){
+export function parseRecognitionSuggestion(text:string){
  const cleaned=text.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'')
  let candidate:unknown
  try{candidate=JSON.parse(cleaned)}catch{candidate=undefined}
- if(typeof candidate==='string')return parseKieSuggestion(candidate)
+ if(typeof candidate==='string')return parseRecognitionSuggestion(candidate)
  if(candidate&&typeof candidate==='object'&&!Array.isArray(candidate))return schema.parse(candidate)
  const start=cleaned.indexOf('{'),end=cleaned.lastIndexOf('}')
  if(start<0||end<=start)throw new Error('invalid-json')
