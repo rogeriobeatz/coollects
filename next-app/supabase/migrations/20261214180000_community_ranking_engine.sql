@@ -255,7 +255,7 @@ create or replace function public.get_community_rankings(
 )
 returns table(
   category text,period_type text,period_start date,subject_type text,subject_id uuid,
-  score numeric,position integer,metadata jsonb,calculated_at timestamptz,
+  score numeric,"position" integer,metadata jsonb,calculated_at timestamptz,
   username text,display_name text,avatar_path text,collection_name text
 )
 language sql
