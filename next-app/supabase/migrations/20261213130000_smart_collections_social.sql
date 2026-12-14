@@ -9,13 +9,15 @@ alter table public.collections
 
 alter table public.collections
   drop constraint if exists collections_smart_metadata_check;
+delete from public.collections where is_automatic and smart_field = 'series';
+
 alter table public.collections
   add constraint collections_smart_metadata_check check (
     (not is_automatic and smart_key is null and smart_field is null and smart_value is null)
     or
     (is_automatic and smart_key is not null and char_length(smart_key) <= 180
       and smart_field is not null
-      and smart_field in ('manufacturer','brand','scale','series')
+      and smart_field in ('manufacturer','brand','scale')
       and smart_value is not null and char_length(smart_value) between 1 and 70)
   );
 
@@ -107,7 +109,7 @@ as $$
     select lower(regexp_replace(normalize(btrim(coalesce(p_raw, '')), NFKC), '[[:space:]]+', ' ', 'g')) as value
   )
   select case
-    when p_field not in ('manufacturer','brand','scale','series')
+    when p_field not in ('manufacturer','brand','scale')
       or value in ('', '-', '—', 'n/a', 'na', 'não informado', 'desconhecido', 'unknown')
     then null
     when p_field = 'brand' and value in ('hot wheels','hotwheels','hotweels','hot weels')
@@ -141,8 +143,7 @@ begin
       cross join lateral (values
         ('manufacturer'::text, i.details ->> 'manufacturer'),
         ('brand'::text, i.brand),
-        ('scale'::text, i.details ->> 'scale'),
-        ('series'::text, i.details ->> 'series')
+        ('scale'::text, i.details ->> 'scale')
       ) v(field, raw_value)
       where i.owner_id = p_owner_id and i.category = 'Miniaturas' and char_length(btrim(coalesce(v.raw_value,''))) between 1 and 70
     ),
@@ -190,7 +191,6 @@ begin
       case
         when group_row.field = 'brand' then '🏷️'
         when group_row.field = 'scale' then '📐'
-        when group_row.field = 'series' then '🏁'
         when lower(group_row.display_value) like '%ferrari%' then '🏎️'
         when lower(group_row.display_value) like '%porsche%' then '🏁'
         when lower(group_row.display_value) like '%lamborghini%' then '🏎️'
@@ -231,8 +231,7 @@ begin
     cross join lateral (values
       ('manufacturer'::text, i.details ->> 'manufacturer'),
       ('brand'::text, i.brand),
-      ('scale'::text, i.details ->> 'scale'),
-      ('series'::text, i.details ->> 'series')
+      ('scale'::text, i.details ->> 'scale')
     ) v(field, raw_value)
     where i.owner_id = p_owner_id and i.category = 'Miniaturas' and char_length(btrim(coalesce(v.raw_value,''))) between 1 and 70
   ),

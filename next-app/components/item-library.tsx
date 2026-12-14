@@ -223,7 +223,7 @@ function Library({userId}:{userId:string}){
  return <section className="item-library">{returnCollection&&<Link className="text-link" href={"/colecao/"+encodeURIComponent(returnCollection)}>← Voltar à coleção</Link>}
  <div className="items-heading">
   <h1>Meus itens <span>· {loading||loadError?'—':items.length}</span></h1>
-  <Link href="/series" className="items-series-entry" aria-label="Abrir Séries" title="Séries"><Layers3 size={18}/></Link>
+  <Link href="/series" className="items-series-entry" aria-label="Explorar séries"><Layers3 size={17}/><span>Séries</span></Link>
  </div>
  {smartGroupId&&<div className="smart-filter-notice" role="status"><span aria-hidden="true">✦</span><strong>{loading?'Carregando grupo...':smartGroup?smartGroup.fieldLabel+' · '+smartGroup.value:'Este grupo não está mais disponível'}</strong><Link href="/itens">Ver todo o acervo</Link></div>}
 

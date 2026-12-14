@@ -19,10 +19,10 @@ begin
   execute 'set local role authenticated';
 
   insert into public.items(owner_id,name,category,brand,details)
-    values(owner_user,'Porsche 911','Miniaturas','Hot Wheels','{"manufacturer":"Porsche","scale":"1:64","color":"Vermelho"}')
+    values(owner_user,'Porsche 911','Miniaturas','Hot Wheels','{"manufacturer":"Porsche","scale":"1:64","series":"Boulevard","color":"Vermelho"}')
     returning id into car_one;
   insert into public.items(owner_id,name,category,brand,details)
-    values(owner_user,'Porsche 911 GT3','Miniaturas','Hot wheels','{"manufacturer":"Porsche","scale":"1:64","color":"Preto"}')
+    values(owner_user,'Porsche 911 GT3','Miniaturas','Hot wheels','{"manufacturer":"Porsche","scale":"1:64","series":"Boulevard","color":"Preto"}')
     returning id into car_two;
 
   select id into auto_id from public.collections
@@ -32,6 +32,8 @@ begin
     then raise exception 'Automatic collection memberships were not synced'; end if;
   if not (select is_public from public.collections where id=auto_id)
     then raise exception 'Automatic collections are not public by default'; end if;
+  if exists(select 1 from public.collections where owner_id=owner_user and is_automatic and smart_key='series:boulevard')
+    then raise exception 'Series must not generate automatic collections'; end if;
 
   insert into public.items(owner_id,name,category,brand,details,is_public)
     values(owner_user,'Private Porsche','Miniaturas','Hot Wheels','{"manufacturer":"Porsche","scale":"1:64"}',false)

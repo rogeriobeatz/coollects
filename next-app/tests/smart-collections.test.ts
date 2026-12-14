@@ -5,7 +5,7 @@ function item(id: string, overrides: Partial<ItemRow> = {}): ItemRow {
   return { id, owner_id: 'owner-a', name: 'Miniatura ' + id, brand: 'Hot Wheels', category: 'Miniaturas', notes: '', photo_path: null, details: {}, created_at: '2026-12-01T00:00:00.000Z', ...overrides }
 }
 describe('Coleções inteligentes', () => {
-  it('agrupa montadora, fabricante, escala e série', () => {
+  it('agrupa montadora, fabricante e escala, mantendo série fora das coleções automáticas', () => {
     const groups = getSmartCollections([
       item('1', { details: { manufacturer: 'Porsche', scale: '1:64', series: 'Car Culture' } }),
       item('2', { details: { manufacturer: 'Porsche', scale: '1:64', series: 'Car Culture' } }),
@@ -16,7 +16,7 @@ describe('Coleções inteligentes', () => {
     expect(groups.map(group => group.id)).toContain('brand:hot wheels')
     expect(groups.map(group => group.id)).toContain('brand:maisto')
     expect(groups.map(group => group.id)).toContain('scale:1:64')
-    expect(groups.map(group => group.id)).toContain('series:car culture')
+    expect(groups.map(group => group.id)).not.toContain('series:car culture')
     expect(groups.find(group => group.id === 'manufacturer:porsche')?.count).toBe(2)
   })
   it('exige dois itens distintos', () => expect(getSmartCollections([item('1', { details: { manufacturer: 'Nissan' } }), item('1', { details: { manufacturer: 'Nissan' } })])).toEqual([]))

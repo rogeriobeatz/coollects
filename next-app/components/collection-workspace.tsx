@@ -19,7 +19,7 @@ import {readAll,readChunks} from '@/lib/pagination'
 import {useUnsavedChanges} from './use-unsaved-changes'
 import {getSmartCollections,type SmartCollection} from '@/lib/smart-collections'
 type SmartItem=Pick<ItemRow,'id'|'name'|'brand'|'category'|'details'|'photo_path'|'created_at'>
-const SMART_EMOJI:Record<SmartCollection['field'],string>={manufacturer:'🚗',brand:'🏷️',scale:'📐',series:'🏁'}
+const SMART_EMOJI:Record<SmartCollection['field'],string>={manufacturer:'🚗',brand:'🏷️',scale:'📐'}
 const SMART_COLORS:Record<string,string>={
  vermelho:'#E94B4B',red:'#E94B4B',laranja:'#F07832',orange:'#F07832',
  amarelo:'#E9C94A',yellow:'#E9C94A',verde:'#4D9A68',green:'#4D9A68',
@@ -192,6 +192,8 @@ function Workspace({userId}:{userId:string}){
   }))
  ].sort((a,b)=>b.sortAt-a.sortAt||a.id.localeCompare(b.id))
  const visible=entries.filter(entry=>filter==='Todas'||(entry.kind==='collection'?entry.collection.category:'Miniaturas')===filter)
+ const manualVisible=visible.filter(entry=>entry.kind==='collection'&&!entry.collection.is_automatic)
+ const automaticVisible=visible.filter(entry=>entry.kind==='smart'||(entry.kind==='collection'&&entry.collection.is_automatic))
  const filters=['Todas',...Array.from(new Set(entries.map(entry=>entry.kind==='collection'?entry.collection.category:'Miniaturas')))]
  return <section className="collection-workspace">
   <div className="collection-shelf-toolbar"><div><p className="kicker">SUA ESTANTE</p><strong>{busy?'—':entries.length} {entries.length===1?'coleção':'coleções'}</strong></div><button type="button" className="pill-btn" onClick={()=>start()} aria-label="Criar coleção"><Plus size={18}/> Nova coleção</button></div>
@@ -209,9 +211,18 @@ function Workspace({userId}:{userId:string}){
    {entries.length>1&&<div className="collection-shelf-filters"><div className="chip-rail" role="group" aria-label="Categorias de coleções">{filters.map(category=><button type="button" className={'chip '+(filter===category?'chip-active':'')} aria-pressed={filter===category} onClick={()=>setFilter(category)} key={category}>{category}</button>)}</div></div>}
    {loadError?<div className="scan-notice" role="alert">{loadError} <button type="button" onClick={()=>{setBusy(true);void refresh()}}>Tentar novamente</button></div>
     :busy?<div className="collection-shelf-loading" role="status">Preparando suas coleções…</div>
-    :visible.length?<div className="collection-shelf">{visible.map(entry=>entry.kind==='collection'
-      ? <CollectionCard key={entry.id} showcase automatic={Boolean(entry.collection.is_automatic)} collection={entry.collection} href={collectionUrlPath(entry.collection.id)} photos={previews[entry.collection.id]||[]} meta={(counts[entry.collection.id]||0)+' '+(counts[entry.collection.id]===1?'item':'itens')+' · '+(entry.collection.is_public?'Pública':'Privada')}/>
-      : <CollectionCard key={'smart:'+entry.id} showcase automatic collection={{name:entry.group.value,category:'Miniaturas',emoji:SMART_EMOJI[entry.group.field],color:smartCollectionColor(entry.group,smartItems)}} href={'/itens?grupo='+encodeURIComponent(entry.group.id)} photos={smartPreviews[entry.group.id]||[]} meta={entry.group.count+' '+(entry.group.count===1?'item':'itens')+' · '+entry.group.fieldLabel}/>)}</div>
+    :visible.length?<div className="collection-shelf-stack">
+      {manualVisible.length>0&&<section className="collection-shelf-section" aria-labelledby="manual-collections-heading">
+       <header className="collection-shelf-section-heading"><div><h2 id="manual-collections-heading">Criadas por você</h2><p>Suas escolhas, temas e recortes pessoais.</p></div><span>{manualVisible.length}</span></header>
+       <div className="collection-shelf">{manualVisible.map(entry=><CollectionCard key={entry.id} showcase collection={entry.collection} href={collectionUrlPath(entry.collection.id)} photos={previews[entry.collection.id]||[]} meta={(counts[entry.collection.id]||0)+' '+(counts[entry.collection.id]===1?'item':'itens')+' · '+(entry.collection.is_public?'Pública':'Privada')}/>)}</div>
+      </section>}
+      {automaticVisible.length>0&&<section className="collection-shelf-section" aria-labelledby="automatic-collections-heading">
+       <header className="collection-shelf-section-heading"><div><h2 id="automatic-collections-heading">Organizadas pelo Coollects</h2><p>Agrupamentos automáticos por montadora, fabricante e escala.</p></div><span>{automaticVisible.length}</span></header>
+       <div className="collection-shelf">{automaticVisible.map(entry=>entry.kind==='collection'
+        ? <CollectionCard key={entry.id} showcase automatic collection={entry.collection} href={collectionUrlPath(entry.collection.id)} photos={previews[entry.collection.id]||[]} meta={(counts[entry.collection.id]||0)+' '+(counts[entry.collection.id]===1?'item':'itens')+' · '+(entry.collection.is_public?'Pública':'Privada')}/>
+        : <CollectionCard key={'smart:'+entry.id} showcase automatic collection={{name:entry.group.value,category:'Miniaturas',emoji:SMART_EMOJI[entry.group.field],color:smartCollectionColor(entry.group,smartItems)}} href={'/itens?grupo='+encodeURIComponent(entry.group.id)} photos={smartPreviews[entry.group.id]||[]} meta={entry.group.count+' '+(entry.group.count===1?'item':'itens')+' · '+entry.group.fieldLabel}/>)}</div>
+      </section>}
+     </div>
     :<div className="empty-collection-panel collection-shelf-empty"><EmptyIllustration kind={entries.length?'search':'shelf'}/><h2>{entries.length?'Outro universo espera por você.':'Dê um lugar às suas paixões.'}</h2><p>{entries.length?'Experimente outra categoria para encontrar suas coleções.':'Crie sua primeira coleção. Suas peças e histórias ganham uma estante só sua.'}</p>{entries.length?<button type="button" className="pill-btn" onClick={()=>setFilter('Todas')}>Ver todas</button>:<button type="button" className="pill-btn" onClick={()=>start()}><FolderPlus size={18}/> Criar coleção</button>}</div>}
 
   </>}

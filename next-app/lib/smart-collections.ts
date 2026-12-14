@@ -1,7 +1,7 @@
 import type { ItemRow } from './catalog'
 
 export type SmartCollectionItem = Pick<ItemRow, 'id' | 'name' | 'brand' | 'category' | 'details'>
-export type SmartCollectionField = 'manufacturer' | 'brand' | 'scale' | 'series'
+export type SmartCollectionField = 'manufacturer' | 'brand' | 'scale'
 export type SmartCollection = {
   id: string; field: SmartCollectionField; fieldLabel: string; value: string
   normalizedValue: string; count: number; itemIds: string[]; itemNames: string[]
@@ -10,7 +10,6 @@ const CONFIG: Record<SmartCollectionField, { label: string; order: number }> = {
   manufacturer: { label: 'Montadora', order: 0 },
   brand: { label: 'Fabricante da miniatura', order: 1 },
   scale: { label: 'Escala', order: 2 },
-  series: { label: 'Série', order: 3 },
 }
 const BRAND_ALIASES: Record<string, string> = {
   'hot wheels': 'Hot Wheels', hotwheels: 'Hot Wheels', hotweels: 'Hot Wheels', 'hot weels': 'Hot Wheels',
