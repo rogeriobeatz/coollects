@@ -2,14 +2,14 @@
 import Link from 'next/link'
 import {createPortal} from 'react-dom'
 import {useEffect,useState} from 'react'
-import { House, Plus, Layers3, Package, UserRound } from 'lucide-react'
-export type NavigationTab = 'inicio'|'itens'|'cadastrar'|'colecoes'|'perfil'
+import { House, Plus, Layers3, Package, Compass } from 'lucide-react'
+export type NavigationTab = 'inicio'|'itens'|'cadastrar'|'colecoes'|'explorar'
 const tabs = [
  {id:'inicio',label:'Home',url:'/',Icon:House},
  {id:'itens',label:'Itens',url:'/itens',Icon:Package},
  {id:'cadastrar',label:'Adicionar',url:'/cadastrar',Icon:Plus},
  {id:'colecoes',label:'Coleções',url:'/colecoes',Icon:Layers3},
- {id:'perfil',label:'Perfil',url:'/perfil',Icon:UserRound},
+ {id:'explorar',label:'Explorar',url:'/explorar',Icon:Compass},
 ] as const
 export function MobileNav({active}:{active?:NavigationTab}){
  const [mounted,setMounted]=useState(false)
