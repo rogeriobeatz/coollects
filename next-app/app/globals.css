@@ -817,3 +817,39 @@ input,textarea,select{font-size:16px}
 .profile-recognition-badge small{font-size:9px;color:#8a7a91}
 @media(max-width:360px){.community-spotlight{padding:14px 11px}.community-spotlight-heading h2{font-size:20px}.community-spotlight-secondary{gap:6px}.community-mini-highlight{padding:8px 6px;gap:6px}.community-mini-highlight strong{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.community-spotlight *{scroll-behavior:auto!important;transition:none!important}}
+
+/* Simple image-only partner carousel */
+.home-ad-carousel{margin:0 0 18px;min-width:0}
+.home-ad-slide{position:relative;display:block;overflow:hidden;width:100%;aspect-ratio:16/6;border-radius:19px;background:#f1edf5;border:1px solid #e8e1ee}
+.home-ad-slide img{display:block;width:100%;height:100%;object-fit:cover}
+.home-ad-label{position:absolute;right:9px;bottom:8px;padding:4px 7px;border-radius:6px;background:#20162db8;color:#fff;font-size:9px;font-weight:800;letter-spacing:.04em}
+.home-ad-dots{display:flex;justify-content:center;align-items:center;gap:6px;padding-top:8px}
+.home-ad-dots button{width:6px;height:6px;min-width:6px;padding:0;border:0;border-radius:50%;background:#cfc7d8}
+.home-ad-dots button.is-active{width:17px;border-radius:9px;background:#6125bf}
+.banner-admin{width:min(100% - 32px,680px);margin:0 auto;padding:24px 0 110px;color:var(--text,#21172d)}
+.banner-admin-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:24px}
+.banner-admin-head>a{display:grid;place-items:center;width:42px;height:42px;border:1px solid #e8e1ee;border-radius:13px;color:inherit}
+.banner-admin-head span{font-size:10px;font-weight:900;letter-spacing:.14em;color:#8a64bd}
+.banner-admin-head h1{margin:3px 0;font-size:29px;letter-spacing:-.05em}
+.banner-admin-head p{margin:0;color:#82778d;font-size:13px}
+.banner-admin-form{display:grid;gap:10px;padding:18px;border:1px solid #e8e1ee;border-radius:18px;background:#fff}
+.banner-admin-form label{font-size:12px;font-weight:800}
+.banner-admin-form input{width:100%;min-width:0;padding:12px;border:1px solid #ded5e7;border-radius:11px;background:#fff;color:#251b31;font:inherit;font-size:14px}
+.banner-admin-form button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin-top:5px;border:0;border-radius:12px;background:#6125bf;color:white;font-weight:850}
+.banner-admin-form button:disabled{opacity:.55}
+.banner-admin-form small{color:#82778d;font-size:11px}
+.banner-admin-message{padding:10px 12px;border-radius:10px;background:#f1eaff;color:#54269a;font-size:12px}
+.banner-admin-list{margin-top:24px}
+.banner-admin-list h2{display:flex;align-items:center;gap:8px;font-size:17px}
+.banner-admin-list h2 span{display:grid;place-items:center;min-width:23px;height:23px;padding:0 6px;border-radius:99px;background:#f1eaff;color:#6125bf;font-size:11px}
+.banner-admin-empty{display:flex;align-items:center;gap:10px;padding:22px;border:1px dashed #d8cde3;border-radius:14px;color:#82778d;font-size:13px}
+.banner-admin-row{display:grid;grid-template-columns:104px minmax(0,1fr) auto;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #eee8f3}
+.banner-admin-row>img{width:104px;aspect-ratio:16/6;object-fit:cover;border-radius:8px;background:#eee}
+.banner-admin-row-info{display:grid;gap:4px;min-width:0}
+.banner-admin-row-info strong{font-size:12px}
+.banner-admin-row-info a{display:flex;align-items:center;gap:4px;overflow:hidden;color:#7650a2;font-size:10px;text-decoration:none;white-space:nowrap;text-overflow:ellipsis}
+.banner-admin-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px}
+.banner-admin-actions button{display:grid;place-items:center;width:29px;height:29px;border:1px solid #e8e1ee;border-radius:8px;background:#fff;color:#59446d}
+.banner-admin-actions button:disabled{opacity:.3}
+@media(max-width:420px){.banner-admin-row{grid-template-columns:84px minmax(0,1fr)}.banner-admin-row>img{width:84px}.banner-admin-actions{grid-column:1/-1;justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){.home-ad-carousel *{scroll-behavior:auto!important}}
