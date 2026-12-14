@@ -18,7 +18,7 @@ function AccountHubContent({userId}:{userId:string}){
  useEffect(()=>{
   const db=getBrowserClient();if(!db){setError(true);return}
   let active=true;setError(false)
-  void db.from('profiles').select('id,username,display_name').eq('id',userId).maybeSingle()
+  void Promise.resolve(db.from('profiles').select('id,username,display_name').eq('id',userId).maybeSingle())
    .then(({data,error})=>{if(!active)return;if(error||!data){setError(true);return}setProfile(data as ProfileIdentity)})
    .catch(()=>{if(active)setError(true)})
   return()=>{active=false}
