@@ -80,6 +80,32 @@ export function LikeButton({itemId,itemName,ownerId,social,size='card'}:{
  return <button type="button" className={className} aria-pressed={state.liked} aria-label={'Curtir '+itemName+' · '+summary} disabled={loading} onClick={()=>void toggle()} onAnimationEnd={()=>setPop(false)}>{heart}{count}</button>
 }
 
+
+/** Like control for public collections; collection likes are separate from item likes. */
+export function CollectionLikeButton({collectionId,collectionName,ownerId,initialLikes,initialLiked}:{collectionId:string;collectionName:string;ownerId:string;initialLikes:number;initialLiked:boolean}){
+ const {user,loading}=useAccount()
+ const path=usePathname()
+ const [liked,setLikedState]=useState(initialLiked),[likes,setLikes]=useState(initialLikes)
+ const busy=useRef(false)
+ useEffect(()=>{setLikedState(initialLiked);setLikes(initialLikes)},[collectionId,initialLikes,initialLiked])
+ if(user?.id===ownerId)return <span className="collection-like-button" aria-label={countLabel(likes,'curtida','curtidas')}><Heart size={16} aria-hidden="true"/>{formatCount(likes)}</span>
+ if(!loading&&!user)return <Link className="collection-like-button" href={signInHref(path)} aria-label={'Entre para curtir '+collectionName}><Heart size={16}/>{formatCount(likes)}</Link>
+ async function toggle(){
+  const db=getBrowserClient();if(!user||!db||busy.current)return
+  busy.current=true
+  const next=!liked;setLikedState(next);setLikes(value=>Math.max(0,value+(next?1:-1)))
+  try{
+   const query=db.from('collection_likes')
+   const result=next?await query.insert({user_id:user.id,collection_id:collectionId}):await query.delete().eq('user_id',user.id).eq('collection_id',collectionId)
+   if(result.error)throw result.error
+  }catch{
+   setLikedState(!next);setLikes(value=>Math.max(0,value+(next?-1:1)))
+   emitSocial({type:'error',message:'Não foi possível atualizar a curtida da coleção. Tente novamente.'})
+  }finally{busy.current=false}
+ }
+ return <button type="button" className={'collection-like-button'+(liked?' is-liked':'')} aria-pressed={liked} aria-label={(liked?'Descurtir ':'Curtir ')+collectionName+' · '+countLabel(likes,'curtida','curtidas')} disabled={loading} onClick={()=>void toggle()}><Heart size={16} fill={liked?'currentColor':'none'} aria-hidden="true"/>{formatCount(likes)}</button>
+}
+
 /** Whether the signed-in viewer follows a profile (false for visitors and owners). */
 export function useFollowing(profileId:string|null|undefined){
  const {user}=useAccount()

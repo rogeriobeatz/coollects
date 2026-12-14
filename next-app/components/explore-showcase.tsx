@@ -27,7 +27,7 @@ export function ExploreShowcase(){
     if(!db)throw new Error('offline')
     const page=await discoverCollections(db,debouncedQuery,filter,0)
     if(current!==generation.current)return
-    setCollections(page.rows);setHasMore(page.hasMore);offset.current=page.rows.length
+    setCollections(page.rows);setHasMore(page.hasMore);offset.current=page.nextOffset
    }catch{if(current===generation.current)setError('Não foi possível carregar as coleções. Tente novamente.')}
    finally{if(current===generation.current){setLoading(false);busy.current=false}}
   })()
@@ -40,7 +40,7 @@ export function ExploreShowcase(){
   try{
    const page=await discoverCollections(db,debouncedQuery,filter,offset.current)
    if(current!==generation.current)return
-   offset.current+=page.rows.length
+   offset.current=page.nextOffset
    setCollections(rows=>[...new Map([...rows,...page.rows].map(row=>[row.id,row])).values()]);setHasMore(page.hasMore)
   }catch{if(current===generation.current)setMoreError('Não foi possível carregar mais coleções. Tente novamente.')}
   finally{if(current===generation.current){busy.current=false;setLoadingMore(false)}}
@@ -54,7 +54,7 @@ export function ExploreShowcase(){
   <div className="profile-section-head"><h2>Coleções públicas</h2></div>
   {error?<div role="alert" className="scan-notice">{error} <button type="button" onClick={()=>setRetry(v=>v+1)}>Tentar novamente</button></div>
    :loading?<p role="status">Descobrindo coleções…</p>
-   :collections.length?<><div className="explore-grid">{collections.map(collection=><CollectionCard key={collection.id} collection={collection} href={collectionUrlPath(collection.id)+'?origem=explorar'} meta={'por '+(collection.author?.display_name||'Colecionador')}/>)}</div>
+   :collections.length?<><div className="explore-grid">{collections.map(collection=><CollectionCard key={collection.id} collection={collection} automatic={Boolean(collection.is_automatic)} href={collectionUrlPath(collection.id)+'?origem=explorar'} meta={'por '+(collection.author?.display_name||'Colecionador')}/>)}</div>
     {moreError&&<p role="alert" className="scan-notice">{moreError}</p>}
     {hasMore&&<button type="button" className="load-more" disabled={loadingMore} onClick={()=>void more()}>{loadingMore?'Carregando…':'Mostrar mais coleções'}</button>}</>
    :<div className="explore-no-results"><p>{filtered?'Nenhuma coleção corresponde à busca.':'Ainda não há coleções públicas. A sua pode ser a primeira!'}</p>{filtered?<button type="button" className="pill-btn" onClick={()=>{setQuery('');setFilter('Tudo')}}>Limpar filtros</button>:<Link className="pill-btn" href="/colecoes?criar=1">Criar uma coleção <ArrowRight size={17}/></Link>}</div>}

@@ -11,9 +11,10 @@ export function collectionPreviewItems(collections:CollectionRow[],links:Preview
  const ids=new Set(collections.map(collection=>collection.id))
  for(const link of links){
   if(!ids.has(link.collection_id))continue
-  counts[link.collection_id]=(counts[link.collection_id]||0)+1
   const item=Array.isArray(link.items)?link.items[0]:link.items
-  if(item?.photo_path){
+  if(!item)continue
+  counts[link.collection_id]=(counts[link.collection_id]||0)+1
+  if(item.photo_path){
    const list=candidates[link.collection_id]??=[]
    if(!list.some(entry=>entry.id===item.id))list.push(item)
   }

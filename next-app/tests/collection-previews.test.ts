@@ -18,7 +18,8 @@ describe('Prévia fotográfica das coleções',()=>{
  it('ignora relações de outras coleções e suporta relações ausentes ou em array',()=>{
   const photo={id:'a',name:'A',photo_path:'owner/a.jpg'}
   const result=collectionPreviewItems([collection],[{...link('other','owner/other.jpg'),collection_id:'other'},{collection_id:'collection',item_id:'missing',items:null},{collection_id:'collection',item_id:'a',items:[photo]}])
-  expect(result.counts).toEqual({collection:2})
+  // A null embedded item is hidden by RLS and must not inflate public counts.
+  expect(result.counts).toEqual({collection:1})
   expect(result.previews.collection).toEqual([photo])
  })
 })

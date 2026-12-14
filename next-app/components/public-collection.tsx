@@ -16,7 +16,7 @@ import {CollectionView} from './collection-view'
 import { useAccount } from '@/hooks/use-account'
 import { FeedbackNotice,type NoticeKind } from './feedback-notice'
 import { CollectorAvatar } from './collector-avatar'
-import { CardSocialBar,FollowButton,useFollowing,useItemSocial } from './social-interactions'
+import { CardSocialBar,CollectionLikeButton,FollowButton,useFollowing,useItemSocial } from './social-interactions'
 import {readAll,readChunks} from '@/lib/pagination'
 type VisibleItem=ItemRow&{url:string|null}
 export function PublicCollection({id}:{id:string}){
@@ -42,6 +42,8 @@ export function PublicCollection({id}:{id:string}){
  const [privateShare,setPrivateShare]=useState(false)
  const [readError,setReadError]=useState(false),[readAttempt,setReadAttempt]=useState(0)
  const [displayLimit,setDisplayLimit]=useState(48)
+ const [collectionLikes,setCollectionLikes]=useState(0)
+ const [collectionLiked,setCollectionLiked]=useState(false)
  const shareItem=items.find(item=>item.id===shareItemId)
  useEffect(()=>{if(owner&&shareItemId&&shareItem)setPrivateShare(true)},[owner,shareItemId,shareItem?.id])
  const refresh=useCallback(()=>{
@@ -53,7 +55,12 @@ export function PublicCollection({id}:{id:string}){
    if(error)throw error
    if(!data){if(active){setCollection(null);setItems([]);setMessage('Coleção não encontrada ou privada.');setLoading(false)};return}
    const c=data as CollectionRow
-   const [p,links]=await Promise.all([db.from('profiles').select('*',{count:'exact'}).eq('id',c.owner_id).maybeSingle(),readAll<{item_id:string}>((from,to)=>db.from('collection_items').select('item_id',{count:'exact'}).eq('collection_id',c.id).order('item_id').range(from,to))])
+   const [p,links,likeRows,myLike]=await Promise.all([
+    db.from('profiles').select('*',{count:'exact'}).eq('id',c.owner_id).maybeSingle(),
+    readAll<{item_id:string}>((from,to)=>db.from('collection_items').select('item_id',{count:'exact'}).eq('collection_id',c.id).order('item_id').range(from,to)),
+    db.from('collection_likes').select('user_id',{count:'exact'}).eq('collection_id',c.id),
+    user?db.from('collection_likes').select('user_id').eq('collection_id',c.id).eq('user_id',user.id).maybeSingle():Promise.resolve({data:null,error:null})
+   ])
    const ids=links.map(l=>l.item_id)
    let itemRows:VisibleItem[]=[]
    if(ids.length){
@@ -63,10 +70,11 @@ export function PublicCollection({id}:{id:string}){
     const signed=await signedImages(db,[...rows.slice(0,48).map(i=>i.photo_path),cover?.photo_path])
     itemRows=rows.map(i=>({...i,url:i.photo_path?signed.get(i.photo_path)??null:null}))
    }
-   if(active){setCollection(c);setProfile((p.data||null) as ProfileRow|null);setItems(itemRows);setLoading(false)}
+   if(c.is_automatic&&c.is_public&&itemRows.length<2){if(active){setCollection(null);setItems([]);setMessage('Coleção não encontrada ou privada.');setLoading(false)};return}
+   if(active){setCollection(c);setProfile((p.data||null) as ProfileRow|null);setItems(itemRows);setCollectionLikes(likeRows.count||0);setCollectionLiked(Boolean(myLike.data));setLoading(false)}
   })().catch(()=>{if(active){setReadError(true);setLoading(false);setMessage('Não foi possível carregar a coleção. Verifique sua conexão e tente novamente.')}})
   return ()=>{active=false}
- },[id,readAttempt])
+ },[id,readAttempt,user?.id])
  useEffect(()=>refresh(),[refresh])
  useEffect(()=>{
   if(!owner||!picker)return
@@ -103,7 +111,7 @@ export function PublicCollection({id}:{id:string}){
   try{
    const {data,error}=await db.from('collections').update({is_public:next}).eq('id',collection.id).eq('owner_id',user!.id).select('id').single()
    if(error||!data)throw error||new Error('Coleção não atualizada')
-   setCollection({...collection,is_public:next});setMessage(next?'Coleção publicada! Agora ela pode ser encontrada pela comunidade.':'Esta coleção é privada. Itens também vinculados a coleções públicas continuam visíveis.','success')
+   setCollection({...collection,is_public:next});setMessage(next?'Coleção publicada! Agora ela pode ser encontrada pela comunidade.':'Esta coleção é privada. Itens privados continuam ocultos mesmo quando vinculados a coleções públicas.','success')
   }catch{setMessage('Não foi possível atualizar a visibilidade. Tente novamente.')}
   finally{setChangingVisibility(false)}
  }
@@ -124,7 +132,8 @@ export function PublicCollection({id}:{id:string}){
  const VisibilityIcon=collection.is_public?Globe:Lock
  const searchField=<label className="collection-search"><Search size={18} aria-hidden="true"/><input type="search" aria-label="Buscar itens nesta coleção" placeholder="Buscar itens…" value={search} onChange={e=>setSearch(e.target.value)}/></label>
  return <section className="public-collection collection-detail">
-  <CollectionCard collection={collection} photos={photos} hero controls={<>
+  <CollectionCard collection={collection} photos={photos} hero automatic={Boolean(collection.is_automatic)} controls={<>
+   {collection.is_public&&<CollectionLikeButton collectionId={collection.id} collectionName={collection.name} ownerId={collection.owner_id} initialLikes={collectionLikes} initialLiked={collectionLiked}/>}
    {owner?<button type="button" role="switch" aria-checked={collection.is_public} aria-label="Coleção pública" className={'visibility-switch'+(collection.is_public?' is-on':'')} disabled={changingVisibility} onClick={()=>void changeVisibility(!collection.is_public)}>
     <span className="visibility-switch-track" aria-hidden="true"><span className="visibility-switch-thumb"><VisibilityIcon size={11}/></span></span>
     <span>{changingVisibility?'Salvando…':collection.is_public?'Pública':'Privada'}</span>
@@ -134,7 +143,7 @@ export function PublicCollection({id}:{id:string}){
      ?<ShareButton className="collection-hero-icon" path={'/colecao/'+encodeURIComponent(id)} title={collection.name} text={'Veja a coleção “'+collection.name+'”'+(profile?' de '+profile.display_name:'')+' no Coollects'} icon={<Share2 size={18} aria-hidden="true"/>}><span className="visually-hidden">Compartilhar coleção</span></ShareButton>
      :owner&&<button type="button" className="collection-hero-icon" aria-label="Compartilhar coleção" onClick={()=>setPrivateShare(true)}><Share2 size={18}/></button>}
     {profile&&owner&&<Link className="collection-hero-icon" href={publicUrlPath(profile.username)} aria-label={'Ver perfil de '+profile.display_name} title={'Coleção de '+profile.display_name}><UserRound size={18}/></Link>}
-    {owner&&<>
+    {owner&&!collection.is_automatic&&<>
      <Link className="collection-hero-icon" href={'/colecoes?editar='+encodeURIComponent(id)} aria-label="Editar coleção" title="Editar coleção"><Edit3 size={18}/></Link>
      <CollectionActionPopover label="Mais opções da coleção" trigger={<MoreHorizontal size={20}/>}>
       <Link className="collection-danger-action" href={'/colecoes?excluir='+encodeURIComponent(id)}><Trash2 size={17}/> Excluir coleção</Link>
@@ -149,10 +158,11 @@ export function PublicCollection({id}:{id:string}){
    </Link>
    <FollowButton profileId={profile.id} name={profile.display_name||profile.username} following={creatorFollowed}/>
   </div>}
+  {collection.is_automatic&&<p className="collection-auto-explainer">Esta coleção é organizada automaticamente pelo Coollects com base nos dados das suas miniaturas. Os itens e agrupamentos são atualizados conforme seu acervo muda.</p>}
   {collection.description.trim()&&<details className="collection-description"><summary>Sobre a coleção <ChevronDown size={15}/></summary><p>{collection.description}</p></details>}
   <div className="collection-items-heading">
    <h2>{items.length} {items.length===1?'item':'itens'}</h2>
-   {owner&&<div ref={addRef}><CollectionActionPopover label="Adicionar itens" className={'collection-add-control'+(items.length?'':' collection-add-primary')} trigger={<><Plus size={17}/><span>Adicionar</span></>}>
+   {owner&&!collection.is_automatic&&<div ref={addRef}><CollectionActionPopover label="Adicionar itens" className={'collection-add-control'+(items.length?'':' collection-add-primary')} trigger={<><Plus size={17}/><span>Adicionar</span></>}>
     <Link href={'/cadastrar?colecao='+encodeURIComponent(id)}><Plus size={17}/> Novo item</Link>
     <button type="button" onClick={()=>{setPicker(true);setPickerSearch('');setPending([])}}><Layers3 size={17}/> Do meu acervo</button>
    </CollectionActionPopover></div>}
@@ -162,7 +172,7 @@ export function PublicCollection({id}:{id:string}){
   {collection.is_public&&socialStatus==='error'&&<p className="profile-inline-error" role="alert">Não foi possível carregar as curtidas. <button type="button" onClick={retryLikes}>Tentar novamente</button></p>}
   {items.length>0&&<CollectionView compact toolbarStart={searchField} storageKey="coollects-collection-view" items={visible.slice(0,displayLimit)} getItem={i=>({item:i,photoUrl:i.url,href:itemHref(i.id)})} renderCard={(i:VisibleItem)=><CollectibleCard key={i.id} item={i} photoUrl={i.url} href={itemHref(i.id)}
  footer={collection.is_public?<CardSocialBar itemId={i.id} itemName={i.name} ownerId={i.owner_id} social={social.get(i.id)} status={socialStatus}/>:undefined}
- actions={owner?<div className="cc-card-actions"><button type="button" className="cc-more-trigger" aria-label={"Ações de "+i.name} aria-expanded={menuItem===i.id} onClick={()=>setMenuItem(menuItem===i.id?null:i.id)}><MoreHorizontal size={20}/></button>
+ actions={owner&&!collection.is_automatic?<div className="cc-card-actions"><button type="button" className="cc-more-trigger" aria-label={"Ações de "+i.name} aria-expanded={menuItem===i.id} onClick={()=>setMenuItem(menuItem===i.id?null:i.id)}><MoreHorizontal size={20}/></button>
  {menuItem===i.id&&<div className="cc-more-menu">
  <Link href={"/itens?editar="+encodeURIComponent(i.id)+"&voltar="+encodeURIComponent(id)}><Edit3 size={16}/> Editar item</Link>
  <button type="button" disabled={working} onClick={()=>{setMenuItem(null);setUnlinkItem(i)}}><X size={16}/> Remover da coleção</button>
@@ -192,7 +202,7 @@ export function PublicCollection({id}:{id:string}){
      <ShareButton className="save-item-button" path={shareItem?'/item/'+encodeURIComponent(shareItem.id):'/colecao/'+encodeURIComponent(id)} title={shareItem?.name||collection.name} text={shareItem?'Veja esta peça no Coollects: '+shareItem.name:'Veja a coleção “'+collection.name+'” no Coollects'} label="Compartilhar agora"/>
     </>:<>
      <span className="share-sheet-icon"><Lock size={22}/></span>
-     <h2>Esta coleção é privada</h2><p>Para compartilhar, torne a coleção pública. Qualquer pessoa com o link poderá ver os itens dela, mas nunca seu e-mail.</p>
+     <h2>Esta coleção é privada</h2><p>Para compartilhar, torne a coleção pública. Qualquer pessoa com o link poderá ver os itens públicos dela; itens privados continuam ocultos.</p>
      <button type="button" className="save-item-button" disabled={changingVisibility} onClick={()=>void changeVisibility(true)}><Globe size={18}/> {changingVisibility?'Publicando…':'Tornar pública'}</button>
     </>}
    </section>

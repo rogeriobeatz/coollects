@@ -21,7 +21,7 @@ test('Cadastro com IA: carregamento guiado, foto extra e ficha preenchida',async
   await route.fulfill({json:{suggestion:{name:"'85 Honda City Turbo II",brand:'Hot Wheels',category:'Miniaturas',notes:'',visibleText:'',confidence:'high',details:{manufacturer:'Honda',series:'Compact Kings',seriesNumber:'4/10',collectionNumber:'105/250',year:null,scale:'',color:'',condition:''}}}})
  })
  await page.goto('/cadastrar')
- test.skip(await page.getByText('temporariamente indisponível').isVisible(),'Build sem KIE_API_KEY: IA desabilitada')
+ test.skip(await page.getByText('temporariamente indisponível').isVisible(),'Build sem GEMINI_API_KEY: IA desabilitada')
 
  await page.getByLabel('Escolher foto',{exact:true}).setInputFiles(photo)
  const progress=page.getByRole('region',{name:'Identificando seu item'})
@@ -57,7 +57,7 @@ test('Cadastro com IA: falha permite tentar de novo ou preencher à mão',async(
  await mockAcervo(page,{emptyItems:true})
  await page.route('**/api/recognize',route=>route.fulfill({status:429,json:{error:'Limite de 10 análises por dia atingido.'}}))
  await page.goto('/cadastrar')
- test.skip(await page.getByText('temporariamente indisponível').isVisible(),'Build sem KIE_API_KEY: IA desabilitada')
+ test.skip(await page.getByText('temporariamente indisponível').isVisible(),'Build sem GEMINI_API_KEY: IA desabilitada')
  await page.getByLabel('Escolher foto',{exact:true}).setInputFiles(photo)
  const alert=page.getByRole('alert').filter({hasText:'Limite de 10'})
  await expect(alert).toBeVisible()

@@ -28,6 +28,7 @@ export async function mockAcervo(page:Page,options:{emptyCollections?:boolean;em
   links:options.emptyCollections||options.emptyItems?[]:[{collection_id:collectionId,item_id:itemId}],
   zeroDelete:false,
   likes:[] as {user_id:string;item_id:string}[],
+  collectionLikes:[] as {user_id:string;collection_id:string}[],
   follows:[] as {follower_id:string;followed_id:string}[]
  }
  const user={id:viewerId,aud:'authenticated',role:'authenticated',email:'test@example.invalid',app_metadata:{provider:'email'},user_metadata:{display_name:'Rogério Silva'},created_at:'2026-01-01T00:00:00Z'}
@@ -57,7 +58,7 @@ export async function mockAcervo(page:Page,options:{emptyCollections?:boolean;em
     profile_social_summary:()=>[{
      followers:state.follows.filter(f=>f.followed_id===body.p_profile_id).length,
      following:state.follows.filter(f=>f.follower_id===body.p_profile_id).length,
-     likes_received:state.likes.filter(l=>publicItems().some(i=>i.id===l.item_id&&i.owner_id===body.p_profile_id)).length,
+     likes_received:state.likes.filter(l=>publicItems().some(i=>i.id===l.item_id&&i.owner_id===body.p_profile_id)).length+state.collectionLikes.filter(l=>state.collections.some(c=>c.id===l.collection_id&&c.owner_id===body.p_profile_id&&c.is_public)).length,
      likes_given:state.likes.filter(l=>l.user_id===body.p_profile_id).length,
      public_items:publicItems().filter(i=>i.owner_id===body.p_profile_id).length,
      public_collections:state.collections.filter(c=>c.is_public&&c.owner_id===body.p_profile_id).length,
@@ -95,8 +96,8 @@ export async function mockAcervo(page:Page,options:{emptyCollections?:boolean;em
    const profile={id:ownerId,display_name:'Rogério Silva',username:'colecionador_test',bio:''}
    return route.fulfill({json:request.headers()['accept']?.includes('vnd.pgrst.object')?profile:[profile]})
   }
-  if(table==='item_likes'||table==='user_follows'){
-   const list:Record<string,unknown>[]=table==='item_likes'?state.likes:state.follows
+  if(table==='item_likes'||table==='collection_likes'||table==='user_follows'){
+   const list:Record<string,unknown>[]=table==='item_likes'?state.likes:table==='collection_likes'?state.collectionLikes:state.follows
    if(method==='POST')list.push(request.postDataJSON())
    if(method==='DELETE'){const keep=list.filter(row=>!matches(row));list.splice(0,list.length,...keep)}
    const rows=method==='GET'?list.filter(row=>matches(row)):[]

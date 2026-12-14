@@ -4,7 +4,7 @@ import Link from 'next/link'
 import {useSearchParams} from 'next/navigation'
 import {ArrowRight,Camera,Check,Plus,ChevronDown,FolderPlus,ImagePlus,NotebookPen,PencilLine,RotateCcw,ScanLine,Sparkles,X} from 'lucide-react'
 import {AuthGate} from './auth-gate'
-import {AnalysisProgress} from './analysis-progress'
+import {AnalysisProgress,PhotoAnalysisProgress} from './analysis-progress'
 import {MAX_ITEM_PHOTOS} from '@/lib/photo-limits'
 import {CATEGORIES} from '@/lib/local-catalog'
 import {VehicleFields} from './vehicle-fields'
@@ -38,9 +38,8 @@ function Editor({userId,aiEnabled}:{userId:string;aiEnabled:boolean}){
   {lastSaved&&<div role="status" className="saved-banner"><Check size={18} aria-hidden="true"/><p><strong>“{lastSaved.name}” salvo!</strong> Pronto para o próximo.</p><Link href={'/item/'+encodeURIComponent(lastSaved.id)}>Ver item</Link><button type="button" aria-label="Fechar aviso" onClick={()=>setLastSaved(null)}><X size={16}/></button></div>}
   <div className={'scanner-stage '+(main?'has-image ':'')+(busy||(preparing&&!main)?'is-scanning':'')}>
    {main
-    ?<div className="ocr-preview-frame"><img className="scanner-photo" src={main.url} alt="Foto principal do item"/></div>
+    ?<div className="ocr-preview-frame"><img className="scanner-photo" src={main.url} alt="Foto principal do item"/>{busy&&<PhotoAnalysisProgress startedAt={analysis.startedAt} done={analysis.status==='finishing'}/>}</div>
     :<div className="scanner-placeholder"><div className="scanner-symbol"><ScanLine size={58}/></div><strong>Aponte. Fotografe.<br/>Colecione.</strong><p>{aiEnabled?'A primeira foto preenche a ficha automaticamente.':'Seu acervo, um item de cada vez.'}</p></div>}
-   {main&&busy&&<div className="photo-scan-overlay" aria-hidden="true"><div className="photo-scan-grid"/><div className="photo-scan-laser"/></div>}
    {!main&&<div className="scanner-corners" aria-hidden="true"><i/><i/><i/><i/></div>}
   </div>
 
