@@ -1,6 +1,7 @@
 'use client'
 import {useState,type FormEvent} from 'react'
 import {Check} from 'lucide-react'
+import {recordProgress} from './journey'
 import {Modal} from './modal'
 import {CollectionCard} from './collection-card'
 import {getBrowserClient} from '@/lib/supabase/client'
@@ -19,6 +20,7 @@ export function QuickCollection({userId,category,onCreated,onClose}:{userId:stri
    const {data,error}=await db.from('collections').insert({owner_id:userId,name:name.trim(),category:kind,color,description:'',is_public:true}).select('*').single()
    if(error||!data)throw error||new Error('missing collection')
    onCreated(data as CollectionRow)
+   recordProgress({owner:userId})
   }catch{setError('Não foi possível criar a coleção. Seus dados do item continuam aqui. Tente novamente.')}
   finally{setBusy(false)}
  }

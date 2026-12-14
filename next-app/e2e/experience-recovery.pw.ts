@@ -127,7 +127,7 @@ test('Acervo grande mantém busca completa e limita os cards renderizados',async
  state.links=[]
  await page.goto('/itens')
  await expect(page.locator('.cc-item-card')).toHaveCount(48)
- await expect(page.locator('.items-summary')).toContainText('405 itens')
+ await expect(page.getByRole('heading',{name:/Meus itens.*405/})).toBeVisible()
  await page.getByLabel('Buscar no meu acervo').fill('Última raridade')
  await expect(page.getByRole('link',{name:'Última raridade',exact:true})).toBeVisible()
 })

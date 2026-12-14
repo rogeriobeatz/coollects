@@ -12,7 +12,7 @@ export function Screen({title,accent,subtitle,active,children,variant='light',ba
  const collectionLibrary=active==='colecoes'&&backHref==='/' 
  const navTab=active==='notificacoes'||active==='perfil'?undefined:active
  return <main className={'app-frame screen-'+variant+(active==='itens'?' screen-items':'')}>
- <AppHeader backHref={backHref??undefined}/>
+ <AppHeader notificationsCurrent={active==='notificacoes'} backHref={backHref??undefined}/>
  {!compact&&<section className={'screen-intro'+(active==='itens'?' items-intro':'')+(collectionLibrary?' collections-intro':'')}><p className="kicker">{KICKERS[active]}</p><h1>{title}{accent&&<>{active==='itens'||collectionLibrary?' ':<br/>}<span>{accent}</span></>}</h1><p>{subtitle}</p><span className="intro-doodle" aria-hidden="true">✳</span></section>}
  <div className={'screen-body'+(compact?' screen-body-compact':'')}>{children}</div><SocialToaster/><MobileNav active={navTab}/></main>
 }

@@ -53,6 +53,7 @@ export function HomeFeed({user,aiEnabled}:{user:User;aiEnabled:boolean}){
  const firstSteps=itemCount===0
 
  return <div className="home-feed">
+  {!home.items.length&&home.status!=='loading'&&<AiComposer firstName={firstName} aiEnabled={aiEnabled}/>}
   <HomeBannerCarousel/>
   <CollectorsRail userId={user.id} me={me}/>
   <CommunitySpotlight/>
@@ -176,7 +177,7 @@ function CollectorsRail({userId,me}:{userId:string;me:Me|null}){
  return <section className="collectors-rail" aria-label="Colecionadores que você segue">
   <ul>
    <li><Link href="/perfil" className="rail-person"><span className="rail-ring is-me"><CollectorAvatar name={name} seed={userId} size="md"/></span><span>Você</span></Link></li>
-   <li><Link href="/explorar" className="rail-person"><span className="rail-ring is-explore"><span className="rail-icon"><Compass size={24} aria-hidden="true"/></span></span><span>Explorar</span></Link></li>
+   <li><Link href="/explorar" className="rail-person" aria-label="Explorar a comunidade"><span className="rail-ring is-explore"><span className="rail-icon"><Compass size={24} aria-hidden="true"/></span></span><span>Explorar</span></Link></li>
    {following.map(person=><li key={person.id}><Link href={publicUrlPath(person.username)} className="rail-person" aria-label={'Ver perfil de '+person.display_name}>
     <span className="rail-ring"><CollectorAvatar name={person.display_name} seed={person.id} size="md"/></span>
     <span aria-hidden="true">{person.display_name.trim().split(/\s+/)[0]}</span>

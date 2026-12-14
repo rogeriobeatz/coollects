@@ -144,6 +144,7 @@ export function ItemShowcase({id}:{id:string}){
   {likers&&<ConnectionsSheet targetId={item.id} kinds={['likers']} initial="likers" label={'Quem curtiu '+item.name} counts={itemSocial?{likers:itemSocial.likes}:{}} onClose={()=>setLikers(false)}/>}
   {isOwner&&!visibilityError&&<div className="item-showcase-hint"><p>{publicCollection?'Este item está público e pode aparecer na comunidade.':'Este item ainda é privado. Vincule a uma coleção pública para compartilhá-lo.'}</p><button type="button" className="pill-btn" onClick={()=>{setSharing(false);setPicker(true)}}>Adicionar a uma coleção</button></div>}
   {picker&&isOwner&&<ItemCollectionPicker sharing={sharing} itemId={item.id} onClose={()=>setPicker(false)} onChanged={()=>void refresh(true)}/>}
+  {isOwner&&item.category==='Miniaturas'&&item.photo_path&&<Nominate key={item.id} id={item.id} owner={item.owner_id}/>}
   {item.notes&&<details open className="collectible-more"><summary>História e observações</summary><p>{item.notes}</p></details>}
   {collections.length>0&&<details className="collectible-more"><summary>Ver coleções</summary><div className="item-showcase-collections">{collections.map(c=><Link href={'/colecao/'+encodeURIComponent(c.id)} key={c.id}>{c.name} <ExternalLink size={14}/></Link>)}</div></details>}
   {error&&<p role="alert">{error}</p>}
@@ -153,4 +154,33 @@ export function ItemShowcase({id}:{id:string}){
    <div className="item-delete-actions"><button type="button" className="pill-btn secondary" disabled={deleting} onClick={()=>setConfirmingDelete(false)}>Cancelar</button><button type="button" className="account-delete-button" disabled={deleting} onClick={()=>void deleteOwnedItem()}>{deleting?'Excluindo…':'Excluir item'}</button></div>
   </section></Modal>}
  </article>
+}
+
+function Nominate({id,owner}:{id:string;owner:string}){
+ const [featured,set]=useState<boolean|null>(null)
+ const [busy,lock]=useState(false)
+ const [error,fail]=useState(false)
+ useEffect(()=>{
+  const db=getBrowserClient()
+  if(!db)return
+  let live=true
+  void Promise.resolve(db.from('items').select('is_public,welcome_featured').eq('owner_id',owner).eq('id',id).single())
+   .then(({data})=>{if(live&&data?.is_public&&typeof data.welcome_featured==='boolean')set(data.welcome_featured)})
+  return()=>{live=false}
+ },[id,owner])
+ if(featured===null)return null
+ return <details className="collectible-more"><summary>Vitrine da comunidade</summary>
+  <p>Autorize a exibição da foto, do seu perfil e de um trecho da história na entrada do Coollects.</p>
+  <button className="pill-btn" disabled={busy} onClick={async()=>{
+   const db=getBrowserClient()
+   if(!db)return
+   lock(true)
+   try{
+    const {data,error}=await db.from('items').update({welcome_featured:!featured}).eq('id',id).eq('owner_id',owner).select('welcome_featured').single()
+    if(error)throw error
+    set(data.welcome_featured);fail(false)
+   }catch{fail(true)}finally{lock(false)}
+  }}>{featured?'Retirar da vitrine':'Autorizar destaque'}</button>
+  {error&&<p role="alert">Não foi possível atualizar. Tente novamente.</p>}
+ </details>
 }

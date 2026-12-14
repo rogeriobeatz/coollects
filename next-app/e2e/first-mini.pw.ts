@@ -14,6 +14,7 @@ test('A primeira miniatura confirmada entra uma vez no acervo privado',async({pa
  },ownerId)
  await page.goto('/cadastrar?primeira=1')
  await expect.poll(()=>state.items.map(i=>i.name)).toEqual(['Mustang'])
+ expect(state.items[0].is_public).toBe(false)
  expect(state.links).toHaveLength(0)
  await expect(page).toHaveURL(/\/item\//)
  await page.goto('/cadastrar?primeira=1')

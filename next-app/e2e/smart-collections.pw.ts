@@ -46,8 +46,8 @@ test('Coleções automáticas usam os mesmos cartões e a mesma estante das cole
   }
 
   await page.goto('/colecoes')
-  await expect(page.getByRole('heading', { name: 'Criadas por você' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Organizadas pelo Coollects' })).toBeVisible()
+  await expect(page.getByRole('link',{name:'Minha garagem'})).toBeVisible()
+  await expect(page.getByRole('img',{name:/Organizada automaticamente pelo Coollects/})).toHaveCount(3)
   await expect(page.getByRole('link', { name: 'Porsche' })).toBeVisible()
   await expect(page.locator('.collection-shelf .collection-card-shell')).toHaveCount(4)
 

@@ -42,14 +42,14 @@ export function FirstMini(){
   }finally{if(id===run.current)setReading(false)}
  }
  return <div className="first-mini">
-  {!photo?<label className="mini-action"><Camera size={20}/> Ler minha primeira miniatura
+  {!photo?<label className="mini-action"><Camera size={20}/> Começar minha coleção
    <input type="file" accept="image/*" className="visually-hidden" disabled={reading} onChange={e=>{
     const file=e.target.files?.[0]
     e.target.value=''
     if(file)void read(file)
    }}/>
   </label>:<img src={photo} alt="Prévia da miniatura"/>}
-  <small role="status">{status||'Escolha uma foto da cartela. A leitura é local.'}</small>
+  <small role="status">{status||'Escolha uma foto da cartela para começar.'}</small>
   {photo&&reading&&<button type="button" onClick={()=>{run.current++;setReading(false);setStatus('Confira os dados.')}}>Preencher manualmente</button>}
   {photo&&!reading&&<form onSubmit={e=>{
    e.preventDefault()

@@ -3,12 +3,14 @@ import {useEffect,useState} from 'react'
 import Link from 'next/link'
 import {LogIn} from 'lucide-react'
 import {usePathname} from 'next/navigation'
+import {useJourney} from './journey'
 import {useAccount} from '@/hooks/use-account'
 import {getBrowserClient} from '@/lib/supabase/client'
 import {signInHref} from '@/lib/social'
 import {CollectorAvatar} from './collector-avatar'
 
 export function HeaderAccount(){
+ const {data}=useJourney()
  const {user,loading}=useAccount()
  const path=usePathname()
  const [identity,setIdentity]=useState({name:'Colecionador'})
@@ -24,6 +26,7 @@ export function HeaderAccount(){
  if(loading)return <span className="header-profile-link" aria-hidden="true"/>
  if(!user)return <Link href={signInHref(path)} className="header-profile-link" aria-label="Entrar"><LogIn size={20}/></Link>
  return <Link href="/conta" className="header-profile-link header-account-link" aria-label="Minha conta">
+  {data&&<span className="journey-day" title="Dias consecutivos">{data.streak}</span>}
   <CollectorAvatar name={identity.name} seed={user.id} size="sm"/>
  </Link>
 }

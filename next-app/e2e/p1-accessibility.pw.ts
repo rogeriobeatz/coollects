@@ -79,7 +79,7 @@ for(const width of [320,390,550]){
   expect(await cards.evaluateAll(elements=>elements.every(el=>el.scrollWidth<=el.clientWidth))).toBe(true)
   await page.goto('/item/'+itemId)
   await expect(page.locator('.item-flip-front .cc-item-title')).toBeVisible()
-  await page.getByRole('button',{name:'Virar card',exact:true}).click()
+  await page.getByRole('button',{name:'Girar card',exact:true}).click()
   await expect(page.locator('.item-flip-back .cc-item-title')).toBeVisible()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
  })

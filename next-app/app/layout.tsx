@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import {Journey} from '@/components/journey'
 import { PwaRegister } from '@/components/pwa-register'
 import { PushOnboarding } from '@/components/push-onboarding'
 import { ItemPresentationProvider } from '@/components/item-presentation-provider'
@@ -7,6 +8,7 @@ import './globals.css'
 import './item-cards.css'
 import './social.css'
 import './capture.css'
+import './motion.css'
 
 // Absolute base for link previews; on Vercel the production URL is used automatically.
 const siteUrl=process.env.NEXT_PUBLIC_SITE_URL
@@ -29,5 +31,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#6125BF' }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
- return <html lang="pt-BR" data-scroll-behavior="smooth"><head><meta name="apple-mobile-web-app-capable" content="yes" /></head><body><ItemPresentationProvider><CaptureProvider>{children}</CaptureProvider></ItemPresentationProvider><PwaRegister/><PushOnboarding/></body></html>
+ return <html lang="pt-BR" data-scroll-behavior="smooth"><head><meta name="apple-mobile-web-app-capable" content="yes" /></head><body><ItemPresentationProvider><Journey><CaptureProvider>{children}</CaptureProvider></Journey></ItemPresentationProvider><PwaRegister/><PushOnboarding/></body></html>
 }
