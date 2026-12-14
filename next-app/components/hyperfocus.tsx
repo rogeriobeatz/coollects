@@ -10,7 +10,16 @@ import {useJourney} from './journey'
 const clamp=(n:number,max:number)=>Math.min(max,Math.max(-max,n))
 type Sensor=typeof DeviceOrientationEvent & {requestPermission?:()=>Promise<string>}
 
-export function HyperFocus({item,photo,onClose}:{item:ItemRow;photo:string|null;onClose:()=>void}){
+// Request during the opening gesture so Safari can present its native prompt.
+export async function startMotion(automatic=true){
+ if(automatic&&matchMedia('(prefers-reduced-motion: reduce)').matches)return false
+ try{
+  const sensor=window.DeviceOrientationEvent as Sensor
+  return !!sensor&&(!sensor.requestPermission||await sensor.requestPermission()==='granted')
+ }catch{return false}
+}
+
+export function HyperFocus({item,photo,onClose,permission}:{permission:Promise<boolean>;item:ItemRow;photo:string|null;onClose:()=>void}){
  const card=useRef<HTMLDivElement>(null)
  const [turned,flip]=useState(false)
  const [enabled,enable]=useState(false)
@@ -55,13 +64,16 @@ export function HyperFocus({item,photo,onClose}:{item:ItemRow;photo:string|null;
    document.removeEventListener('visibilitychange',reset)
   }
  },[enabled])
+ useEffect(()=>{
+  let active=true
+  permission.then(granted=>{if(active)enable(granted)})
+  return()=>{active=false}
+ },[permission])
  async function motion(){
-  if(enabled){enable(false);tilt(0,0);say('Movimento desligado.');return}
-  try{
-   const sensor=window.DeviceOrientationEvent as Sensor
-   if(!sensor||sensor.requestPermission&&await sensor.requestPermission()!=='granted')throw Error()
-   enable(true);say('Incline o aparelho para mover a carta.')
-  }catch{say('Sensor indisponível ou sem permissão. Use o toque.')}
+  const granted=!enabled&&await startMotion(false)
+  enable(granted)
+  tilt(0,0)
+  say(granted?'Movimento ativado.':enabled?'Movimento desligado.':'Sem sensor ou permissão. Use o toque.')
  }
  function track(e:Touch){
   points.current.set(e.pointerId,{x:e.clientX,y:e.clientY})
@@ -95,7 +107,7 @@ export function HyperFocus({item,photo,onClose}:{item:ItemRow;photo:string|null;
   <section className="focus-inner" onKeyDown={e=>{
    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();flip(v=>!v)}
   }}>
-   <header>✦ HiperFoco<button aria-label="Fechar HiperFoco" onClick={onClose}><X/></button></header>
+   <header>HiperFoco<button aria-label="Fechar HiperFoco" onClick={onClose}><X size={18}/></button></header>
    <div className="focus-stage" onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up}
     onPointerLeave={()=>{if(!points.current.size&&!enabled)tilt(0,0)}} onDoubleClick={()=>{tilt(0,0);setZoom(false)}}>
     <div ref={card} className={'focus-tilt finish-'+finish+(zoom?' enlarged':'')} style={itemCardStyle(item)}>
@@ -106,11 +118,11 @@ export function HyperFocus({item,photo,onClose}:{item:ItemRow;photo:string|null;
      </div>
     </div>
    </div>
-   <p role="status">{hint}</p>
+   <p className="focus-hint" role="status">{hint}</p>
    <footer>
-    <button onClick={()=>flip(v=>!v)}><Rotate3D size={17}/> Virar</button>
-    {!turned&&photo&&<button aria-pressed={zoom} onClick={()=>setZoom(v=>!v)}><ZoomIn size={17}/> Zoom</button>}
-    <button className="motion-toggle" aria-pressed={enabled} onClick={motion}><Smartphone size={17}/> Movimento</button>
+    <button aria-label="Virar" title="Virar" onClick={()=>flip(v=>!v)}><Rotate3D size={20}/></button>
+    {!turned&&photo&&<button aria-label="Zoom" title="Zoom" aria-pressed={zoom} onClick={()=>setZoom(v=>!v)}><ZoomIn size={20}/></button>}
+    <button aria-label="Movimento" title="Movimento" className="motion-toggle" aria-pressed={enabled} onClick={motion}><Smartphone size={20}/></button>
    </footer>
   </section>
  </Modal>

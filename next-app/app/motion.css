@@ -43,12 +43,19 @@
 .focus-button{background:linear-gradient(100deg,#49119d,#7932db);color:white;width:100%;border-radius:14px;font-weight:700;min-height:46px;margin:6px 0}
 dialog.native-modal.focus-room[open]{padding:0;color:white;background:radial-gradient(ellipse at 50% 40%,#51257e,#130d22 76%);overflow:auto;overscroll-behavior:contain}
 .focus-inner,.win-panel{width:min(100%,520px);text-align:center;padding: max(14px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));margin:auto}
-.focus-inner header{justify-content:space-between;font-size:21px;font-weight:800}
+/* Only the visible face determines height. */
+.item-flip-inner,.focus-flip{position:relative}
+.item-flip-inner>.item-flip-face[aria-hidden=true],.focus-flip>.cc-item-card[aria-hidden=true]{position:absolute;inset:0;overflow:hidden}
+.item-flip-front .cc-card-signature{padding-top:0}
+.item-flip-front .cc-card-footer{margin-top:6px}
+.focus-room .focus-inner{min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:max(4px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+.focus-inner header{justify-content:space-between;font-size:14px;font-weight:600;padding-left:10px}
+.focus-inner .focus-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .focus-inner footer button{border-radius:18px;background:#ffffff1c;padding:6px 10px;font-size:13px}
-.focus-inner footer{flex-wrap:wrap}
+.focus-inner footer{gap:16px;flex-wrap:wrap}
 .focus-inner footer button[aria-pressed=true]{background:#fff;color:#431284}
-.focus-inner p{font-size:14px;min-height:20px}
-.focus-stage{perspective:950px;touch-action:none;user-select:none;cursor:grab;padding:20px 0}
+
+.focus-stage{display:grid;place-items:center;perspective:950px;touch-action:none;user-select:none;cursor:grab;padding:20px 0}
 .focus-tilt{margin:auto;width:min(78vw,38dvh,335px);min-width:186px;transform:rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg));--foil:#a69bff}
 .focus-tilt,.focus-flip{transform-style:preserve-3d}
 .focus-flip{display:grid;transition:transform .45s cubic-bezier(.24,.68,.18,1)}

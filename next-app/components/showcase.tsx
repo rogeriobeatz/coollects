@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {ChevronLeft,ChevronRight,Pause,Play} from 'lucide-react'
 import {CollectibleCard} from './collectible-card'
-import {HyperFocus} from './hyperfocus'
+import {HyperFocus,startMotion} from './hyperfocus'
 import type {ItemRow} from '@/lib/catalog'
 import Link from 'next/link'
 
@@ -26,7 +26,7 @@ export function Showcase(){
  const [cards,setCards]=useState(samples)
  const [index,setIndex]=useState(0)
  const [paused,pause]=useState(false)
- const [open,show]=useState(false)
+ const [open,show]=useState<Promise<boolean>|null>(null)
  const [offset,move]=useState(0)
  const start=useRef<number|null>(null)
  const moved=useRef(false)
@@ -67,7 +67,7 @@ export function Showcase(){
    else if(!moved.current){
     const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width
     if(cards.length>1&&(x<.23||x>.77))step(x<.23?-1:1)
-    else show(true)
+    else show(startMotion())
    }
    start.current=null;move(0)
   }}>
@@ -77,7 +77,7 @@ export function Showcase(){
      zIndex:pos?1:2,transform:'translateX(calc('+pos*91+'% + '+offset+'px)) translateY('+(pos?3:0)+'%) rotate('+(pos*12+offset*.045)+'deg) scale('+(pos ? .79 : 1)+')'
     }}><CollectibleCard item={item} href="" photoUrl={item.photo} staticCard focus="collector"/></div>
    })}
-   <button className="fan-open" aria-label={'Ver '+active.name+' em HiperFoco'} onFocus={stop} onClick={e=>{if(e.detail===0)show(true)}}/>
+   <button className="fan-open" aria-label={'Ver '+active.name+' em HiperFoco'} onFocus={stop} onClick={e=>{if(e.detail===0)show(startMotion())}}/>
   </div>
   <div className="fan-tools">
    {cards.length>1&&<button aria-label="Anterior" onClick={()=>{stop();step(-1)}}><ChevronLeft/></button>}
@@ -88,6 +88,6 @@ export function Showcase(){
    </>}
   </div>
   <p>{active.notes||'Cada coleção tem uma história. Qual é a sua?'}</p>
-  {open&&<HyperFocus key={active.id} item={active} photo={active.photo} onClose={()=>show(false)}/>}
+  {open&&<HyperFocus permission={open} key={active.id} item={active} photo={active.photo} onClose={()=>show(null)}/>}
  </section>
 }
