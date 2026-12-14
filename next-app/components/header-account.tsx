@@ -16,7 +16,7 @@ export function HeaderAccount(){
   if(!user){setIdentity({name:'Colecionador'});return}
   const db=getBrowserClient();if(!db)return
   let active=true
-  void db.from('profiles').select('display_name,username').eq('id',user.id).maybeSingle()
+  void Promise.resolve(db.from('profiles').select('display_name,username').eq('id',user.id).maybeSingle())
    .then(({data})=>{if(active&&data)setIdentity({name:data.display_name||data.username||'Colecionador'})})
    .catch(()=>{})
   return()=>{active=false}
