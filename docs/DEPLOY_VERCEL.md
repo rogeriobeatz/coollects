@@ -33,7 +33,7 @@ A Edge Function delete-account utiliza SUPABASE_SERVICE_ROLE_KEY apenas no ambie
 Execute os checks locais e os cenários reais de RELEASE_QA.md antes da abertura pública. Auditorias históricas não comprovam a versão atualmente publicada. Os ajustes de experiência de 21/10 usam a Data API existente; não exigem migração nova.
 
 - Atendimento e privacidade: contato@coollects.com.br; testar recebimento e definir o procedimento operacional.
-- Validar limites do Storage, custos KIE, CAPTCHA/rate limits de cadastro, monitoramento e backups.
+- Validar limites do Storage, custos do provedor de IA, CAPTCHA/rate limits de cadastro, monitoramento e backups.
 - Revisão jurídica permanece necessária; disponibilizar contato não certifica conformidade.
 - PWA armazena apenas a página offline no service worker; miniaturas visuais ficam no IndexedDB e são apagadas no logout.
 - Não usar credenciais do PHP legado. Revogar qualquer segredo antigo que tenha sido publicado no histórico.
