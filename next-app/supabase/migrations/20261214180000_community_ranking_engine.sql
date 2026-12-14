@@ -128,24 +128,6 @@ begin
     jsonb_build_object('metric','followers'),pg_catalog.now()
   from ranked where position<=100;
 
-  -- Most active collectors, measured by valid public miniatures added in each period.
-  insert into public.community_ranking_entries(category,period_type,period_start,subject_type,subject_id,score,position,metadata,calculated_at)
-  with periods as (
-    select 'week'::text period_type, week_start period_start, week_boundary starts_at, next_week_boundary ends_at
-    union all
-    select 'month', month_start, month_boundary, next_month_boundary
-  ), counts as (
-    select p.period_type,p.period_start,i.owner_id,count(*)::numeric score
-    from periods p join public.items i on i.created_at>=p.starts_at and i.created_at<p.ends_at
-    where i.is_public and i.category='Miniaturas'
-    group by p.period_type,p.period_start,i.owner_id
-  ), ranked as (
-    select c.*,row_number() over(partition by c.period_type order by c.score desc,c.owner_id) position from counts c
-  )
-  select 'most_active',period_type,period_start,'user',owner_id,score,position,
-    jsonb_build_object('metric','public_miniatures_added'),pg_catalog.now()
-  from ranked where position<=100;
-
   -- Most admired public collections. Hidden/private collections never enter.
   insert into public.community_ranking_entries(category,period_type,period_start,subject_type,subject_id,score,position,metadata,calculated_at)
   with counts as (
