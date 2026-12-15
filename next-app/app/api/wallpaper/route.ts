@@ -7,11 +7,13 @@ import {wallpaperPrompt} from '@/lib/wallpaper-prompt'
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
-// Preview is limited to invited accounts. The provider project controls the global quota.
+// The provider project controls the global quota.
 const lastAttempt = new Map<string, number>()
 const waitMs = 60_000
 const headers = {'Cache-Control': 'private, no-store'}
-const betaOwner = () => process.env.WALLPAPER_AI_USER_ID?.trim()
+// Permit signed-in testers on this protected Vercel branch preview only.
+const betaPreview = () => process.env.VERCEL_ENV === 'preview'
+ && process.env.VERCEL_GIT_COMMIT_REF === 'feat/miniature-wallpaper-studio'
 const providerKey = () => process.env.WALLPAPER_AI_API_KEY || process.env.GEMINI_API_KEY
 const fail = (error: string, status: number) => NextResponse.json({error}, {status, headers})
 
@@ -24,11 +26,11 @@ function mimeOf(bytes: Uint8Array) {
 
 export async function GET() {
  let enabled = false
- if (betaOwner() && providerKey()) {
+ if (betaPreview() && providerKey()) {
   try {
    const db = await createSupabaseServerClient()
    const {data:{user}} = await db.auth.getUser()
-   enabled = Boolean(user?.id && user.id === betaOwner())
+   enabled = Boolean(user?.id)
   } catch {}
  }
  return NextResponse.json({enabled}, {headers})
@@ -36,13 +38,11 @@ export async function GET() {
 
 export async function POST(request: Request) {
  const key = providerKey()
- const owner = betaOwner()
- if (!key || !owner) return fail('A geração com IA ainda não está habilitada neste ambiente.', 503)
+ if (!key || !betaPreview()) return fail('A geração com IA ainda não está habilitada neste ambiente.', 503)
  try {
   const db = await createSupabaseServerClient()
   const {data: {user}} = await db.auth.getUser()
   if (!user) return fail('Entre na sua conta para gerar a arte.', 401)
-  if (user.id !== owner) return fail('O teste de geração ainda não está liberado para esta conta.', 403)
   if (!request.headers.get("content-type")?.startsWith("application/json")) return fail("Pedido inválido.", 415)
   const length = Number(request.headers.get('content-length'))
   if (!Number.isFinite(length) || length > 1024) return fail('Pedido inválido.', 400)
