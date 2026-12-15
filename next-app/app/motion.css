@@ -143,3 +143,33 @@ dialog.native-modal.focus-room:has(.focus-inner)[open]{background:#10091d}
 @media(prefers-reduced-motion:reduce){
  .focus-mist,.focus-halo{animation:none;transform:none}
 }
+
+/* The three public entry screens share a logo; their panels move independently. */
+html[data-entry-phase=native] [data-entry-logo]{view-transition-name:entry-logo}
+html[data-entry-phase=native] [data-entry-page=home] [data-entry-panel]{view-transition-name:entry-copy}
+html[data-entry-phase=native] [data-entry-page=login] [data-entry-panel]{view-transition-name:entry-login}
+html[data-entry-phase=native] [data-entry-page=start] [data-entry-panel]{view-transition-name:entry-start}
+html[data-entry-phase=native]::view-transition-group(entry-logo){animation-duration:460ms;animation-timing-function:cubic-bezier(.22,.8,.22,1);z-index:4}
+html[data-entry-phase=native]::view-transition-group(entry-copy){z-index:3}
+html[data-entry-phase=native]::view-transition-group(entry-login),html[data-entry-phase=native]::view-transition-group(entry-start){z-index:2}
+html[data-entry-phase=native]::view-transition-old(root),html[data-entry-phase=native]::view-transition-new(root){animation-duration:410ms}
+html[data-entry-phase=native]::view-transition-old(entry-copy){animation:entry-copy-out 210ms ease both}
+html[data-entry-phase=native]::view-transition-new(entry-copy){animation:entry-copy-in 300ms ease 110ms both}
+html[data-entry-phase=native]::view-transition-new(entry-login){animation:entry-sheet-up 420ms cubic-bezier(.2,.8,.2,1) 55ms both}
+html[data-entry-phase=native]::view-transition-old(entry-login){animation:entry-sheet-down 360ms cubic-bezier(.4,0,.7,1) both}
+html[data-entry-phase=native]::view-transition-new(entry-start){animation:entry-start-in 415ms cubic-bezier(.2,.8,.2,1) 55ms both}
+html[data-entry-phase=native]::view-transition-old(entry-start){animation:entry-start-out 255ms ease both}
+html[data-entry-phase=leaving] [data-entry-page=home] [data-entry-panel]{animation:entry-copy-out 155ms ease both}
+html[data-entry-phase=leaving] [data-entry-page=login] [data-entry-panel]{animation:entry-sheet-down 155ms ease both}
+html[data-entry-phase=leaving] [data-entry-page=start] [data-entry-panel]{animation:entry-start-out 155ms ease both}
+html[data-entry-phase=arriving][data-entry-motion=home] [data-entry-page=home] [data-entry-panel]{animation:entry-copy-in 350ms ease both}
+html[data-entry-phase=arriving][data-entry-motion=login] [data-entry-page=login] [data-entry-panel]{animation:entry-sheet-up 420ms cubic-bezier(.2,.8,.2,1) both}
+html[data-entry-phase=arriving][data-entry-motion=start] [data-entry-page=start] [data-entry-panel]{animation:entry-start-in 415ms cubic-bezier(.2,.8,.2,1) both}
+html[data-entry-phase=arriving][data-entry-motion=login] [data-entry-page=login] [data-entry-logo]{display:inline-block;animation:entry-logo-grow 420ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes entry-copy-out{to{opacity:0;transform:translateY(-12px)}}
+@keyframes entry-copy-in{from{opacity:0;transform:translateY(12px)}}
+@keyframes entry-sheet-up{from{opacity:0;transform:translateY(34svh)}}
+@keyframes entry-sheet-down{to{opacity:0;transform:translateY(35svh)}}
+@keyframes entry-start-in{from{opacity:0;transform:translateY(-36px) scale(.98)}}
+@keyframes entry-start-out{to{opacity:0;transform:translateY(-28px)}}
+@keyframes entry-logo-grow{from{opacity:.75;transform:scale(.64)}}
