@@ -94,7 +94,7 @@ dialog.native-modal.focus-room[open]{padding:0;color:white;background:radial-gra
 .header-account-link .collector-avatar.is-community-champion:after{left:-8px;right:auto;transform:rotate(-18deg)}
 .explore-grid .is-automatic-shell{align-self:start}
 dialog.native-modal.focus-room:has(.focus-inner)[open]{background:#10091d}
-.focus-room .focus-inner{width:100%;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#1a1520,#09080d 73%)}
+.focus-room .focus-inner{width:100%;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,color-mix(in srgb,var(--deck-frame) 65%,#100b14),color-mix(in srgb,var(--deck-frame) 31%,#0b080e) 55%,color-mix(in srgb,var(--deck-frame) 16%,#08070b) 100%)}
 .focus-inner header{position:relative;justify-content:center;padding:0;min-height:44px;letter-spacing:.08em;text-transform:uppercase}
 .focus-inner header button{position:absolute;right:0;top:0}
 .focus-inner footer{position:relative;min-height:48px;gap:0}
