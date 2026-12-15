@@ -169,7 +169,11 @@ export function HyperFocus({item,photo,onClose,permission}:{permission:Promise<b
    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();flip(v=>!v)}
   }}>
    <header><strong>HiperFoco View</strong><button aria-label="Fechar HiperFoco" onClick={onClose}><X size={18}/></button></header>
-   {fx&&<div className="focus-stars" aria-hidden="true"><i/><i/></div>}
+   {fx&&<div className="focus-atmosphere" aria-hidden="true">
+    <span className="focus-halo"/>
+    <span className="focus-mist focus-mist-back"/>
+    <div className="focus-stars"><i/><i/></div>
+   </div>}
    <div ref={stage} className="focus-stage" onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up}
     onPointerLeave={()=>{if(!points.current.size&&!enabled)tilt(0,0)}} onDoubleClick={()=>{if(pointerType.current==='mouse')toggleZoom()}}>
     <div ref={card} className={'focus-tilt finish-'+finish} style={{'--focus-zoom':zoom} as React.CSSProperties}>
@@ -180,6 +184,7 @@ export function HyperFocus({item,photo,onClose,permission}:{permission:Promise<b
      </div>
     </div>
    </div>
+   {fx&&<span className="focus-mist focus-mist-front" aria-hidden="true"/>}
    <p className="focus-hint" role="status">{hint}</p>
    <footer>
     <BrandLogo/>
