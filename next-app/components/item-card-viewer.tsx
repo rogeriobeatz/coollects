@@ -16,6 +16,7 @@ export function ItemCardViewer({item,photoUrl,headingLevel='h3',vehicleEditHref,
  const hasMiniaturePhoto=ownItem&&!!photoUrl&&item.category==='Miniaturas'
  useEffect(()=>{
   setWallpaperEnabled(false)
+  if(new URLSearchParams(location.search).get('wallpaper')==='1')setWallpaper(true)
   if(!hasMiniaturePhoto)return
   const controller=new AbortController()
   void fetch('/api/wallpaper',{signal:controller.signal,cache:'no-store'})
@@ -46,7 +47,7 @@ export function ItemCardViewer({item,photoUrl,headingLevel='h3',vehicleEditHref,
   </div>
   <button className="focus-button" onClick={()=>setImmersive(startMotion())}>✦ Ver em HiperFoco</button>
   {immersive&&<HyperFocus permission={immersive} item={item} photo={photoUrl} onClose={()=>setImmersive(null)}/>}
-  {hasMiniaturePhoto&&wallpaperEnabled&&<button type="button" className="wallpaper-entry" onClick={()=>setWallpaper(true)}><ImageIcon size={17}/> Criar papel de parede</button>}
+  {hasMiniaturePhoto&&wallpaperEnabled&&<button type="button" className="wallpaper-entry" onClick={()=>setWallpaper(true)}><ImageIcon size={17}/> Estúdio de wallpaper</button>}
   {hasMiniaturePhoto&&wallpaperEnabled&&wallpaper&&photoUrl&&<WallpaperStudio key={photoUrl} item={item} photo={photoUrl} onClose={()=>setWallpaper(false)}/>}
   {!back&&specs.length>0&&<details className="item-miniature-specs"><summary>Ficha da miniatura <span>{specs.length} detalhes</span></summary><dl>{specs.map(spec=><div key={spec.key}><dt>{spec.label}</dt><dd>{spec.value}</dd></div>)}</dl></details>}
  </div>

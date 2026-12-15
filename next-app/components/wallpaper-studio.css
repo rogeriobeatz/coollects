@@ -21,3 +21,13 @@ dialog.native-modal.wallpaper-dialog{background:#16131c;color:#f7f3ff;overflow:a
 .wallpaper-settings small{color:#c4b9cf}
 .wallpaper-settings select{width:100%;min-height:44px;border-radius:10px;border:1px solid #ffffff40;background:#26212f;color:inherit;padding:6px 9px}
 .wallpaper-settings select:disabled{opacity:.8}
+.wallpaper-settings fieldset{padding:0;margin:0;border:0;min-width:0}
+.wallpaper-settings legend{padding:0;margin-bottom:6px;font-weight:700}
+.wallpaper-styles{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.wallpaper-styles.wallpaper-tones{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wallpaper-styles button{min-height:44px;border:1px solid #ffffff36;border-radius:10px;background:#26212f;color:inherit;padding:4px}
+.wallpaper-styles button[aria-pressed=true]{border-color:#cfafff;background:#402b59;font-weight:700}
+.wallpaper-progress{display:grid;gap:10px;padding:12px;background:#261d33;border-radius:12px}
+.wallpaper-notice{position:fixed;z-index:120;bottom:max(91px,calc(65px + env(safe-area-inset-bottom)));left:50%;transform:translateX(-50%);width:min(92vw,420px);display:flex;align-items:center;gap:10px;padding:10px 12px;background:#281a3c;color:white;border-radius:14px;box-shadow:0 6px 25px #0006;font-size:13px}
+.wallpaper-notice a{white-space:nowrap;text-decoration:underline;color:#e9d9ff;margin-left:auto}
+.wallpaper-notice button{border:0;background:none;color:white;font-size:23px;min-width:35px;min-height:38px}
