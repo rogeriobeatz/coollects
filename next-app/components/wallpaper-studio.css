@@ -6,17 +6,16 @@ dialog.native-modal.wallpaper-dialog{background:#16131c;color:#f7f3ff;overflow:a
 .wallpaper-studio header button{margin-left:auto;display:grid;place-items:center;width:44px;height:44px;background:none;color:inherit;border:0}
 .wallpaper-workspace{display:grid;gap:14px;justify-items:center}
 .wallpaper-preview{position:relative;width:min(72vw,240px,calc(48dvh * 9 / 16));overflow:hidden;border:1px solid #ffffff42;border-radius:18px;background:#26212f}
-.wallpaper-preview canvas{display:block;width:100%;height:auto;aspect-ratio:9/16}
+.wallpaper-preview img{display:block;width:100%;aspect-ratio:9/16;object-fit:contain}
 .wallpaper-clock{position:absolute;top:8%;left:0;right:0;text-align:center;font-size:clamp(20px,8vw,38px);font-weight:700;color:white;text-shadow:0 1px 8px #000a;mix-blend-mode:difference;pointer-events:none}
 .wallpaper-settings{display:grid;gap:12px;width:min(100%,320px);font-size:14px}
 .wallpaper-settings label{display:grid;gap:4px}
 .wallpaper-settings input{accent-color:#bb92ff}
 .wallpaper-settings .wallpaper-toggle{display:flex;align-items:center;gap:8px}
-.wallpaper-styles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.wallpaper-styles button,.wallpaper-save{min-height:44px;border-radius:10px;font-weight:700}
-.wallpaper-styles button{background:#26212f;color:inherit;border:1px solid #ffffff29}
-.wallpaper-styles button[aria-pressed=true]{border-color:#bc92ff;background:#392653}
 .wallpaper-save{display:flex;align-items:center;justify-content:center;gap:7px;background:#d4baff;color:#24133b;border:0}
 .wallpaper-save:disabled{opacity:.55}
 .wallpaper-settings p{margin:0}
 @media(min-width:630px){.wallpaper-workspace{grid-template-columns:1fr 1fr;align-items:center;padding:14px}.wallpaper-preview{width:min(100%,300px,calc(75dvh * 9 / 16))}}
+.wallpaper-generate{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:1px solid #a285cb;border-radius:10px;background:#392653;color:#f7f3ff;font-weight:700}
+.wallpaper-generate:disabled{opacity:.58}
+.wallpaper-settings small{color:#c4b9cf}
