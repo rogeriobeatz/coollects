@@ -1,6 +1,8 @@
 import type {ItemRow} from './catalog'
 import {itemCardPalette} from './item-card-theme'
 
+export const MIN_FOCUS_ZOOM=1.14
+
 function loadImage(src:string){
  return new Promise<HTMLImageElement>((resolve,reject)=>{
   const img=new Image()

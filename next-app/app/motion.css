@@ -51,10 +51,9 @@ dialog.native-modal.focus-room[open]{padding:0;color:white;background:radial-gra
 .focus-inner .focus-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .focus-inner footer button{border-radius:18px;background:#ffffff1c;padding:6px 10px;font-size:13px}
 .focus-inner footer{gap:16px;flex-wrap:wrap}
-.focus-inner footer button[aria-pressed=true]{background:#fff;color:#431284}
 
-.focus-stage{display:grid;place-items:center;perspective:950px;touch-action:none;user-select:none;cursor:grab;padding:20px 0}
-.focus-tilt{margin:auto;width:min(78vw,38dvh,335px);min-width:186px;transform:rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg));--foil:#a69bff}
+.focus-stage{display:grid;place-items:center;perspective:950px;touch-action:none;user-select:none;cursor:grab;padding:10px 0}
+.focus-tilt{margin:auto;width:min(87vw,calc((100dvh - 200px)*.79),480px);min-width:min(164px,78vw);transform:rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg));--foil:#a69bff}
 .focus-tilt,.focus-flip{transform-style:preserve-3d}
 .focus-flip{display:grid;transition:transform .45s cubic-bezier(.24,.68,.18,1)}
 .focus-flip.turned{transform:rotateY(180deg)}
@@ -98,13 +97,19 @@ dialog.native-modal.focus-room:has(.focus-inner)[open]{background:#10091d}
 .focus-room .focus-inner{width:100%;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--deck-frame) 65%,#10091d),#10091d 76%)}
 .focus-inner header{position:relative;justify-content:center;padding:0;min-height:44px;letter-spacing:.08em;text-transform:uppercase}
 .focus-inner header button{position:absolute;right:0;top:0}
-.focus-inner footer{flex-direction:column;gap:10px}
-.focus-inner footer .official-logo{width:135px;height:auto}
+.focus-inner footer{position:relative;min-height:48px;gap:0}
+.focus-inner footer .focus-actions{position:absolute;right:0;gap:2px}
+.focus-inner footer button{background:none;color:#ffffffad;padding:0;font-weight:600}
+.focus-inner footer button:hover,.focus-inner footer button:focus-visible{color:white}
+.focus-fx[aria-pressed=false]{text-decoration:line-through;text-decoration-thickness:1px}
+.focus-inner footer small{position:absolute;bottom:100%;color:#fff;background:#160f22;padding:4px 8px}
+.focus-inner footer .official-logo{width:clamp(94px,26vw,137px);height:auto}
 .focus-actions{display:flex;gap:12px}
 .focus-actions button:disabled{opacity:.44}
 .focus-stage,.focus-inner header,.focus-inner footer{z-index:1}
 .focus-flip .cc-item-cover:has(>img){background:var(--deck-frame);animation:none}
-.focus-flip .cc-item-cover>img{object-fit:cover;transform:scale(var(--focus-zoom,1));transform-origin:var(--lx,50%) var(--ly,50%)}
+.focus-flip .cc-item-cover>img{object-fit:cover;animation:none;transform:translate(var(--photo-x,0px),var(--photo-y,0px)) scale(var(--focus-zoom,1.14));transform-origin:center}
+@media(prefers-reduced-motion:reduce){.focus-flip .cc-item-cover>img{translate:none;transform:scale(var(--focus-zoom,1.14))}}
 .focus-stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .focus-stars i{position:absolute;inset:-32px;background:radial-gradient(circle at 17% 30%,#fff8 0 1px,transparent 2px),radial-gradient(circle at 73% 64%,#fff6 0 1px,transparent 2px);background-size:143px 197px;transform:translate(var(--dust-x,0px),var(--dust-y,0px));animation:focus-drift 23s ease-in-out infinite alternate}
 .focus-stars i+i{background-size:229px 271px;rotate:12deg;opacity:.42;animation-duration:31s}

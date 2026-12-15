@@ -4,7 +4,7 @@ import {X,Share2} from 'lucide-react'
 import {Modal} from './modal'
 import {ItemCardContent} from './collectible-card'
 import {BrandLogo} from './brand-logo'
-import {hyperfocusStory} from '@/lib/hyperfocus-export'
+import {MIN_FOCUS_ZOOM,hyperfocusStory} from '@/lib/hyperfocus-export'
 import {itemCardStyle} from '@/lib/item-card-theme'
 import type {ItemRow} from '@/lib/catalog'
 import {useJourney} from './journey'
@@ -26,12 +26,17 @@ export function HyperFocus({item,photo,onClose,permission}:{permission:Promise<b
  const [turned,flip]=useState(false)
  const [enabled,enable]=useState(false)
  const [hint,say]=useState('Arraste para inclinar ou deslize para virar.')
- const [zoom,setZoom]=useState(1)
+ const [zoom,setZoom]=useState(MIN_FOCUS_ZOOM)
  const [fx,setFx]=useState(true)
  const [story,setStory]=useState<File|null>(null)
  const [exportError,setExportError]=useState(false)
  const room=useRef<HTMLElement>(null)
- const zoomStart=useRef(1)
+ const zoomStart=useRef(MIN_FOCUS_ZOOM)
+ const pointerType=useRef('')
+ const lastTap=useRef<{time:number;x:number;y:number}|null>(null)
+ function toggleZoom(){
+  if(photo&&!turned)setZoom(value=>value>MIN_FOCUS_ZOOM+.03?MIN_FOCUS_ZOOM:1.65)
+ }
  useEffect(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)setFx(false)},[])
  useEffect(()=>{
   setStory(null);setExportError(false)
@@ -66,6 +71,9 @@ export function HyperFocus({item,photo,onClose,permission}:{permission:Promise<b
    if(!el)return
    room.current?.style.setProperty('--dust-x',x+'px')
    room.current?.style.setProperty('--dust-y',y+'px')
+   // Move the photo inside the clipped window, independently of the card.
+   el.style.setProperty('--photo-x',clamp(-x*.32,5.5)+'%')
+   el.style.setProperty('--photo-y',clamp(-y*.32,5.5)+'%')
    el.style.setProperty('--yaw',x+'deg')
    el.style.setProperty('--pitch',-y+'deg')
    el.style.setProperty('--lx',50+x*2+'%')
@@ -108,6 +116,7 @@ export function HyperFocus({item,photo,onClose,permission}:{permission:Promise<b
  }
  function down(e:Touch){
   if((e.target as Element).closest('a,button'))return
+  pointerType.current=e.pointerType
   e.currentTarget.setPointerCapture(e.pointerId)
   zoomStart.current=zoom
   origin.current={x:e.clientX,y:e.clientY,d:track(e),time:performance.now()}
@@ -121,13 +130,23 @@ export function HyperFocus({item,photo,onClose,permission}:{permission:Promise<b
    return
   }
   const d=track(e),o=origin.current
-  if(o.d){if(d)setZoom(Math.min(2.5,Math.max(1,zoomStart.current*d/o.d)));return}
+  if(o.d){
+   if(d&&photo&&!turned)setZoom(Math.min(2.5,Math.max(MIN_FOCUS_ZOOM,zoomStart.current*d/o.d)))
+   return
+  }
   tilt(clamp((e.clientX-o.x)/4,22),clamp((e.clientY-o.y)/4,22))
  }
  function up(e:Touch){
   if(!points.current.delete(e.pointerId))return
   const o=origin.current,dx=e.clientX-o.x
   if(!o.d&&e.type==='pointerup'&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(e.clientY-o.y)*1.6&&performance.now()-o.time<550)flip(v=>!v)
+  if(e.pointerType==='touch'&&e.type==='pointerup'&&!o.d&&Math.hypot(dx,e.clientY-o.y)<12&&performance.now()-o.time<280){
+   const now=performance.now(),previous=lastTap.current
+   if(previous&&now-previous.time<320&&Math.hypot(e.clientX-previous.x,e.clientY-previous.y)<28){
+    toggleZoom()
+    lastTap.current=null
+   }else lastTap.current={time:now,x:e.clientX,y:e.clientY}
+  }else lastTap.current=null
   if(!points.current.size)tilt(0,0)
  }
  const stage=useRef<HTMLDivElement>(null)
@@ -136,7 +155,7 @@ export function HyperFocus({item,photo,onClose,permission}:{permission:Promise<b
   if(!el)return
   function wheel(event:WheelEvent){
    event.preventDefault()
-   if(photo&&!turned)setZoom(value=>Math.min(2.5,Math.max(1,value-event.deltaY*.003)))
+   if(photo&&!turned)setZoom(value=>Math.min(2.5,Math.max(MIN_FOCUS_ZOOM,value-event.deltaY*.003)))
   }
   el.addEventListener('wheel',wheel,{passive:false})
   return()=>el.removeEventListener('wheel',wheel)
@@ -145,14 +164,14 @@ export function HyperFocus({item,photo,onClose,permission}:{permission:Promise<b
   <section ref={room} className="focus-inner" style={itemCardStyle(item)} onKeyDown={e=>{
    if(photo&&!turned&&['+','=','-','0'].includes(e.key)){
     e.preventDefault()
-    setZoom(value=>e.key==='0'?1:Math.min(2.5,Math.max(1,value+(e.key==='-'?-.2:.2))))
+    setZoom(value=>e.key==='0'?MIN_FOCUS_ZOOM:Math.min(2.5,Math.max(MIN_FOCUS_ZOOM,value+(e.key==='-'?-.2:.2))))
    }
    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();flip(v=>!v)}
   }}>
    <header><strong>HiperFoco View</strong><button aria-label="Fechar HiperFoco" onClick={onClose}><X size={18}/></button></header>
    {fx&&<div className="focus-stars" aria-hidden="true"><i/><i/></div>}
    <div ref={stage} className="focus-stage" onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up}
-    onPointerLeave={()=>{if(!points.current.size&&!enabled)tilt(0,0)}} onDoubleClick={()=>{tilt(0,0);if(photo&&!turned)setZoom(value=>value>1?1:1.55)}}>
+    onPointerLeave={()=>{if(!points.current.size&&!enabled)tilt(0,0)}} onDoubleClick={()=>{if(pointerType.current==='mouse')toggleZoom()}}>
     <div ref={card} className={'focus-tilt finish-'+finish} style={{'--focus-zoom':zoom} as React.CSSProperties}>
      <div className={'focus-flip'+(turned?' turned':'')}>
       {(['collector','gearhead'] as const).map((face,i)=><article key={face} inert={turned!==Boolean(i)} aria-hidden={turned!==Boolean(i)} className={'cc-item-card cc-focus-'+face}>
@@ -165,7 +184,7 @@ export function HyperFocus({item,photo,onClose,permission}:{permission:Promise<b
    <footer>
     <BrandLogo/>
     <div className="focus-actions">
-     <button aria-label="Efeitos visuais" aria-pressed={fx} onClick={()=>setFx(value=>!value)}>FX</button>
+     <button className="focus-fx" aria-label="Efeitos visuais" aria-pressed={fx} onClick={()=>setFx(value=>!value)}>FX</button>
      {photo&&<button aria-label="Compartilhar imagem" title="Compartilhar ou salvar JPG" disabled={!story} onClick={()=>void share()}><Share2 size={19}/></button>}
     </div>
     {exportError&&<small role="status">Esta foto não pôde ser incluída no JPG.</small>}
