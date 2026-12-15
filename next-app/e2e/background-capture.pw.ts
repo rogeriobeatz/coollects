@@ -130,7 +130,7 @@ test('Logout remove o rascunho e ignora o reconhecimento pendente',async({page})
  await expect(page).toHaveURL(/\/$/)
  job.finish()
  await expect(page.locator('.capture-indicator')).toHaveCount(0)
- await page.getByRole('link',{name:'Já tenho conta · Entrar',exact:true}).click()
+ await page.getByRole('link',{name:'Entrar',exact:true}).click()
  await expect(page.locator('.capture-indicator')).toHaveCount(0)
 })
 

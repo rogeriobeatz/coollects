@@ -12,7 +12,7 @@ export async function GET(){
   // Never inherit the visitor's session or use privileged keys for the showcase.
   const signal=AbortSignal.timeout(3500)
   const db=createClient(config.url,config.key,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:(url,init)=>fetch(url,{...init,signal,cache:'no-store'})}})
-  const {data}=await db.from('items').select('id,name,owner_id,brand,category,notes,details,photo_path')
+  const {data}=await db.from('items').select('id,name,owner_id,photo_path')
    .eq('category','Miniaturas').eq('welcome_featured',true).eq('is_public',true)
    .not('photo_path','is',null).order('created_at',{ascending:false}).limit(24)
   if(!data?.length)return reply([])
@@ -24,14 +24,10 @@ export async function GET(){
    return n<3
   }).slice(0,8)
   if(!picks.length)return reply([])
-  const [{data:people},{data:photos}]=await Promise.all([
-   db.from('profiles').select('id,username,display_name').in('id',picks.map(i=>i.owner_id)),
-   db.storage.from(BUCKET).createSignedUrls(picks.map(i=>i.photo_path),300)
-  ])
-  return reply(picks.flatMap(({photo_path,...item})=>{
-   const author=people?.find(p=>p.id===item.owner_id)
+  const {data:photos}=await db.storage.from(BUCKET).createSignedUrls(picks.map(i=>i.photo_path),300)
+  return reply(picks.flatMap(({id,name,photo_path})=>{
    const photo=photos?.find(p=>p.path===photo_path)?.signedUrl
-   return author&&photo?[{...item,notes:(item.notes||'').slice(0,110),author,photo}]:[]
+   return photo?[{id,name,photo}]:[]
   }))
  }catch{return reply([])}
 }

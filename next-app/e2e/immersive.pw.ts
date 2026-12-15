@@ -1,44 +1,37 @@
 import {expect,test} from '@playwright/test'
-import {backendUrl,mockAcervo,ownerId,itemId,item} from './helpers/acervo'
+import {backendUrl,mockAcervo,ownerId,itemId} from './helpers/acervo'
 
 for(const width of [320,390,430]){
- test('Vitrine e HiperFoco por toque e teclado '+width,async({page})=>{
+ test('Vitrine real estilo marquee sem controles em '+width,async({page})=>{
   await page.setViewportSize({width,height:844})
-  await page.route('**/api/showcase',r=>r.fulfill({json:[]}))
+  await page.route('**/api/showcase',r=>r.fulfill({json:[
+   {id:'a',name:'Miniatura A',photo:'/brand/coollects.png'},
+   {id:'b',name:'Miniatura B',photo:'/brand/coollects.png'}
+  ]}))
   await page.goto('/')
-  await expect(page.locator('.fan-open')).toBeVisible()
-  await page.screenshot({path:'.next/artifacts/entrada-'+width+'.png'})
-  const slide=page.locator('.fan-open')
-  const original=await slide.getAttribute('aria-label')
-  await page.mouse.move(width/2,320)
-  await page.mouse.down()
-  await page.mouse.move(width/2-80,320,{steps:8})
-  await page.mouse.up()
-  await expect(slide).not.toHaveAttribute('aria-label',original!)
-  await slide.click()
-  const dialog=page.getByRole('dialog',{name:'HiperFoco'})
-  await expect(dialog).toBeVisible()
-  await page.screenshot({path:'.next/artifacts/hiper-'+width+'.png'})
-  await page.keyboard.press('ArrowRight')
-  await expect(dialog.locator('.cc-focus-gearhead')).toHaveAttribute('aria-hidden','false')
-  await page.keyboard.press('ArrowLeft')
-  await dialog.locator('.focus-stage').dblclick()
-  await expect(dialog.locator('.focus-tilt')).toHaveCSS('--focus-zoom','1.65')
-  await expect(dialog.locator('.cc-item-cover img')).toHaveCSS('object-fit','cover')
-  await page.keyboard.press('Escape')
-  await expect(dialog).toHaveCount(0)
-  await expect(page.getByRole('link',{name:/Já tenho conta/})).toBeVisible()
+  await expect(page.getByRole('img',{name:'Miniatura A'})).toBeVisible()
+  await expect(page.locator('.showcase-track')).toHaveCSS('animation-name','showcase-marquee')
+  await expect(page.locator('.showcase button')).toHaveCount(0)
+  await expect(page.getByRole('link',{name:'Começar minha coleção'})).toHaveAttribute('href','/comecar')
+  await expect(page.getByRole('link',{name:'Entrar',exact:true})).toBeVisible()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
  })
 }
 
-test('Vitrine exibe crédito e história com movimento reduzido',async({page})=>{
+test('Vitrine fica estática com movimento reduzido e oculta na falta de fotos',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'})
- await page.route('**/api/showcase',r=>r.fulfill({json:[{...item,author:{username:'teste'},photo:'/brand/coollects.png',notes:'Minha primeira peça'}]}))
+ await page.route('**/api/showcase',r=>r.fulfill({json:[
+  {id:'a',name:'Miniatura A',photo:'/brand/coollects.png'},
+  {id:'b',name:'Miniatura B',photo:'/brand/coollects.png'}
+ ]}))
  await page.goto('/')
- await expect(page.getByRole('link',{name:'@teste'})).toHaveAttribute('href','/u/teste')
- await expect(page.getByText('Minha primeira peça')).toBeVisible()
- await expect(page.getByLabel('Próxima',{exact:true})).toHaveCount(0)
+ await expect(page.locator('.showcase-track')).toHaveCSS('animation-name','none')
+ await page.route('**/api/showcase',r=>r.fulfill({json:[]}))
+ const fetched=page.waitForResponse(r=>r.url().endsWith('/api/showcase'))
+ await page.reload()
+ await fetched
+ await expect(page.locator('.showcase')).toHaveCount(0)
+ await expect(page.getByRole('link',{name:'Começar minha coleção'})).toBeVisible()
 })
 
 test('Conquista, acabamento e HiperFoco no detalhe',async({page})=>{

@@ -40,6 +40,7 @@ test('Busca por modelo respeita o vínculo público e ranking ignora zeros',asyn
 test('Foto com leitura indisponível permite revisão e mantém história até o cadastro',async({page})=>{
  await page.route('https://cdn.jsdelivr.net/**',route=>route.abort())
  await page.goto('/')
+ await page.getByRole('link',{name:'Começar minha coleção'}).click()
  await page.locator('.first-mini input[type=file]').setInputFiles('public/brand/coollects.png')
  await expect(page.getByRole("textbox",{name:"Miniatura"})).toBeVisible({timeout:15000})
  await page.getByRole('textbox',{name:'Miniatura'}).fill('Datsun 510')
@@ -61,7 +62,7 @@ test('Explorar prioriza rankings e a busca mantém os tipos de coleção',async(
  await expect(page.locator('.ranking-podium-medal')).toHaveText(['1','2','3'])
  await expect(page.locator('.ranking-podium .is-community-champion')).toHaveCount(3)
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
- await page.getByRole('link',{name:'Buscar na comunidade',exact:true}).click()
+ await page.locator('.app-header .back').click()
  await expect(page.locator('.explore-grid .collection-type-badge')).toHaveCount(2)
  await expect(page.locator('.explore-grid .is-automatic-shell .is-automatic-badge')).toHaveCount(1)
  await expect(page.locator('.explore-grid .collection-automatic-note')).toHaveCount(0)

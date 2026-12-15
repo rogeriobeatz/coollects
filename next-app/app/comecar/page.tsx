@@ -1,0 +1,15 @@
+import Link from 'next/link'
+import {BrandLogo} from '@/components/brand-logo'
+import {FirstMini} from '@/components/first-mini'
+
+export const metadata={title:'Começar minha coleção'}
+
+export default function StartCollection(){
+ return <main className="welcome-page welcome-onboarding">
+  <div className="welcome-brand"><Link href="/" aria-label="Voltar ao início"><BrandLogo/></Link></div>
+  <section className="welcome-content" aria-labelledby="start-title">
+   <h1 id="start-title">Sua primeira miniatura</h1>
+   <div className="welcome-actions"><FirstMini/><Link href="/registrar?next=/" className="welcome-enter">Pular cadastro do item</Link></div>
+  </section>
+ </main>
+}
