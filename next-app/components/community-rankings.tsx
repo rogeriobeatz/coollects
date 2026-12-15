@@ -48,7 +48,7 @@ export function CommunityRankings(){
    .then(({data,error})=>{
     if(!active)return
     if(error)throw error
-    setRows(ranked((data||[]) as RankingRow[]))
+    setRows(ranked((data||[]) as RankingRow[]).sort((a,b)=>a.position-b.position))
    })
    .catch(()=>{if(active){setRows([]);setError('Não foi possível carregar este ranking. Tente novamente.') }})
    .finally(()=>{if(active)setLoading(false)})
@@ -71,17 +71,17 @@ export function CommunityRankings(){
    :error?<div className="ranking-empty" role="alert">{error} <button type="button" onClick={()=>setRetry(value=>value+1)}>Tentar novamente</button></div>
    :rows.length===0?<div className="ranking-empty"><Trophy size={28}/><strong>Este ranking ainda está começando.</strong><span>{category==='top_collections'?'A primeira curtida em uma coleção pública abre esta disputa.':'Os destaques aparecem quando há pontuação positiva.'}</span></div>
    :<>
-    {rows.length>=3&&rows[0].subject_type==='user'&&<div className="ranking-podium">
-     {[rows[1],rows[0],rows[2]].map(row=><Link key={row.subject_id} href={row.username?publicUrlPath(row.username):'/explorar'} className={'ranking-podium-person '+podiumClass(row.position)}>
+    {rows[0].subject_type==='user'&&<div className="ranking-podium">
+     {rows.slice(0,3).map(row=><Link key={row.subject_id} href={row.username?publicUrlPath(row.username):'/explorar'} className={'ranking-podium-person '+podiumClass(row.position)}>
       <span className="ranking-podium-medal">{row.position===1?'1':row.position===2?'2':'3'}</span>
-      <CollectorAvatar name={row.display_name||row.username||'Colecionador'} seed={row.subject_id} size="lg"/>
+      <CollectorAvatar rank={row.position} name={row.display_name||row.username||'Colecionador'} seed={row.subject_id} size="lg"/>
       <strong>{row.display_name||row.username||'Colecionador'}</strong><small>{formatScore(row)}</small>
      </Link>)}
     </div>}
-    <ol className="ranking-list">
-     {(rows.length>=3&&rows[0].subject_type==='user'?rows.slice(3):rows).map(row=><li key={row.subject_id} className={row.position<=3?'ranking-top-row':''}>
+    <ol className="ranking-list" start={rows[0].subject_type==='user'?4:1}>
+     {(rows[0].subject_type==='user'?rows.slice(3):rows).map(row=><li key={row.subject_id} className={row.position<=3?'ranking-top-row':''}>
       <span className={'ranking-position '+podiumClass(row.position)}>{String(row.position).padStart(2,'0')}</span>
-      {row.subject_type==='user'?<Link href={row.username?publicUrlPath(row.username):'/explorar'} className="ranking-identity"><CollectorAvatar name={row.display_name||row.username||'Colecionador'} seed={row.subject_id} size="md"/><span><strong>{row.display_name||row.username||'Colecionador'}</strong><small>{row.username?'@'+row.username:'Colecionador'}</small></span></Link>
+      {row.subject_type==='user'?<Link href={row.username?publicUrlPath(row.username):'/explorar'} className="ranking-identity"><CollectorAvatar rank={row.position} name={row.display_name||row.username||'Colecionador'} seed={row.subject_id} size="md"/><span><strong>{row.display_name||row.username||'Colecionador'}</strong><small>{row.username?'@'+row.username:'Colecionador'}</small></span></Link>
        :row.subject_type==='collection'?<Link href={collectionUrlPath(row.subject_id)} className="ranking-identity ranking-text-identity"><span className="ranking-entity-icon"><Layers3 size={19}/></span><span><strong>{row.collection_name||'Coleção'}</strong><small>Coleção pública</small></span></Link>
        :<div className="ranking-identity ranking-text-identity"><span className="ranking-entity-icon"><CarFront size={19}/></span><span><strong>{String(row.metadata?.brand||'')+' '+String(row.metadata?.name||'')}</strong><small>Modelo · multimarcas</small></span></div>}
       <span className="ranking-score">{formatScore(row)}</span>

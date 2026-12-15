@@ -1,4 +1,5 @@
 'use client'
+import {recordProgress} from './journey'
 import {Modal} from './modal'
 import { useCallback,useEffect,useMemo,useRef,useState } from 'react'
 import {useRouter,useSearchParams} from 'next/navigation'
@@ -158,6 +159,7 @@ function Workspace({userId}:{userId:string}){
    if(linkError&&linkError.code!=='23505'){setMessage('Coleção criada, mas não foi possível adicionar o item. Tente salvar novamente para concluir o vínculo.');void refresh();return}
   }
   setSaving(false)
+  if(!editId)recordProgress({owner:userId})
   reset();setFilter('Todas');setMessage('Coleção salva e sincronizada!','success');void refresh()
   if(itemId)router.push('/item/'+encodeURIComponent(itemId))
   }catch{setMessage('Não foi possível concluir a operação. Tente novamente; seus dados continuam aqui.')}

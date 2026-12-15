@@ -119,7 +119,7 @@ test('Visitante vê os itens e pode buscar sem receber controles do proprietári
  await expect(page.getByRole('button', { name: 'Visibilidade da coleção' })).toHaveCount(0)
  await expect(page.getByRole('link', { name: 'Editar coleção', exact: true })).toHaveCount(0)
  await expect(page.getByRole('link', { name: 'Ver perfil de Rogério Silva' })).toHaveAttribute('href', '/u/colecionador_test')
- await expect(page.getByRole('link', { name: 'Voltar', exact: true })).toHaveAttribute('href', '/explorar')
+ await expect(page.getByRole('link', { name: 'Voltar', exact: true })).toHaveAttribute('href', '/explorar#busca')
  await page.getByRole('searchbox', { name: 'Buscar itens nesta coleção' }).fill('não existe')
  await expect(page.getByRole('heading', { name: 'Nenhum item encontrado' })).toBeVisible()
  await page.getByRole('button', { name: 'Limpar busca', exact: true }).click()

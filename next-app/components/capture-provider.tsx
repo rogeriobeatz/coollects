@@ -1,4 +1,5 @@
 'use client'
+import {recordProgress} from './journey'
 import {createContext,useContext,useEffect,useRef,useState,type ChangeEvent,type ReactNode} from 'react'
 import {usePathname,useRouter} from 'next/navigation'
 import {getBrowserClient} from '@/lib/supabase/client'
@@ -48,6 +49,7 @@ function useCaptureSession(){
  const [notice,setNotice]=useState('')
  const [lastSaved,setLastSaved]=useState<{id:string;name:string}|null>(null)
  const savingRef=useRef(false)
+ const privateDraft=useRef(false)
  const saveRequestId=useRef<string|null>(null)
  const requestId=useRef(0)
  const abortRef=useRef<AbortController|null>(null)
@@ -205,6 +207,9 @@ function useCaptureSession(){
   const uploaded:string[]=[]
   let rpcStarted=false
   try{
+   if(privateDraft.current&&collectionIds.length){
+    setNotice('Salve a primeira peça sem coleção para mantê-la privada.');setSaving(false);savingRef.current=false;return
+   }
    const results=await Promise.allSettled(photos.map(p=>uploadImage(db,userId,p.file).then(path=>{uploaded.push(path);return path})))
    if(operation!==epoch.current)throw new Error('session changed')
    if(results.some(r=>r.status==='rejected'))throw new Error('upload')
@@ -217,7 +222,15 @@ function useCaptureSession(){
     p_gallery_paths:paths.slice(1)
    }
    rpcStarted=true
-   let {data:itemId,error}=await db.rpc('create_item_idempotent',payload)
+   const result=privateDraft.current
+    ?await db.from('items').insert({
+      owner_id:userId,creation_request_id:requestKey,name:payload.p_name,brand:payload.p_brand,
+      category,notes:payload.p_notes,details:payload.p_details,photo_path:payload.p_photo_path,
+      gallery_paths:payload.p_gallery_paths,is_public:false
+     }).select('id').single()
+    :await db.rpc('create_item_idempotent',payload)
+   let itemId=privateDraft.current?result.data?.id:result.data
+   const error=result.error
    // A network error can happen after Postgres committed. Resolve by request key
    // before showing failure; never delete files while commit status is unknown.
    if(error||!itemId){
@@ -233,6 +246,7 @@ function useCaptureSession(){
     if(unused.length)await db.storage.from(BUCKET).remove(unused).catch(()=>{})
    }
    notifyCatalogChanged(userId)
+   if(next==='view')recordProgress({owner:userId,name:name.trim(),file:photos[0]?.file})
    if(next==='another'){
     setLastSaved({id:String(itemId),name:name.trim()})
     startOver()
@@ -260,6 +274,7 @@ function useCaptureSession(){
 
  /** Clears the form for the next item; keeps the chosen collections. */
  function startOver(){
+  privateDraft.current=false
   cancelAnalysis()
   saveRequestId.current=null
   photosRef.current.forEach(p=>URL.revokeObjectURL(p.url))
@@ -271,6 +286,7 @@ function useCaptureSession(){
 
 
  function clearSession(){
+  privateDraft.current=false
   firstSave.current=null
   epoch.current++;requestId.current++;abortRef.current?.abort()
   photosRef.current.forEach(photo=>URL.revokeObjectURL(photo.url));photosRef.current=[]
@@ -294,6 +310,7 @@ function useCaptureSession(){
    draftRef.current=true
    manualOnly.current=true
    saveRequestId.current=draft.id
+   privateDraft.current=true
    firstSave.current=draft.id
    setName(draft.name);setBrand(draft.brand);setNotes(draft.story||'');setCategory('Miniaturas')
    setPhotos([{id:draft.id,file:draft.file,url:URL.createObjectURL(draft.file)}])

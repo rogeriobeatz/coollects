@@ -8,5 +8,5 @@ export function CollectionDetailScreen(){
  const origin=useSearchParams().get('origem')
  const {user}=useAccount()
  const fromExplore=origin==='explorar'||!user
- return <Screen compact backHref={fromExplore?"/explorar":"/colecoes"} active={fromExplore?"explorar":"colecoes"} title="Coleção" subtitle=""><PublicCollection id={id}/></Screen>
+ return <Screen compact backHref={fromExplore?"/explorar#busca":"/colecoes"} active={fromExplore?"explorar":"colecoes"} title="Coleção" subtitle=""><PublicCollection id={id}/></Screen>
 }

@@ -9,7 +9,7 @@ export default function TermsPage(){
   <h2>Seu conteúdo</h2>
   <p>Você é responsável pelas fotografias e descrições que publica. Envie apenas conteúdo que tenha direito de compartilhar; não divulgue dados pessoais de terceiros nem conteúdo ilegal, abusivo ou que viole direitos autorais.</p>
   <h2>Privacidade e compartilhamento</h2>
-  <p>Novas coleções são privadas por padrão. Quando você escolhe tornar uma coleção pública, seus itens associados e respectivas imagens e descrições poderão ser vistos por visitantes.</p>
+  <p>Confira a visibilidade de itens e coleções antes de salvar. Quando você escolhe tornar uma coleção pública, seus itens associados e respectivas imagens e descrições poderão ser vistos por visitantes.</p>
   <h2>Identificação de itens</h2>
   <p>O reconhecimento automático, quando disponível, produz sugestões e pode errar. Cabe a você conferir marcas, modelos, anos e edições antes de salvar.</p>
   <h2>Uso responsável</h2>

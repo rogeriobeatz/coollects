@@ -42,19 +42,20 @@ test('Colecionador logado segue, curte e vê a postagem no feed da home',async({
  await expect(page.getByRole('heading',{name:'Novidades da comunidade'})).toHaveCount(0)
 })
 
-test('Notificações mostram novos seguidores e apagam o aviso do sino',async({page})=>{
+test('Notificações mostram novos seguidores e apagam o aviso do avatar',async({page})=>{
  await mockAcervo(page)
  const happened=new Date(Date.now()-60000).toISOString()
  await page.route(backendUrl+'/rest/v1/rpc/my_social_activity',route=>route.fulfill({json:[{kind:'follow',actor_id:visitorId,username:'ana_hw',display_name:'Ana Diecast',item_id:null,item_name:null,happened_at:happened,followed_by_me:false}]}))
  await page.goto('/')
- const bell=page.getByRole('link',{name:'Notificações, há novidades'})
- await expect(bell).toBeVisible()
- await bell.click()
+ const account=page.getByRole('link',{name:'Minha conta, notificações não lidas'})
+ await expect(account.locator('.header-dot')).toBeVisible()
+ await account.click()
+ await page.getByRole('link',{name:/^Notificações/}).click()
  await expect(page.getByRole('region',{name:'Hoje'})).toContainText('Ana Diecast começou a seguir você')
  await expect(page.getByRole('button',{name:'Seguir Ana Diecast'})).toBeVisible()
- await expect(page.getByRole('link',{name:'Notificações',exact:true})).toHaveAttribute('aria-current','page')
+ await expect(page.locator('.header-dot')).toHaveCount(0)
  await page.goto('/')
- await expect(page.getByRole('link',{name:'Notificações',exact:true})).toBeVisible()
+ await expect(page.getByRole('link',{name:'Minha conta',exact:true})).toBeVisible()
 })
 
 test('Falha ao curtir desfaz a curtida e mantém o erro visível',async({page})=>{

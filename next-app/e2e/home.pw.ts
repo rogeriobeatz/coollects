@@ -22,7 +22,7 @@ for (const width of [320, 390]) {
    await expect(page.getByRole('heading', { name: /Qual peça conta/ })).toBeVisible()
    await expect(page.getByRole('navigation', { name: 'Navegação principal' })).toBeVisible()
    await expect(page.getByRole('link', { name: 'Catalogar com IA', exact: true })).toHaveAttribute('href', '/cadastrar')
-   await expect(page.getByRole('link', { name: 'Notificações', exact: true })).toHaveAttribute('href', '/notificacoes')
+   await expect(page.locator('.topbar .header-dot')).toHaveCount(0)
    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
    await page.getByRole('link', { name: 'Cadastrar meu primeiro item', exact: true }).click()
    await expect(page).toHaveURL(/\/cadastrar$/)

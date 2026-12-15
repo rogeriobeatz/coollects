@@ -5,7 +5,7 @@ for(const width of [320,390]){
  test('Cards de coleção usam o mesmo padrão 5:3 em todas as listas: '+width+'px',async({page})=>{
   await page.setViewportSize({width,height:844})
   await mockAcervo(page)
-  for(const path of ['/perfil','/colecoes','/explorar','/u/colecionador_test']){
+  for(const path of ['/perfil','/colecoes','/explorar#busca','/u/colecionador_test']){
    await page.goto(path)
    const card=page.locator('.collector-collection-card').first()
    await expect(card).toBeVisible()
@@ -73,8 +73,9 @@ test('Item: cadastrar, visualizar, editar e excluir sem apagar a coleção',asyn
  await expect(editor).not.toBeVisible()
  await page.getByRole('link',{name:'Meu item atualizado',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Meu item atualizado',exact:true})).toBeVisible()
- await page.getByRole('link',{name:'Excluir',exact:true}).click()
- const dialog=page.getByRole('dialog',{name:'Confirmar exclusão de item'})
+ await page.getByRole('button',{name:'Mais ações do item'}).click()
+ await page.getByRole('menuitem',{name:'Excluir',exact:true}).click()
+ const dialog=page.getByRole('dialog',{name:/Confirmar exclusão d[eo] item/})
  await dialog.getByRole('button',{name:'Cancelar',exact:true}).click()
  expect(state.items).toHaveLength(1)
  await page.goto('/itens?excluir='+itemId)

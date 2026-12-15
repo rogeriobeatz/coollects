@@ -125,6 +125,10 @@ export async function mockAcervo(page:Page,options:{emptyCollections?:boolean;em
    const match=url.searchParams.get('or')!.match(/name\.ilike\.("(?:\\.|[^"\\])*")/)
    if(match){const term=(JSON.parse(match[1]) as string).slice(1,-1).replace(/\\(.)/g,'$1').toLocaleLowerCase('pt-BR');result=result.filter(row=>[row.name,row.category,'description' in row?row.description:'','Rogério Silva','colecionador_test'].join(' ').toLocaleLowerCase('pt-BR').includes(term))}
   }
+  if(method==='POST'&&table==='items'){
+   const row={...item,...request.postDataJSON(),id:itemId}
+   state.items.push(row);result=[row]
+  }
   if(method==='POST'&&table==='collections'){
    const record={...collection,...request.postDataJSON(),id:collectionId}
    state.collections.push(record);result=[record]

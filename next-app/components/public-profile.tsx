@@ -16,6 +16,7 @@ import { FollowButton } from './social-interactions'
 import { ItemGridSkeleton,SocialItemGrid } from './social-item-grid'
 import { ShareButton } from './share-button'
 import {milestones} from '@/lib/community-milestones'
+import {Achievements} from './journey'
 import { ProfileHonors } from './profile-honors'
 import { ProfileRecognition } from './profile-recognition'
 import { navigateTabs } from '@/lib/tab-navigation'
@@ -78,7 +79,7 @@ export function PublicProfile({username}:{username:string}){
 
  if(status==='loading')return <ProfileSkeleton/>
  if(status==='error')return <div className="empty-collection-panel" role="alert"><EmptyIllustration kind="unavailable"/><h2>Não foi possível abrir este perfil.</h2><p>Verifique sua conexão e tente de novo.</p><button type="button" className="pill-btn" onClick={()=>setAttempt(value=>value+1)}>Tentar novamente</button></div>
- if(status==='missing'||!profile)return <div className="empty-collection-panel"><EmptyIllustration kind="unavailable"/><h2>Perfil não encontrado.</h2><p>O endereço pode ter mudado ou o perfil não existe mais.</p><Link className="pill-btn" href="/explorar">Descobrir colecionadores</Link></div>
+ if(status==='missing'||!profile)return <div className="empty-collection-panel"><EmptyIllustration kind="unavailable"/><h2>Perfil não encontrado.</h2><p>O endereço pode ter mudado ou o perfil não existe mais.</p><Link className="pill-btn" href="/explorar#busca">Descobrir colecionadores</Link></div>
 
  const isOwner=user?.id===profile.id
  const name=profile.display_name||profile.username
@@ -112,6 +113,7 @@ export function PublicProfile({username}:{username:string}){
   {social&&social.public_items>0&&<ul aria-label="Marcos da comunidade" className="community-milestones">
    {milestones(social.public_items,social.followers,social.likes_received).map(title=><li key={title}>{title}</li>)}
   </ul>}
+  {isOwner&&<Achievements/>}
   <ProfileHonors profileId={profile.id}/>
   {socialError&&<p className="profile-inline-error" role="alert">Não foi possível carregar as conexões deste perfil. <button type="button" onClick={()=>setAttempt(value=>value+1)}>Tentar novamente</button></p>}
 

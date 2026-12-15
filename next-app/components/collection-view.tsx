@@ -47,6 +47,6 @@ export function CollectionView<T extends {id:string}>({items,renderCard,getItem,
       <button type="button" aria-pressed={focus==='gearhead'} onClick={()=>setFocus('gearhead')}><Gauge size={15}/>Gearhead <small>Ficha técnica</small></button>
      </div>
     </>}
-  {mode==='baralho'&&getItem?<div ref={deck} className="item-deck-anchor"><ItemDeck items={items} getItem={getItem}/></div>:<div className={'cc-view-items cc-mode-'+mode}>{items.map(item=><div key={item.id} className="cc-view-cell">{renderCard(item)}</div>)}</div>}
+  {mode==='baralho'&&getItem?<div ref={deck} className="item-deck-anchor"><ItemDeck items={items} getItem={getItem}/></div>:<div className={'cc-view-items cc-mode-'+(mode==='lista'?'list':mode)}>{items.map(item=><div key={item.id} className="cc-view-cell">{renderCard(item)}</div>)}</div>}
  </div>
 }
