@@ -9,7 +9,7 @@ export function getBrowserClient():SupabaseClient|null {
  const config=supabaseConfig()
  if(!config)return null
  if(!browserClient){
-  browserClient=createBrowserClient(config.url,config.key)
+  browserClient=createBrowserClient(config.url,config.key,{auth:{detectSessionInUrl:typeof window!=='undefined'&&location.pathname!=='/redefinir'}})
   // Clear private photo copies on logout AND when a different account signs in.
   // Do not await storage operations inside Supabase's auth callback.
   browserClient.auth.onAuthStateChange((event,session)=>{
