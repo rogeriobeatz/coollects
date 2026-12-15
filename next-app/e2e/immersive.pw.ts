@@ -9,8 +9,8 @@ for(const width of [320,390,430]){
    {id:'b',name:'Miniatura B',photo:'/brand/coollects.png'}
   ]}))
   await page.goto('/')
-  await expect(page.getByRole('img',{name:'Miniatura A'})).toBeVisible()
-  await expect(page.locator('.showcase-track')).toHaveCSS('animation-name','showcase-marquee')
+  await expect(page.locator('.showcase-tile img').first()).toBeVisible()
+  await expect(page.locator('.showcase-track').first()).toHaveCSS('animation-name','showcase-marquee')
   await expect(page.locator('.showcase button')).toHaveCount(0)
   await expect(page.getByRole('link',{name:'Começar minha coleção'})).toHaveAttribute('href','/comecar')
   await expect(page.getByRole('link',{name:'Entrar',exact:true})).toBeVisible()
@@ -25,7 +25,7 @@ test('Vitrine fica estática com movimento reduzido e oculta na falta de fotos',
   {id:'b',name:'Miniatura B',photo:'/brand/coollects.png'}
  ]}))
  await page.goto('/')
- await expect(page.locator('.showcase-track')).toHaveCSS('animation-name','none')
+ await expect(page.locator('.showcase-track').first()).toHaveCSS('animation-name','none')
  await page.route('**/api/showcase',r=>r.fulfill({json:[]}))
  const fetched=page.waitForResponse(r=>r.url().endsWith('/api/showcase'))
  await page.reload()

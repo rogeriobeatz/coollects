@@ -15,14 +15,20 @@ export function Showcase(){
  },[])
  if(!cards.length)return null
  // Round up to whole copies so the loop always starts at the same card.
- const strip=cards.length>1?Array.from({length:Math.ceil(8/cards.length)},()=>cards).flat():cards
- return <section className="showcase" aria-label="Miniaturas da comunidade" data-moving={cards.length>1}>
-  <div className="showcase-track">
-   {[strip,...(cards.length>1?[strip]:[])].map((group,index)=><div key={index} className="showcase-strip" aria-hidden={index===1?'true':undefined}>
-    {group.map((item,position)=><figure className="showcase-tile" key={position} aria-hidden={position>=cards.length?'true':undefined}>
-     <img src={item.photo} alt={item.name} decoding="async" draggable={false}/>
-    </figure>)}
-   </div>)}
+ const strip=Array.from({length:Math.ceil(8/cards.length)},()=>cards).flat()
+ return <div className="showcase" aria-hidden="true" data-moving={cards.length>1}>
+  <div className="showcase-wall">
+   {[0,1,2,3].map(row=>{
+    const shift=row%cards.length
+    const ordered=[...strip.slice(shift),...strip.slice(0,shift)]
+    return <div key={row} className="showcase-track">
+     {[ordered,ordered].map((group,index)=><div key={index} className="showcase-strip">
+      {group.map((item,position)=><div className="showcase-tile" key={position}>
+       <img src={item.photo} alt="" decoding="async" draggable={false}/>
+      </div>)}
+     </div>)}
+    </div>
+   })}
   </div>
- </section>
+ </div>
 }

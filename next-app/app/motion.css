@@ -15,20 +15,19 @@
 .welcome-start{color:#321248;background:#ffcfaa}
 .welcome-actions .welcome-enter{min-height:44px;background:none;border:0;color:#fff;font-weight:650}
 .welcome-gallery .welcome-footer a{font-size:11px}
-.showcase{width:min(100%,1600px);position:relative;overflow:hidden;isolation:isolate;--tile-width:clamp(124px,39vw,210px)}
-.showcase::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#41206ee6,transparent 18%,transparent 82%,#41206ee6),linear-gradient(0deg,#32165da8,transparent 50%)}
-.showcase-track{display:flex;width:max-content;margin:0 auto}
-.showcase[data-moving=true] .showcase-track{animation:showcase-marquee 38s linear infinite}
-.showcase:hover .showcase-track,.showcase:active .showcase-track{animation-play-state:paused}
-.showcase-strip{display:flex;gap:12px;padding:5px 12px 5px 0;flex:none}
-.showcase-tile{width:var(--tile-width);aspect-ratio:4/5;margin:0;border-radius:18px;overflow:hidden;border:1px solid #ffffff38;background:#281745}
+.welcome-gallery .welcome-brand,.welcome-gallery .welcome-content,.welcome-gallery .welcome-footer{position:relative;z-index:1}
+.showcase{position:absolute;inset:0;overflow:hidden;pointer-events:none;--tile-size:clamp(127px,22vw,242px)}
+.showcase-wall{position:absolute;inset:-20% -26%;display:grid;align-content:center;gap:12px;transform:rotate(-12deg);opacity:.78}
+.showcase::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#281145ee 0%,#301357d9 24%,#3d196482 59%,#32105338 86%),linear-gradient(0deg,#200e3df2,transparent 23%,transparent 81%,#361755c7)}
+.showcase-track{display:flex;width:max-content}
+.showcase-track:nth-child(even){margin-left:calc(var(--tile-size)*-.46)}
+.showcase[data-moving=true] .showcase-track{animation:showcase-marquee 68s linear infinite}
+.showcase[data-moving=true] .showcase-track:nth-child(even){animation-direction:reverse;animation-duration:83s}
+.showcase-strip{display:flex;gap:12px;padding-right:12px;flex:none}
+.showcase-tile{width:var(--tile-size);aspect-ratio:4/5;border-radius:15px;overflow:hidden;border:1px solid #ffffff38;background:#281745}
 .showcase-tile img{width:100%;height:100%;display:block;object-fit:cover}
 @keyframes showcase-marquee{to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){
- .showcase[data-moving=true] .showcase-track{animation:none}
- .showcase{overflow-x:auto}
- .showcase-strip[aria-hidden=true],.showcase-tile[aria-hidden=true],.showcase:after{display:none}
-}
+@media(prefers-reduced-motion:reduce){.showcase[data-moving=true] .showcase-track{animation:none}}
 .welcome-onboarding .welcome-brand img{width:150px;height:auto}
 .focus-inner footer,.focus-inner header{display:flex;align-items:center;justify-content:center;gap:5px}
 .focus-inner button,.win-panel button{min-height:44px;min-width:44px;color:inherit;background:transparent;border:none;display:inline-flex;align-items:center;justify-content:center;gap:4px}
