@@ -40,6 +40,7 @@ test('Busca por modelo respeita o vínculo público e ranking ignora zeros',asyn
 test('Foto com leitura indisponível permite revisão e mantém história até o cadastro',async({page})=>{
  await page.route('https://cdn.jsdelivr.net/**',route=>route.abort())
  await page.goto('/')
+ await page.getByRole('link',{name:'Começar minha coleção'}).click()
  await page.locator('.first-mini input[type=file]').setInputFiles('public/brand/coollects.png')
  await expect(page.getByRole("textbox",{name:"Miniatura"})).toBeVisible({timeout:15000})
  await page.getByRole('textbox',{name:'Miniatura'}).fill('Datsun 510')

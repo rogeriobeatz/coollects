@@ -42,7 +42,7 @@ export function FirstMini(){
   }finally{if(id===run.current)setReading(false)}
  }
  return <div className="first-mini">
-  {!photo?<label className="mini-action"><Camera size={20}/> Começar minha coleção
+  {!photo?<label className="mini-action"><Camera size={20}/> Escolher foto
    <input type="file" accept="image/*" className="visually-hidden" disabled={reading} onChange={e=>{
     const file=e.target.files?.[0]
     e.target.value=''
