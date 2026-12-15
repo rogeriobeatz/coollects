@@ -119,7 +119,7 @@ export function ItemShowcase({id}:{id:string}){
     {ownerMenuOpen&&<div className="owner-action-menu" role="menu"><button type="button" role="menuitem" onClick={()=>{setOwnerMenuOpen(false);setDeleteError('');setConfirmingDelete(true)}}><Trash2 size={16}/>Excluir</button></div>}
    </div>
   </div>}</div>
-  <ItemCardViewer item={item} photoUrl={item.photoUrl} headingLevel="h1" vehicleEditHref={isOwner?'/itens?editar='+encodeURIComponent(item.id):undefined}/>
+  <ItemCardViewer item={item} photoUrl={item.photoUrl} headingLevel="h1" ownItem={isOwner} vehicleEditHref={isOwner?'/itens?editar='+encodeURIComponent(item.id):undefined}/>
   {highlights.length>0&&<dl className="item-detail-highlights">{highlights.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
   <div className="item-social">
    {publicCollection&&socialStatus==='error'&&<p className="profile-inline-error" role="alert">Não foi possível carregar as curtidas. <button type="button" onClick={retryLikes}>Tentar novamente</button></p>}

@@ -1,3 +1,5 @@
+import '@/components/wallpaper-studio.css'
+import {WallpaperNotice} from '@/components/wallpaper-notice'
 import type { Metadata, Viewport } from 'next'
 import {Journey} from '@/components/journey'
 import { PwaRegister } from '@/components/pwa-register'
@@ -31,5 +33,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#6125BF' }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
- return <html lang="pt-BR" data-scroll-behavior="smooth"><head><meta name="apple-mobile-web-app-capable" content="yes" /></head><body><ItemPresentationProvider><Journey><CaptureProvider>{children}</CaptureProvider></Journey></ItemPresentationProvider><PwaRegister/><PushOnboarding/></body></html>
+ return <html lang="pt-BR" data-scroll-behavior="smooth"><head><meta name="apple-mobile-web-app-capable" content="yes" /></head><body><ItemPresentationProvider><Journey><CaptureProvider>{children}</CaptureProvider></Journey></ItemPresentationProvider><WallpaperNotice/><PwaRegister/><PushOnboarding/></body></html>
 }
