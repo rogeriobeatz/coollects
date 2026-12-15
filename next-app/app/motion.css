@@ -63,7 +63,6 @@ dialog.native-modal.focus-room[open]{padding:0;color:white;background:radial-gra
 .focus-flip .cc-item-card[aria-hidden=true]{pointer-events:none;visibility:hidden;transition:visibility 0s .22s}
 .focus-flip .cc-item-visual{transform:translateZ(10px)}
 .focus-flip img{pointer-events:none}
-.enlarged .cc-item-cover img{transform:scale(1.55);transform-origin:var(--lx,50%) var(--ly,50%)}
 .focus-flip .cc-item-card:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;transform:translateZ(12px);background:radial-gradient(circle at var(--lx,30%) var(--ly,18%),#ffffff61,transparent 36%),linear-gradient(118deg,transparent 32%,var(--foil) 45%,#ff99ca 49%,#7af9fc 52%,transparent 65%);background-size:100% 100%,230% 200%;background-position:0 0,var(--lx,24%) var(--ly,30%);opacity:.31;mix-blend-mode:screen}
 .finish-bronze{--foil:#df8866}.finish-chrome{--foil:#ddeaff}.finish-metal{--foil:#66e8d3}.finish-gold{--foil:#ffc634}.finish-prism{--foil:#d891ff}
 .finish-prism .cc-item-card:after,.finish-gold .cc-item-card:after{opacity:.52}
@@ -95,3 +94,19 @@ dialog.native-modal.focus-room[open]{padding:0;color:white;background:radial-gra
 .header-account-link .header-dot{top:-2px;right:-4px;width:13px;height:13px;background:#ef182c;border:2px solid white;z-index:2}
 .header-account-link .collector-avatar.is-community-champion:after{left:-8px;right:auto;transform:rotate(-18deg)}
 .explore-grid .is-automatic-shell{align-self:start}
+dialog.native-modal.focus-room:has(.focus-inner)[open]{background:#10091d}
+.focus-room .focus-inner{width:100%;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--deck-frame) 65%,#10091d),#10091d 76%)}
+.focus-inner header{position:relative;justify-content:center;padding:0;min-height:44px;letter-spacing:.08em;text-transform:uppercase}
+.focus-inner header button{position:absolute;right:0;top:0}
+.focus-inner footer{flex-direction:column;gap:10px}
+.focus-inner footer .official-logo{width:135px;height:auto}
+.focus-actions{display:flex;gap:12px}
+.focus-actions button:disabled{opacity:.44}
+.focus-stage,.focus-inner header,.focus-inner footer{z-index:1}
+.focus-flip .cc-item-cover:has(>img){background:var(--deck-frame);animation:none}
+.focus-flip .cc-item-cover>img{object-fit:cover;transform:scale(var(--focus-zoom,1));transform-origin:var(--lx,50%) var(--ly,50%)}
+.focus-stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.focus-stars i{position:absolute;inset:-32px;background:radial-gradient(circle at 17% 30%,#fff8 0 1px,transparent 2px),radial-gradient(circle at 73% 64%,#fff6 0 1px,transparent 2px);background-size:143px 197px;transform:translate(var(--dust-x,0px),var(--dust-y,0px));animation:focus-drift 23s ease-in-out infinite alternate}
+.focus-stars i+i{background-size:229px 271px;rotate:12deg;opacity:.42;animation-duration:31s}
+@keyframes focus-drift{to{translate:10px -14px;opacity:.48}}
+@media(prefers-reduced-motion:reduce){.focus-stars i{animation:none;transform:none}}

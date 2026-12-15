@@ -1,8 +1,10 @@
 'use client'
-import {useEffect,useRef,useState,type PointerEvent as Touch} from 'react'
-import {X,Rotate3D,Smartphone,ZoomIn} from 'lucide-react'
+import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent as Touch} from 'react'
+import {X,Share2} from 'lucide-react'
 import {Modal} from './modal'
 import {ItemCardContent} from './collectible-card'
+import {BrandLogo} from './brand-logo'
+import {hyperfocusStory} from '@/lib/hyperfocus-export'
 import {itemCardStyle} from '@/lib/item-card-theme'
 import type {ItemRow} from '@/lib/catalog'
 import {useJourney} from './journey'
@@ -11,8 +13,8 @@ const clamp=(n:number,max:number)=>Math.min(max,Math.max(-max,n))
 type Sensor=typeof DeviceOrientationEvent & {requestPermission?:()=>Promise<string>}
 
 // Request during the opening gesture so Safari can present its native prompt.
-export async function startMotion(automatic=true){
- if(automatic&&matchMedia('(prefers-reduced-motion: reduce)').matches)return false
+export async function startMotion(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return false
  try{
   const sensor=window.DeviceOrientationEvent as Sensor
   return !!sensor&&(!sensor.requestPermission||await sensor.requestPermission()==='granted')
@@ -24,7 +26,35 @@ export function HyperFocus({item,photo,onClose,permission}:{permission:Promise<b
  const [turned,flip]=useState(false)
  const [enabled,enable]=useState(false)
  const [hint,say]=useState('Arraste para inclinar ou deslize para virar.')
- const [zoom,setZoom]=useState(false)
+ const [zoom,setZoom]=useState(1)
+ const [fx,setFx]=useState(true)
+ const [story,setStory]=useState<File|null>(null)
+ const [exportError,setExportError]=useState(false)
+ const room=useRef<HTMLElement>(null)
+ const zoomStart=useRef(1)
+ useEffect(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)setFx(false)},[])
+ useEffect(()=>{
+  setStory(null);setExportError(false)
+  if(!photo)return
+  let active=true
+  const timer=setTimeout(()=>{
+   void hyperfocusStory(item,photo,zoom,fx).then(file=>{if(active)setStory(file)}).catch(()=>{if(active)setExportError(true)})
+  },180)
+  return()=>{active=false;clearTimeout(timer)}
+ },[item,photo,zoom,fx])
+ async function share(){
+  if(!story)return
+  try{
+   if(navigator.canShare?.({files:[story]})){
+    await navigator.share({files:[story],title:'HiperFoco View'})
+    return
+   }
+  }catch(error){if(error instanceof Error&&error.name==='AbortError')return}
+  const url=URL.createObjectURL(story)
+  const link=document.createElement('a')
+  link.href=url;link.download=story.name;link.click()
+  setTimeout(()=>URL.revokeObjectURL(url),1000)
+ }
  const {finish}=useJourney()
  const points=useRef(new Map<number,{x:number;y:number}>())
  const origin=useRef({x:0,y:0,d:0,time:0})
@@ -34,6 +64,8 @@ export function HyperFocus({item,photo,onClose,permission}:{permission:Promise<b
   frame.current=requestAnimationFrame(()=>{
    const el=card.current
    if(!el)return
+   room.current?.style.setProperty('--dust-x',x+'px')
+   room.current?.style.setProperty('--dust-y',y+'px')
    el.style.setProperty('--yaw',x+'deg')
    el.style.setProperty('--pitch',-y+'deg')
    el.style.setProperty('--lx',50+x*2+'%')
@@ -69,12 +101,6 @@ export function HyperFocus({item,photo,onClose,permission}:{permission:Promise<b
   permission.then(granted=>{if(active)enable(granted)})
   return()=>{active=false}
  },[permission])
- async function motion(){
-  const granted=!enabled&&await startMotion(false)
-  enable(granted)
-  tilt(0,0)
-  say(granted?'Movimento ativado.':enabled?'Movimento desligado.':'Sem sensor ou permissão. Use o toque.')
- }
  function track(e:Touch){
   points.current.set(e.pointerId,{x:e.clientX,y:e.clientY})
   const [a,b]=Array.from(points.current.values())
@@ -83,6 +109,7 @@ export function HyperFocus({item,photo,onClose,permission}:{permission:Promise<b
  function down(e:Touch){
   if((e.target as Element).closest('a,button'))return
   e.currentTarget.setPointerCapture(e.pointerId)
+  zoomStart.current=zoom
   origin.current={x:e.clientX,y:e.clientY,d:track(e),time:performance.now()}
  }
  function drag(e:Touch){
@@ -94,7 +121,7 @@ export function HyperFocus({item,photo,onClose,permission}:{permission:Promise<b
    return
   }
   const d=track(e),o=origin.current
-  if(o.d){if(d&&Math.abs(d-o.d)>20)setZoom(d>o.d);return}
+  if(o.d){if(d)setZoom(Math.min(2.5,Math.max(1,zoomStart.current*d/o.d)));return}
   tilt(clamp((e.clientX-o.x)/4,22),clamp((e.clientY-o.y)/4,22))
  }
  function up(e:Touch){
@@ -103,14 +130,30 @@ export function HyperFocus({item,photo,onClose,permission}:{permission:Promise<b
   if(!o.d&&e.type==='pointerup'&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(e.clientY-o.y)*1.6&&performance.now()-o.time<550)flip(v=>!v)
   if(!points.current.size)tilt(0,0)
  }
+ const stage=useRef<HTMLDivElement>(null)
+ useLayoutEffect(()=>{
+  const el=stage.current
+  if(!el)return
+  function wheel(event:WheelEvent){
+   event.preventDefault()
+   if(photo&&!turned)setZoom(value=>Math.min(2.5,Math.max(1,value-event.deltaY*.003)))
+  }
+  el.addEventListener('wheel',wheel,{passive:false})
+  return()=>el.removeEventListener('wheel',wheel)
+ },[photo,turned])
  return <Modal label="HiperFoco" onClose={onClose} className="focus-room">
-  <section className="focus-inner" onKeyDown={e=>{
+  <section ref={room} className="focus-inner" style={itemCardStyle(item)} onKeyDown={e=>{
+   if(photo&&!turned&&['+','=','-','0'].includes(e.key)){
+    e.preventDefault()
+    setZoom(value=>e.key==='0'?1:Math.min(2.5,Math.max(1,value+(e.key==='-'?-.2:.2))))
+   }
    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();flip(v=>!v)}
   }}>
-   <header>HiperFoco<button aria-label="Fechar HiperFoco" onClick={onClose}><X size={18}/></button></header>
-   <div className="focus-stage" onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up}
-    onPointerLeave={()=>{if(!points.current.size&&!enabled)tilt(0,0)}} onDoubleClick={()=>{tilt(0,0);setZoom(false)}}>
-    <div ref={card} className={'focus-tilt finish-'+finish+(zoom?' enlarged':'')} style={itemCardStyle(item)}>
+   <header><strong>HiperFoco View</strong><button aria-label="Fechar HiperFoco" onClick={onClose}><X size={18}/></button></header>
+   {fx&&<div className="focus-stars" aria-hidden="true"><i/><i/></div>}
+   <div ref={stage} className="focus-stage" onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up}
+    onPointerLeave={()=>{if(!points.current.size&&!enabled)tilt(0,0)}} onDoubleClick={()=>{tilt(0,0);if(photo&&!turned)setZoom(value=>value>1?1:1.55)}}>
+    <div ref={card} className={'focus-tilt finish-'+finish} style={{'--focus-zoom':zoom} as React.CSSProperties}>
      <div className={'focus-flip'+(turned?' turned':'')}>
       {(['collector','gearhead'] as const).map((face,i)=><article key={face} inert={turned!==Boolean(i)} aria-hidden={turned!==Boolean(i)} className={'cc-item-card cc-focus-'+face}>
        <ItemCardContent item={item} face={face} photoUrl={i?null:photo}/>
@@ -120,9 +163,12 @@ export function HyperFocus({item,photo,onClose,permission}:{permission:Promise<b
    </div>
    <p className="focus-hint" role="status">{hint}</p>
    <footer>
-    <button aria-label="Virar" title="Virar" onClick={()=>flip(v=>!v)}><Rotate3D size={20}/></button>
-    {!turned&&photo&&<button aria-label="Zoom" title="Zoom" aria-pressed={zoom} onClick={()=>setZoom(v=>!v)}><ZoomIn size={20}/></button>}
-    <button aria-label="Movimento" title="Movimento" className="motion-toggle" aria-pressed={enabled} onClick={motion}><Smartphone size={20}/></button>
+    <BrandLogo/>
+    <div className="focus-actions">
+     <button aria-label="Efeitos visuais" aria-pressed={fx} onClick={()=>setFx(value=>!value)}>FX</button>
+     {photo&&<button aria-label="Compartilhar imagem" title="Compartilhar ou salvar JPG" disabled={!story} onClick={()=>void share()}><Share2 size={19}/></button>}
+    </div>
+    {exportError&&<small role="status">Esta foto não pôde ser incluída no JPG.</small>}
    </footer>
   </section>
  </Modal>
