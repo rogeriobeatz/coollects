@@ -9,14 +9,22 @@ test('Solicita uma arte por IA e salva o resultado', async ({page}) => {
  await page.route('**/api/wallpaper', async route => {
   if (route.request().method()==='GET') return route.fulfill({json:{enabled:true}})
   expect(route.request().method()).toBe('POST')
-  expect(route.request().postDataJSON()).toEqual({itemId})
+  const body = route.request().postDataJSON()
+  if(body.action==='generate'){
+   expect(body).toEqual({itemId,action:'generate',model:'gpt'})
+   return route.fulfill({status:202,json:{status:'pending',token:'signed-example'}})
+  }
+  expect(body).toEqual({itemId,action:'status',token:'signed-example'})
   await route.fulfill({path:resolve('e2e/fixtures/image2.jpg'),contentType:'image/jpeg'})
  })
  await page.goto('/item/'+itemId)
  await page.getByRole('button',{name:'Criar papel de parede'}).click()
  const studio = page.getByRole('dialog',{name:'Criar papel de parede'})
  await expect(studio.getByRole('img',{name:/Foto de referência/})).toBeVisible()
+ await expect(studio.getByRole('combobox').locator('option')).toHaveCount(4)
+ await studio.getByRole('combobox').selectOption('gpt')
  await studio.getByRole('button',{name:'Gerar com IA'}).click()
+ await studio.getByRole('button',{name:'Consultar resposta'}).click()
  await expect(studio.getByRole('img',{name:/Papel de parede gerado/})).toBeVisible()
  await studio.getByRole('checkbox',{name:'Simular relógio'}).uncheck()
  await expect(studio.getByText('09:41')).toHaveCount(0)

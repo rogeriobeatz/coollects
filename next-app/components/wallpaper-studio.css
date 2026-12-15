@@ -19,3 +19,5 @@ dialog.native-modal.wallpaper-dialog{background:#16131c;color:#f7f3ff;overflow:a
 .wallpaper-generate{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:1px solid #a285cb;border-radius:10px;background:#392653;color:#f7f3ff;font-weight:700}
 .wallpaper-generate:disabled{opacity:.58}
 .wallpaper-settings small{color:#c4b9cf}
+.wallpaper-settings select{width:100%;min-height:44px;border-radius:10px;border:1px solid #ffffff40;background:#26212f;color:inherit;padding:6px 9px}
+.wallpaper-settings select:disabled{opacity:.8}
