@@ -9,7 +9,8 @@ export function wallpaperAdmin() {
  const role=process.env.SUPABASE_SERVICE_ROLE_KEY
  if (!config || !role || !process.env.KIE_API_KEY) return null
  const preview=process.env.VERCEL_ENV==='preview'&&process.env.VERCEL_GIT_COMMIT_REF==='feat/miniature-wallpaper-studio'
- if (!preview && process.env.WALLPAPER_ENABLED!=='1') return null
+ const production=process.env.VERCEL_ENV==='production'
+ if (process.env.WALLPAPER_ENABLED==='0'||(!preview&&!production)) return null
  return createClient(config.url,role,{auth:{persistSession:false,autoRefreshToken:false}})
 }
 
