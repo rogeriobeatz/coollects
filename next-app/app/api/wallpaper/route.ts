@@ -118,7 +118,7 @@ export async function POST(request: Request) {
   const {downloadUrl} = await kie<{downloadUrl:string}>('https://kieai.redpandaai.co/api/file-stream-upload',key,{method:'POST',body:upload})
   if (typeof downloadUrl!=='string' || !downloadUrl.startsWith('https://')) return fail('O upload temporário falhou.',502)
 
-  const prompt = wallpaperPrompt({name:item.name,brand:item.brand||'',color:String(item.details?.color||'')})
+  const prompt = wallpaperPrompt(item)
   const task = await kie<{taskId:string}>('https://api.kie.ai/api/v1/jobs/createTask',key,{
    method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify(kieWallpaperTask(body.model,prompt,downloadUrl))
