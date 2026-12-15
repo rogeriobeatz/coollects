@@ -18,11 +18,12 @@ type Props = {
  hero?: boolean
  controls?: ReactNode
  className?: string
+ compact?: boolean
  automatic?: boolean
 }
 
 /** Shared artwork: 5:3 in lists and previews, compact as a detail banner. */
-export function CollectionCard({ collection, href, meta, photos=[], showcase=false, hero=false, controls, className = '', automatic=false }: Props) {
+export function CollectionCard({ collection, href, meta, photos=[], showcase=false, hero=false, controls, className = '', automatic=false, compact=false }: Props) {
  const [failedPhotos,setFailedPhotos]=useState<string[]>([])
  const gallery=photos.filter(photo=>!failedPhotos.includes(photo.src)).slice(0,2)
  const content = <>
@@ -31,7 +32,7 @@ export function CollectionCard({ collection, href, meta, photos=[], showcase=fal
   <CollectionBadge automatic={automatic}/>
   {!hero&&<span className="collection-card-category">{collection.category}</span>}
   <div className="collector-collection-label">
-   {automatic&&!hero&&<span className="collection-automatic-note"><span aria-hidden="true">✦</span> ORGANIZADA PELO COOLLECTS</span>}
+   {automatic&&!hero&&!compact&&<span className="collection-automatic-note"><span aria-hidden="true">✦</span> ORGANIZADA PELO COOLLECTS</span>}
    {hero&&<span className="collection-card-category">{collection.category}</span>}
    {hero?<h1>{collection.name}</h1>:<strong>{collection.name}</strong>}
    {meta && <small>{meta}</small>}

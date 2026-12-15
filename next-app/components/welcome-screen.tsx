@@ -15,7 +15,7 @@ export function WelcomeScreen() {
     <FirstMini/>
     <Link href="/registrar?next=/" className="welcome-create">Criar conta <ArrowRight size={20}/></Link>
     <Link href="/entrar?next=/" className="welcome-signin">Já tenho conta · Entrar</Link>
-    <Link href="/explorar" className="welcome-explore">Explorar coleções <ArrowRight size={15}/></Link>
+    <Link href="/explorar#busca" className="welcome-explore">Explorar coleções <ArrowRight size={15}/></Link>
    </div>
   </section>
   <footer className="welcome-footer"><span>FEITO PARA QUEM COLECIONA.</span><div><Link href="/privacidade">Privacidade</Link><span aria-hidden="true">·</span><Link href="/termos">Termos</Link></div></footer>

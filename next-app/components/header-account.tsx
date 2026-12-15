@@ -9,7 +9,10 @@ import {getBrowserClient} from '@/lib/supabase/client'
 import {signInHref} from '@/lib/social'
 import {CollectorAvatar} from './collector-avatar'
 
-export function HeaderAccount(){
+import {useUnreadActivity} from './header-notifications'
+
+export function HeaderAccount({notificationsCurrent=false}:{notificationsCurrent?:boolean}){
+ const unread=useUnreadActivity(notificationsCurrent)
  const {data}=useJourney()
  const {user,loading}=useAccount()
  const path=usePathname()
@@ -25,7 +28,8 @@ export function HeaderAccount(){
  },[user?.id])
  if(loading)return <span className="header-profile-link" aria-hidden="true"/>
  if(!user)return <Link href={signInHref(path)} className="header-profile-link" aria-label="Entrar"><LogIn size={20}/></Link>
- return <Link href="/conta" className="header-profile-link header-account-link" aria-label="Minha conta">
+ return <Link href="/conta" className="header-profile-link header-account-link" aria-label={unread?'Minha conta, notificações não lidas':'Minha conta'}>
+  {unread&&<span className="header-dot" aria-hidden="true"/>}
   {data&&<span className="journey-day" title="Dias consecutivos">{data.streak}</span>}
   <CollectorAvatar name={identity.name} seed={user.id} size="sm"/>
  </Link>

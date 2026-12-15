@@ -127,7 +127,7 @@ export function PublicCollection({id}:{id:string}){
  },[photoKey])
  useEffect(()=>setDisplayLimit(48),[search])
  if(loading)return <div className="empty-collection-panel">Carregando coleção…</div>
- if(!collection)return <div className="empty-collection-panel"><EmptyIllustration kind="unavailable"/><h2>{readError?'Não foi possível abrir a coleção.':'Essa coleção não está disponível.'}</h2><p>{message}</p>{readError&&<button type="button" className="pill-btn" onClick={()=>{setLoading(true);setReadAttempt(v=>v+1)}}>Tentar novamente</button>}<Link className="pill-btn" href="/explorar">Explorar coleções</Link></div>
+ if(!collection)return <div className="empty-collection-panel"><EmptyIllustration kind="unavailable"/><h2>{readError?'Não foi possível abrir a coleção.':'Essa coleção não está disponível.'}</h2><p>{message}</p>{readError&&<button type="button" className="pill-btn" onClick={()=>{setLoading(true);setReadAttempt(v=>v+1)}}>Tentar novamente</button>}<Link className="pill-btn" href="/explorar#busca">Explorar coleções</Link></div>
  const photos=items.filter(item=>item.url).sort((a,b)=>Number(b.id===collection.cover_item_id)-Number(a.id===collection.cover_item_id)).slice(0,2).map(item=>({src:item.url!,name:item.name}))
  const VisibilityIcon=collection.is_public?Globe:Lock
  const searchField=<label className="collection-search"><Search size={18} aria-hidden="true"/><input type="search" aria-label="Buscar itens nesta coleção" placeholder="Buscar itens…" value={search} onChange={e=>setSearch(e.target.value)}/></label>
@@ -207,6 +207,6 @@ export function PublicCollection({id}:{id:string}){
     </>}
    </section>
   </Modal>}
-  <Link href="/explorar" className="collection-discover-link">Descobrir outras coleções <ArrowRight size={16}/></Link>
+  <Link href="/explorar#busca" className="collection-discover-link">Descobrir outras coleções <ArrowRight size={16}/></Link>
  </section>
 }

@@ -75,7 +75,7 @@ export function HomeFeed({user,aiEnabled}:{user:User;aiEnabled:boolean}){
      <span className="feed-invite-icon"><Users size={26} aria-hidden="true"/></span>
      <h2>Seu feed começa aqui</h2>
      <p>Siga colecionadores para ver cada peça nova que eles publicarem. Suas peças em coleções públicas também aparecem aqui.</p>
-     <Link className="pill-btn" href="/explorar"><Compass size={17} aria-hidden="true"/>Explorar coleções</Link>
+     <Link className="pill-btn" href="/explorar#busca"><Compass size={17} aria-hidden="true"/>Explorar coleções</Link>
     </div>}
    {home.moreError&&<p className="profile-inline-error" role="alert">Não foi possível carregar mais postagens. Tente novamente no botão abaixo.</p>}
    <LoadMore hasMore={home.hasMore} loading={home.loadingMore} automatic={!home.moreError} onMore={home.more}/>
@@ -177,7 +177,7 @@ function CollectorsRail({userId,me}:{userId:string;me:Me|null}){
  return <section className="collectors-rail" aria-label="Colecionadores que você segue">
   <ul>
    <li><Link href="/perfil" className="rail-person"><span className="rail-ring is-me"><CollectorAvatar name={name} seed={userId} size="md"/></span><span>Você</span></Link></li>
-   <li><Link href="/explorar" className="rail-person" aria-label="Explorar a comunidade"><span className="rail-ring is-explore"><span className="rail-icon"><Compass size={24} aria-hidden="true"/></span></span><span>Explorar</span></Link></li>
+   <li><Link href="/explorar#busca" className="rail-person" aria-label="Explorar a comunidade"><span className="rail-ring is-explore"><span className="rail-icon"><Compass size={24} aria-hidden="true"/></span></span><span>Explorar</span></Link></li>
    {following.map(person=><li key={person.id}><Link href={publicUrlPath(person.username)} className="rail-person" aria-label={'Ver perfil de '+person.display_name}>
     <span className="rail-ring"><CollectorAvatar name={person.display_name} seed={person.id} size="md"/></span>
     <span aria-hidden="true">{person.display_name.trim().split(/\s+/)[0]}</span>

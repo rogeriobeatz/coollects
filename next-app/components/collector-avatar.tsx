@@ -31,21 +31,23 @@ export function notifyAvatarUpdated(userId:string){
  if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent(AVATAR_UPDATED,{detail:userId}))
 }
 /** Shared across feed, profiles, comments and rail. Falls back to branded initials. */
-export function CollectorAvatar({name,seed,size='md'}:{name:string;seed:string;size?:Size}){
+export function CollectorAvatar({name,seed,size='md',rank}:{rank?:number;name:string;seed:string;size?:Size}){
  const [url,setUrl]=useState<string|null>(()=>cache.get(seed)??null)
- const [champion,setChampion]=useState(false)
+ const [leader,setLeader]=useState<{id:string;position:number}>()
+ const position=rank??(leader?.id===seed?leader.position:0)
+ const champion=position>0&&position<=3
  useEffect(()=>{
   let active=true
   void lookup(seed).then(next=>{if(active)setUrl(next)}).catch(()=>{})
-  void loadCommunityLeaders().then(ids=>{if(active)setChampion(ids.has(seed))}).catch(()=>{})
+  if(rank===undefined)void loadCommunityLeaders().then(ids=>{if(active)setLeader({id:seed,position:ids.get(seed)??0})}).catch(()=>{})
   const changed=(event:Event)=>{
    if((event as CustomEvent<string>).detail!==seed)return
    void lookup(seed).then(next=>{if(active)setUrl(next)}).catch(()=>{})
   }
   window.addEventListener(AVATAR_UPDATED,changed)
   return ()=>{active=false;window.removeEventListener(AVATAR_UPDATED,changed)}
- },[seed])
- return <span className={'collector-avatar avatar-'+size+' avatar-'+avatarTone(seed)+(champion?' is-community-champion':'')} aria-label={champion?name+', Top Colecionador geral':undefined} title={champion?'Top Colecionador geral':undefined}>
+ },[seed,rank])
+ return <span className={'collector-avatar avatar-'+size+' avatar-'+avatarTone(seed)+(champion?' is-community-champion place-'+position:'')} aria-label={champion?name+', '+position+'º lugar':undefined} title={champion?position+'º lugar':undefined}>
   {url?<img src={url} alt="" loading="lazy" decoding="async" onError={()=>setUrl(null)}/>:initials(name)}
  </span>
 }

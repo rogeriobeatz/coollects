@@ -86,7 +86,7 @@ export function ItemShowcase({id}:{id:string}){
   }).catch(()=>{/* The compressed image is still available. */})
  }
  if(loading)return <section className="item-showcase-state">Preparando a ficha técnica…</section>
- if(!item)return <section className="item-showcase-state"><LockKeyhole size={35}/><h2>Item indisponível</h2><p>{error}</p><button type="button" className="pill-btn" onClick={()=>void refresh()}>Tentar novamente</button><Link href="/explorar">Explorar coleções</Link></section>
+ if(!item)return <section className="item-showcase-state"><LockKeyhole size={35}/><h2>Item indisponível</h2><p>{error}</p><button type="button" className="pill-btn" onClick={()=>void refresh()}>Tentar novamente</button><Link href="/explorar#busca">Explorar coleções</Link></section>
  const currentItem=item
  const isOwner=user?.id===currentItem.owner_id
  const ownerName=owner?(owner.display_name||owner.username):''

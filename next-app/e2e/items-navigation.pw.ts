@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { mockAcervo, item, collectionId, backendUrl } from './helpers/acervo'
 
 for(const width of [320,390]){
- test('Conta leva ao Perfil e as notificações ficam no header: '+width+'px',async({page})=>{
+ test('Conta leva ao perfil e às notificações: '+width+'px',async({page})=>{
   await page.setViewportSize({width,height:844})
   await mockAcervo(page)
   await page.goto('/')
@@ -24,10 +24,11 @@ for(const width of [320,390]){
   expect(geometry.overlap).toBe(false)
   expect(geometry.right).toBeLessThanOrEqual(width)
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
-  await page.getByRole('link',{name:'Notificações',exact:true}).click()
+  await page.getByRole('link',{name:'Minha conta'}).click()
+  await page.getByRole('link',{name:/^Notificações/}).click()
   await expect(page.getByRole('heading',{level:1,name:'Notificações'})).toBeVisible()
   await expect(page.getByRole('heading',{name:'Tudo tranquilo por aqui'})).toBeVisible()
-  await expect(page.getByRole('link',{name:'Notificações',exact:true})).toHaveAttribute('aria-current','page')
+  await expect(page.locator('.header-dot')).toHaveCount(0)
   await expect(nav.locator('[aria-current="page"]')).toHaveCount(0)
   await page.getByRole('link',{name:'Minha conta'}).click()
   await page.getByRole('link',{name:/Meu perfil/}).click()

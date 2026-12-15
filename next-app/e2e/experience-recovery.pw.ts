@@ -108,7 +108,7 @@ test('Editor de perfil e coleção recuperam erros de leitura',async({page})=>{
 test('Busca pública encontra além de 60 coleções e pagina sem perder resultados',async({page})=>{
  const state=await mockAcervo(page)
  state.collections=Array.from({length:65},(_,i)=>({...state.collections[0],id:i===0?collectionId:crypto.randomUUID(),name:i===64?'Universo antigo':'Acervo '+i}))
- await page.goto('/explorar')
+ await page.goto('/explorar#busca')
  await expect(page.locator('.explore-grid .collection-card-shell')).toHaveCount(24)
  await page.getByRole('button',{name:'Mostrar mais coleções',exact:true}).click()
  await expect(page.locator('.explore-grid .collection-card-shell')).toHaveCount(48)
@@ -152,7 +152,7 @@ test('Visitantes que chegam por link voltam para a descoberta',async({page,conte
  for(const path of ['/item/'+itemId,'/colecao/'+collectionId]){
   await page.goto(path)
   await expect(page.getByRole('link',{name:'Entrar',exact:true})).toBeVisible()
-  await expect(page.getByRole('link',{name:'Voltar',exact:true})).toHaveAttribute('href','/explorar')
+  await expect(page.getByRole('link',{name:'Voltar',exact:true})).toHaveAttribute('href',path.startsWith('/colecao/')?'/explorar#busca':'/explorar')
  }
 })
 
@@ -202,7 +202,7 @@ test('Reimportação após falha não sobrescreve nome ou foto de um item existe
 
 test('Explorar encontra quem não tem coleções por nome ou @username',async({page})=>{
  await mockAcervo(page,{emptyCollections:true,emptyItems:true,viewer:'visitor'})
- await page.goto('/explorar')
+ await page.goto('/explorar#busca')
  await expect(page.locator('.collector-directory-grid .suggested-card')).toHaveCount(1)
  await expect(page.getByRole('link',{name:/Rogério Silva.*colecionador_test/})).toBeVisible()
  const search=page.getByLabel('Buscar colecionadores e coleções')

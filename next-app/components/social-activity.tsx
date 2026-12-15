@@ -38,7 +38,7 @@ function SocialActivity({userId}:{userId:string}){
   <span className="feed-invite-icon"><Bell size={26} aria-hidden="true"/></span>
   <h2>Tudo tranquilo por aqui</h2>
   <p>Quando alguém seguir você ou curtir uma peça do seu acervo, você verá aqui.</p>
-  <Link className="pill-btn" href="/explorar"><Compass size={17} aria-hidden="true"/>Encontrar colecionadores</Link>
+  <Link className="pill-btn" href="/explorar#busca"><Compass size={17} aria-hidden="true"/>Encontrar colecionadores</Link>
  </div>
  const groups=new Map<ActivityGroup,ActivityEntry[]>()
  for(const entry of entries){const group=activityGroup(entry.happened_at);groups.set(group,[...(groups.get(group)||[]),entry])}

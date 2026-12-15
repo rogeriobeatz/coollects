@@ -79,7 +79,7 @@ export function PublicProfile({username}:{username:string}){
 
  if(status==='loading')return <ProfileSkeleton/>
  if(status==='error')return <div className="empty-collection-panel" role="alert"><EmptyIllustration kind="unavailable"/><h2>Não foi possível abrir este perfil.</h2><p>Verifique sua conexão e tente de novo.</p><button type="button" className="pill-btn" onClick={()=>setAttempt(value=>value+1)}>Tentar novamente</button></div>
- if(status==='missing'||!profile)return <div className="empty-collection-panel"><EmptyIllustration kind="unavailable"/><h2>Perfil não encontrado.</h2><p>O endereço pode ter mudado ou o perfil não existe mais.</p><Link className="pill-btn" href="/explorar">Descobrir colecionadores</Link></div>
+ if(status==='missing'||!profile)return <div className="empty-collection-panel"><EmptyIllustration kind="unavailable"/><h2>Perfil não encontrado.</h2><p>O endereço pode ter mudado ou o perfil não existe mais.</p><Link className="pill-btn" href="/explorar#busca">Descobrir colecionadores</Link></div>
 
  const isOwner=user?.id===profile.id
  const name=profile.display_name||profile.username
