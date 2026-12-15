@@ -1,6 +1,7 @@
 'use client'
 import {HyperFocus,startMotion} from './hyperfocus'
 import {useEffect,useState} from 'react'
+import {useSearchParams} from 'next/navigation'
 import {Rotate3D,Layers3,Gauge,ImageIcon} from 'lucide-react'
 import type {ItemRow} from '@/lib/catalog'
 import {itemCardStyle} from '@/lib/item-card-theme'
@@ -11,12 +12,13 @@ import {useItemPresentation} from './item-presentation-provider'
 
 export function ItemCardViewer({item,photoUrl,headingLevel='h3',vehicleEditHref,ownItem=false}:{item:ItemRow;photoUrl:string|null;headingLevel?:'h1'|'h3';vehicleEditHref?:string;ownItem?:boolean}){
  const [immersive,setImmersive]=useState<Promise<boolean>|null>(null)
+ const openWallpaper=useSearchParams().get('wallpaper')==='1'
  const [wallpaper,setWallpaper]=useState(false)
+ useEffect(()=>{if(openWallpaper)setWallpaper(true)},[openWallpaper,item.id])
  const [wallpaperEnabled,setWallpaperEnabled]=useState(false)
  const hasMiniaturePhoto=ownItem&&!!photoUrl&&item.category==='Miniaturas'
  useEffect(()=>{
   setWallpaperEnabled(false)
-  if(new URLSearchParams(location.search).get('wallpaper')==='1')setWallpaper(true)
   if(!hasMiniaturePhoto)return
   const controller=new AbortController()
   void fetch('/api/wallpaper',{signal:controller.signal,cache:'no-store'})
