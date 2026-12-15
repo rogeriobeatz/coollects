@@ -61,7 +61,7 @@ test('Explorar prioriza rankings e a busca mantém os tipos de coleção',async(
  await expect(page.locator('.ranking-podium-medal')).toHaveText(['1','2','3'])
  await expect(page.locator('.ranking-podium .is-community-champion')).toHaveCount(3)
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
- await page.locator('.app-header .back').click()
+ await page.getByRole('link',{name:'Buscar na comunidade',exact:true}).click()
  await expect(page.locator('.explore-grid .collection-type-badge')).toHaveCount(2)
  await expect(page.locator('.explore-grid .is-automatic-shell .is-automatic-badge')).toHaveCount(1)
  await expect(page.locator('.explore-grid .collection-automatic-note')).toHaveCount(0)
