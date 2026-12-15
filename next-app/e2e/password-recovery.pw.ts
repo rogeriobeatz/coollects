@@ -22,6 +22,11 @@ test('Recuperação abre em outro navegador e permite entrar com a nova senha',a
  const context=await browser.newContext()
  try{
   const other=await context.newPage()
+  await other.route(url=>['127.0.0.1','localhost'].includes(url.hostname)&&!url.pathname.startsWith('/_next/'),route=>{
+   const headers={...route.request().headers()}
+   delete headers.cookie
+   return route.continue({headers})
+  })
   let changed=false
   await other.route(backendUrl+'/auth/v1/user',route=>{
    if(route.request().method()==='PUT'){
