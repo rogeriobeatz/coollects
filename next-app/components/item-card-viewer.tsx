@@ -1,15 +1,17 @@
 'use client'
 import {HyperFocus,startMotion} from './hyperfocus'
 import {useState} from 'react'
-import {Rotate3D,Layers3,Gauge} from 'lucide-react'
+import {Rotate3D,Layers3,Gauge,ImageIcon} from 'lucide-react'
 import type {ItemRow} from '@/lib/catalog'
 import {itemCardStyle} from '@/lib/item-card-theme'
 import {miniatureSpecs,type ItemFocus} from '@/lib/item-presentation'
+import {WallpaperStudio} from './wallpaper-studio'
 import {ItemCardContent} from './collectible-card'
 import {useItemPresentation} from './item-presentation-provider'
 
 export function ItemCardViewer({item,photoUrl,headingLevel='h3',vehicleEditHref}:{item:ItemRow;photoUrl:string|null;headingLevel?:'h1'|'h3';vehicleEditHref?:string}){
  const [immersive,setImmersive]=useState<Promise<boolean>|null>(null)
+ const [wallpaper,setWallpaper]=useState(false)
  const {focus}=useItemPresentation()
  const [face,setFace]=useState<ItemFocus>(focus)
  const back=face==='gearhead'
@@ -32,6 +34,8 @@ export function ItemCardViewer({item,photoUrl,headingLevel='h3',vehicleEditHref}
   </div>
   <button className="focus-button" onClick={()=>setImmersive(startMotion())}>✦ Ver em HiperFoco</button>
   {immersive&&<HyperFocus permission={immersive} item={item} photo={photoUrl} onClose={()=>setImmersive(null)}/>}
+  {photoUrl&&item.category==='Miniaturas'&&<button type="button" className="wallpaper-entry" onClick={()=>setWallpaper(true)}><ImageIcon size={17}/> Criar papel de parede</button>}
+  {wallpaper&&photoUrl&&<WallpaperStudio key={photoUrl} item={item} photo={photoUrl} onClose={()=>setWallpaper(false)}/>}
   {!back&&specs.length>0&&<details className="item-miniature-specs"><summary>Ficha da miniatura <span>{specs.length} detalhes</span></summary><dl>{specs.map(spec=><div key={spec.key}><dt>{spec.label}</dt><dd>{spec.value}</dd></div>)}</dl></details>}
  </div>
 }
