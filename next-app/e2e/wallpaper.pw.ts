@@ -28,9 +28,18 @@ test('Solicita uma arte por IA e salva o resultado', async ({page}) => {
  await expect(studio.getByRole('img',{name:/Papel de parede gerado/})).toBeVisible()
  await studio.getByRole('checkbox',{name:'Simular relógio'}).uncheck()
  await expect(studio.getByText('09:41')).toHaveCount(0)
- const downloadPromise = page.waitForEvent('download')
- await studio.getByRole('link',{name:'Salvar papel de parede'}).click()
- expect((await downloadPromise).suggestedFilename()).toBe('coollects-wallpaper.jpg')
+ await page.evaluate(()=>{
+  Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true})
+  Object.defineProperty(navigator,'share',{configurable:true,value:async ({files}:{files:File[]})=>{
+   document.body.dataset.sharedImage = files[0]?.type
+  }})
+ })
+ await studio.getByRole('button',{name:'Salvar imagem'}).click()
+ await expect(page.locator('body')).toHaveAttribute('data-shared-image','image/jpeg')
+ await page.evaluate(()=>Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false}))
+ await studio.getByRole('button',{name:'Salvar imagem'}).click()
+ await expect(studio.getByRole('status')).toContainText('toque e segure')
+ await expect(studio.getByRole('link',{name:'Abrir imagem original'})).toHaveAttribute('href',/^blob:/)
 })
 
 test('O estúdio não aparece quando a conta está fora da beta', async ({page}) => {

@@ -8,7 +8,7 @@ import {Modal} from './modal'
 import './wallpaper-studio.css'
 
 export function WallpaperStudio({item, photo, onClose}: {item: ItemRow; photo: string; onClose: () => void}) {
- const [art, setArt] = useState<{url:string;extension:string}|null>(null)
+ const [art, setArt] = useState<{url:string;file:File}|null>(null)
  const [showClock, setShowClock] = useState(true)
  const [busy, setBusy] = useState(false)
  const [model,setModel] = useState<WallpaperModel>('seedream')
@@ -72,7 +72,7 @@ export function WallpaperStudio({item, photo, onClose}: {item: ItemRow; photo: s
    const extension = {'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[blob.type]
    if (!extension) throw new Error('A IA não retornou uma imagem utilizável.')
    if (!controller.signal.aborted) {
-    setArt({url:URL.createObjectURL(blob),extension})
+    setArt({url:URL.createObjectURL(blob),file:new File([blob],`coollects-wallpaper.${extension}`,{type:blob.type})})
     remember(null)
    }
   } catch (error) {
@@ -83,6 +83,19 @@ export function WallpaperStudio({item, photo, onClose}: {item: ItemRow; photo: s
   }
  }
 
+ async function saveImage(){
+  if (!art) return
+  const data = {files:[art.file]}
+  try {
+   if (navigator.canShare?.(data)) {
+    await navigator.share(data)
+    return
+   }
+  } catch (error) {
+   if (error instanceof Error && error.name==='AbortError') return
+  }
+  setStatus('Abra a imagem abaixo e toque e segure nela para salvar na galeria.')
+ }
  return <Modal label="Criar papel de parede" onClose={onClose} className="wallpaper-dialog">
   <section className="wallpaper-studio">
    <header>
@@ -98,7 +111,10 @@ export function WallpaperStudio({item, photo, onClose}: {item: ItemRow; photo: s
     <div className="wallpaper-settings">
      <p>{art?'Confira se a IA preservou os detalhes da sua miniatura.':'A IA usa a foto da sua miniatura para criar um pôster vertical e reconstruir as partes visíveis fora do blister.'}</p>
      {art&&<label className="wallpaper-toggle"><input type="checkbox" checked={showClock} onChange={event=>setShowClock(event.target.checked)}/> Simular relógio</label>}
-     {art&&<a className="wallpaper-save" href={art.url} download={`coollects-wallpaper.${art.extension}`}><Download size={18}/> Salvar papel de parede</a>}
+     {art&&<>
+      <button type="button" className="wallpaper-save" onClick={()=>void saveImage()}><Download size={18}/> Salvar imagem</button>
+      <a href={art.url} target="_blank" rel="noopener noreferrer">Abrir imagem original</a>
+     </>}
      <label>Modelo de imagem
       <select value={model} disabled={busy||Boolean(token)} onChange={event=>{if(isWallpaperModel(event.target.value))setModel(event.target.value)}}>
        {Object.entries(WALLPAPER_MODELS).map(([id,option])=><option key={id} value={id}>{option.label} · ~{option.credits} créditos</option>)}
