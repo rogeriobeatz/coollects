@@ -1,5 +1,5 @@
 'use client'
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useRef,useState,type ReactNode} from 'react'
 import Link from 'next/link'
 import {ArrowRight,Search,Users} from 'lucide-react'
 import {CollectionCard} from './collection-card'
@@ -11,7 +11,7 @@ import {CommunityRankings} from './community-rankings'
 import {PublicItemSearch} from './public-item-search'
 import {CollectorDirectory} from './collector-directory'
 
-export function ExploreShowcase(){
+export function ExploreShowcase({eventsSlot}:{eventsSlot?:ReactNode} = {}){
  const [ranking,setRanking]=useState(true)
  useEffect(()=>{
   function sync(){setRanking(location.hash!=='#busca')}
@@ -60,7 +60,7 @@ export function ExploreShowcase(){
   <header className="discover-head"><h1>Explorar</h1>
    <a href={ranking?'#busca':'#ranking'}>{ranking?'Buscar na comunidade':'Rankings'}</a>
   </header>
-  {ranking?<CommunityRankings/>:<>
+  {ranking?<>{eventsSlot}<CommunityRankings/></>:<>
   <div className="explore-search"><Search size={22} aria-hidden="true"/><input maxLength={100} placeholder="Item, marca, @perfil ou coleção" aria-label="Buscar colecionadores e coleções ou itens" value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button type="button" aria-label="Limpar busca" onClick={()=>setQuery('')}>Limpar</button>}</div>
   <div className="chip-rail explore-filters" role="group" aria-label="Categorias públicas">{['Tudo',...CATEGORIES.map(c=>c.name)].map(category=><button type="button" className={'chip '+(filter===category?'chip-active':'')} aria-pressed={filter===category} key={category} onClick={()=>setFilter(category)}>{category}</button>)}</div>
   {offline&&<p role="status" className="scan-notice">Você está sem conexão. Os resultados podem estar desatualizados.</p>}
@@ -77,3 +77,4 @@ export function ExploreShowcase(){
   </>}
  </section>
 }
+
