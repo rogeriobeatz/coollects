@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type CSSProperties } from 'react'
-import { CalendarDays, CarFront, ChevronRight, MapPin, Bike, Package, Bookmark, Check } from 'lucide-react'
+import { CalendarDays, CarFront, ChevronRight, MapPin, Bike, Package, Bookmark, Check, Bell } from 'lucide-react'
 import { categoryLabel, eventColor, eventDateLabel, eventHref, isLong, overlaps, previewEvents, type AgendaEvent } from '@/lib/event-agenda'
 import Link from 'next/link'
 import './agenda.css'
@@ -19,7 +19,7 @@ export function EventArt({ event }: { event: AgendaEvent }) {
   </div>
 }
 
-export function EventCard({ event, today, compact = false, inAgenda = false, saved = false, going = false }: { event: AgendaEvent; today: string; compact?: boolean; inAgenda?: boolean; saved?: boolean; going?: boolean }) {
+export function EventCard({ event, today, compact = false, inAgenda = false, saved = false, going = false, reminder = false }: { event: AgendaEvent; today: string; compact?: boolean; inAgenda?: boolean; saved?: boolean; going?: boolean; reminder?:boolean }) {
   const active = isLong(event) && overlaps(event, today)
   const href = inAgenda ? eventHref(event.id).slice(eventHref(event.id).indexOf('#')) : eventHref(event.id)
   const content = <>
@@ -28,7 +28,7 @@ export function EventCard({ event, today, compact = false, inAgenda = false, sav
       <span className="event-date"><i aria-hidden="true" />{active && 'Em cartaz · '}{eventDateLabel(event, today)}</span>
       <strong className="event-card-title">{event.title}</strong>
       <span className="event-location"><MapPin size={14} aria-hidden="true" /><span>{[event.venue, event.city].filter(Boolean).join(' · ')}</span></span>
-      {!compact && <span className="event-card-meta">{categoryLabel(event.category)}{event.price === 0 && ' · Gratuito'}{saved && <Bookmark size={14} aria-label="Salvo" fill="currentColor" />}{going && <Check size={14} aria-label="Pretendo ir" />}<ChevronRight size={16} aria-hidden="true" /></span>}
+      {!compact && <span className="event-card-meta">{categoryLabel(event.category)}{event.price === 0 && ' · Gratuito'}{saved && <Bookmark size={14} aria-label="Salvo" fill="currentColor" />}{going && <Check size={14} aria-label="Pretendo ir" />}{reminder && <Bell size={14} aria-label="Lembrete" />}<ChevronRight size={16} aria-hidden="true" /></span>}
     </div>
   </>
   return inAgenda

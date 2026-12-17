@@ -6,6 +6,7 @@ export type AgendaEvent = {
   start: string
   end: string
   startsAt: string | null
+  endsAt?: string | null
   venue: string | null
   address: string | null
   city: string

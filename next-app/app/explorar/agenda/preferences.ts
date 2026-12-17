@@ -9,7 +9,7 @@ const preferenceKey = (id: string, kind: Preference) => id + ':' + kind
 
 export function useEventPreferences(eventIds: string[]) {
   const [user, setUser] = useState<string | null | undefined>(undefined)
-  const [snapshot, setSnapshot] = useState<{ user: string; keys: Set<string> } | null>(null)
+  const [snapshot, setSnapshot] = useState<{ user: string; keys: Set<string>; reminders: Set<string> } | null>(null)
   const [error, setError] = useState('')
   const [pending, setPending] = useState('')
   const [retry, setRetry] = useState(0)
@@ -35,10 +35,13 @@ export function useEventPreferences(eventIds: string[]) {
     setError('')
     void (async () => {
       try {
-        if (!idsKey) { if (active) setSnapshot({ user, keys: new Set() }); return }
-        const { data, error } = await db.from('event_preferences').select('event_id,kind').eq('user_id', user).in('event_id', idsKey.split(','))
-        if (error) throw error
-        if (active && currentUser.current === user) setSnapshot({ user, keys: new Set((data as Row[]).map(row => preferenceKey(row.event_id, row.kind))) })
+        if (!idsKey) { if (active) setSnapshot({ user, keys: new Set(), reminders: new Set() }); return }
+        const [prefs, reminders] = await Promise.all([
+          db.from('event_preferences').select('event_id,kind').eq('user_id', user).in('event_id', idsKey.split(',')),
+          db.from('event_reminders').select('event_id').eq('user_id',user).in('event_id',idsKey.split(',')),
+        ])
+        if (prefs.error) throw prefs.error
+        if (active && currentUser.current === user) setSnapshot({ user, keys: new Set((prefs.data as Row[]).map(row => preferenceKey(row.event_id, row.kind))), reminders: new Set((reminders.data||[]).map(row=>String(row.event_id))) })
       } catch { if (active && currentUser.current === user) setError('Não foi possível carregar seus eventos. Tente novamente.') }
     })()
     return () => { active = false }
@@ -61,10 +64,10 @@ export function useEventPreferences(eventIds: string[]) {
         if (!previous || previous.user !== user) return previous
         const keys = new Set(previous.keys)
         if (removing) keys.delete(key); else keys.add(key)
-        return { user, keys }
+        return { user, keys, reminders: previous.reminders }
       })
     } catch { if (currentUser.current === user) setError('Não foi possível atualizar este evento. Tente novamente.') }
     finally { if (currentUser.current === user) setPending('') }
   }
-  return { user, ready, has, toggle, pending, error, retry: () => setRetry(n => n + 1) }
+  return { user, ready, has, hasReminder: (id:string) => ready&&Boolean(snapshot?.reminders.has(id)), toggle, pending, error, retry: () => setRetry(n => n + 1) }
 }

@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Bookmark, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, Compass, ExternalLink, MapPin, Navigation, Search, Share2, SlidersHorizontal, Ticket, X } from 'lucide-react'
+import { ArrowLeft, Bell, Bookmark, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, Compass, ExternalLink, MapPin, Navigation, Search, Share2, SlidersHorizontal, Ticket, X } from 'lucide-react'
 import { EventArt, EventCard, eventStyle } from './cards'
 import { useEventPreferences } from './preferences'
+import { EventScheduleActions } from './schedule-actions'
 import { addDays, categoryLabel, dayLabel, eventDateLabel, eventHref, eventRange, isLong, marksDay, matchSearch, monthInfo, monthLabel, overlaps, sortEvents, weekendRange, type AgendaEvent } from '@/lib/event-agenda'
 import { signInHref } from '@/lib/social'
 import './agenda.css'
@@ -14,14 +15,14 @@ const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 const modes = [{ id: 'discover', label: 'Descobrir', Icon: Compass }, { id: 'calendar', label: 'Calendário', Icon: CalendarDays }, { id: 'saved', label: 'Salvos', Icon: Bookmark }] as const
 const periods = [{ id: 'all', label: 'Todos' }, { id: 'weekend', label: 'Fim de semana' }, { id: 'week', label: '7 dias' }, { id: 'month', label: '30 dias' }] as const
 
-function EventRow({ event, today, saved, going }: { event: AgendaEvent; today: string; saved: boolean; going: boolean }) {
+function EventRow({ event, today, saved, going, reminder }: { event: AgendaEvent; today: string; saved: boolean; going: boolean; reminder: boolean }) {
   return <a className="event-row" href={'#evento-' + encodeURIComponent(event.id)} style={eventStyle(event)}>
     <EventArt key={event.banner || event.id} event={event} />
     <span className="event-row-content">
       <span className="event-date"><i aria-hidden="true" />{eventDateLabel(event, today)}</span>
       <strong>{event.title}</strong>
       <span className="event-location">{[event.venue, event.city].filter(Boolean).join(' · ')}</span>
-      {(saved || going) && <span className="event-row-flags">{saved && <span><Bookmark size={13} fill="currentColor" /> Salvo</span>}{going && <span><Check size={13} /> Pretendo ir</span>}</span>}
+      {(saved || going || reminder) && <span className="event-row-flags">{saved && <span><Bookmark size={13} fill="currentColor" /> Salvo</span>}{going && <span><Check size={13} /> Pretendo ir</span>}{reminder && <span><Bell size={13} /> Lembrete</span>}</span>}
     </span>
     <ChevronRight size={18} aria-hidden="true" />
   </a>
@@ -57,6 +58,7 @@ function EventDetail({ event, today, preferences }: { event: AgendaEvent; today:
       <a href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(location)} target="_blank" rel="noopener noreferrer"><Navigation size={20} />Como chegar</a>
       <button type="button" onClick={() => void share()}><Share2 size={20} />Compartilhar</button>
     </div>
+    <EventScheduleActions key={event.id+String(preferences.user)} event={event} today={today} user={preferences.user} onChange={preferences.retry} />
     <button type="button" className="event-primary" aria-pressed={going} disabled={!preferences.ready || Boolean(preferences.pending)} onClick={() => void preferences.toggle(event.id, 'going')}><Check size={19} />{going ? 'Pretendo ir · marcado' : 'Pretendo ir'}</button>
     {preferences.user === null && <p className="event-muted"><a className="event-text-link" href={signInHref(eventHref(event.id))}>Entre na sua conta</a> para salvar ou marcar interesse.</p>}
     {preferences.user && <p className="event-muted">Seu interesse é privado. Não é uma confirmação de presença ou reserva de ingresso.</p>}
@@ -125,8 +127,8 @@ export function AgendaViews({ today, end, events }: { today: string; end: string
   }, [detail])
 
   const preferenceWarning = preferences.error && <div className="event-notice" role="alert">{preferences.error} {!preferences.ready && <button type="button" onClick={preferences.retry}>Tentar novamente</button>}</div>
-  const card = (event: AgendaEvent) => <EventCard key={event.id} inAgenda event={event} today={today} saved={preferences.has(event.id, 'saved')} going={preferences.has(event.id, 'going')} />
-  const row = (event: AgendaEvent) => <EventRow key={event.id} event={event} today={today} saved={preferences.has(event.id, 'saved')} going={preferences.has(event.id, 'going')} />
+  const card = (event: AgendaEvent) => <EventCard key={event.id} inAgenda event={event} today={today} saved={preferences.has(event.id, 'saved')} going={preferences.has(event.id, 'going')} reminder={preferences.hasReminder(event.id)} />
+  const row = (event: AgendaEvent) => <EventRow key={event.id} event={event} today={today} saved={preferences.has(event.id, 'saved')} going={preferences.has(event.id, 'going')} reminder={preferences.hasReminder(event.id)} />
   const eventList = (title: string, entries: AgendaEvent[], style: 'cards' | 'rows' = 'rows') => entries.length > 0 &&
     <section className="event-list-section"><h2>{title}</h2><div className={style === 'cards' ? 'event-discover-grid' : 'event-list'}>{entries.map(style === 'cards' ? card : row)}</div></section>
   if (activeDetail) return <div className="agenda-shell">{preferenceWarning}<EventDetail event={activeDetail} today={today} preferences={preferences} /></div>
@@ -134,7 +136,7 @@ export function AgendaViews({ today, end, events }: { today: string; end: string
   const upcoming = filtered.filter(event => !isLong(event) && !weekend.some(w => w.id === event.id))
   const ongoing = filtered.filter(event => isLong(event) && overlaps(event, today))
   const futureLong = filtered.filter(event => isLong(event) && event.start > today)
-  const saved = filtered.filter(event => preferences.has(event.id, 'saved') || preferences.has(event.id, 'going'))
+  const saved = filtered.filter(event => preferences.has(event.id, 'saved') || preferences.has(event.id, 'going') || preferences.hasReminder(event.id))
   return <section className="agenda-shell" id="agenda" aria-labelledby="agenda-heading">
     <header className="agenda-heading">
       <div><h1 id="agenda-heading" tabIndex={-1}>Eventos</h1>
